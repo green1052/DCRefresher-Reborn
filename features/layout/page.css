@@ -310,13 +310,13 @@
     }
 
     /* 디시가 HTML 체크박스를 도구줄 왼쪽에서 940px 떨어진 위치에 고정해 두어서 폭이 좁은 편집기에서는 편집기 영역을 벗어난다. */
+    /* 절대 위치로 오른쪽 끝에 두면 좁은 창에서 다른 버튼과 겹치므로, 첫 줄 오른쪽에 float해 다른 버튼이 그 앞에서 줄바꿈되게 한다. */
     .note-btn-group:has(> .note-btn #chk_html) {
-        position: static !important;
+        float: right !important;
     }
 
     .note-btn:has(#chk_html) {
-        right: 3px !important;
-        left: auto !important;
+        position: static !important;
     }
 
     /* AI 이미지 입력 칸은 885px로 고정되어 있어서 폭이 좁은 편집기에서는 영역을 벗어난다. 123px은 등록 버튼과 닫기 버튼이 차지하는 폭이다. */
