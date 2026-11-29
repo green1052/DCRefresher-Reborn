@@ -285,6 +285,24 @@
         max-width: 728px !important;
     }
 
+    /* 말머리 목록은 float에 max-width 930px라서 좁은 글쓰기 상자에서는 라벨 옆에 들어가지 못하고 아래로 떨어진다. 라벨 오른쪽 폭 안에서 줄바꿈되게 한다. */
+    /* 상자의 min-width 715px도 좁은 창에서 글쓰기 상자를 넘치게 해서 함께 푼다. */
+    .write_subject {
+        display: inline-flex !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .write_subject > .tit {
+        flex: none !important;
+    }
+
+    .write_subject .subject_list {
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+
     /* 입력칸도 702px(+좌우 여백 12px)로 고정되어 있어서 감싼 상자만 줄이면 그 안에서 그대로 넘친다. */
     #subject {
         width: 100% !important;
