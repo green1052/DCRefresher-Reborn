@@ -11,7 +11,7 @@
 | HTTP | ky |
 | HTML 정화 | DOMPurify (`utils/sanitize.ts`) |
 | 메시징 | @webext-core/messaging |
-| 패키지 관리, 실행 | Bun 1.4 이상, Node 25 이상. `scripts/`는 Bun API, 빌드 모듈(`modules/`)은 Node API를 씁니다 |
+| 패키지 관리, 실행 | Bun 1.4 이상. `scripts/`는 Bun API, 빌드 모듈(`modules/`)은 Node API를 쓰는데 둘 다 Bun 위에서 돌아간다 |
 
 ## 명령
 
