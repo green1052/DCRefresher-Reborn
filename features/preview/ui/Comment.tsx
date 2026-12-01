@@ -157,19 +157,18 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
 /** 댓글 본문 - 글자콘 크기 재기, 깨진 움짤 변환, 디시콘 정보 창 열기를 함께 단다. */
 const CommentBody = ({html, isDccon, isDeleted}: { html: string; isDccon: boolean; isDeleted?: boolean }) => {
     const body = useRef<HTMLDivElement>(null);
-    // 글자콘 크기는 그려진 뒤, 화면 근처에 오면 잰다 (fitTxtconNearView). html이 바뀌면 내용을 새로 넣으므로 다시 잰다.
+    // 디시콘 본문에 다는 효과들 - html이 바뀌면 내용을 새로 넣으므로 다시 단다. 글자콘 크기는 그려진 뒤 화면 근처에 오면 재고(fitTxtconNearView), 깨진 디시콘 mp4는 디시처럼 gif로 바꾸고, 정보 창을 키보드로도 연다.
     useLayoutEffect(() => {
         if (!isDccon) return;
-        const stops = Array.from(body.current?.querySelectorAll<HTMLElement>(".coment_dccon_txt") ?? [], (box) => fitTxtconNearView(box));
+        const box = body.current;
+        if (!box) return;
+        const stops = Array.from(box.querySelectorAll<HTMLElement>(".coment_dccon_txt"), (el) => fitTxtconNearView(el));
+        const unwatch = watchGifVideos(box);
+        markPressable(box, false);
         return () => {
             for (const stop of stops) stop();
+            unwatch();
         };
-    }, [html, isDccon]);
-    // 깨진 디시콘 mp4는 디시처럼 gif로 바꾼다.
-    useEffect(() => (isDccon && body.current ? watchGifVideos(body.current) : undefined), [html, isDccon]);
-    // 디시콘 정보 창을 키보드로도 연다 (pressContents).
-    useEffect(() => {
-        if (isDccon && body.current) markPressable(body.current, false);
     }, [html, isDccon]);
     // 지운 댓글은 읽을 수 있게 본문용 회색을 쓴다.
     return <div ref={body} className={cn("refresher-html refresher-comment-html mt-1", !isDccon && "whitespace-pre-line", isDeleted && "text-base-content/60")} data-dccon={isDccon || undefined}

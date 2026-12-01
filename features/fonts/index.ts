@@ -28,7 +28,8 @@ const apply = (ctx: Ctx): (() => void) => writeStyle(STYLE_ID, buildCss(ctx));
 
 export default defineModule(meta, {
     setup(ctx) {
-        ctx.onRevoke(apply(ctx));
+        const remove = apply(ctx);
+        ctx.onRevoke(remove);
 
         ctx.onSettingsChanged(() => apply(ctx));
     }
