@@ -228,6 +228,10 @@ export const Frame = () => {
                         {/* 오류를 먼저 본다. 댓글만 보기여도 본문을 못 받았으면 알린다. */}
                         {error ? (
                             <ErrorBlock error={error}/>
+                        ) : busy ? (
+                            <div className="flex grow items-center justify-center py-8">
+                                <span aria-hidden className="loading loading-spinner size-6"/>
+                            </div>
                         ) : commentsOnly ? (
                             <button type="button" className="btn mb-6 w-full" onClick={() => usePreviewStore.setState({commentsOnly: false})}>
                                 댓글만 표시 중입니다. 눌러서 본문 보기
@@ -237,12 +241,6 @@ export const Frame = () => {
                                 <PostContents/>
                                 {post && <Votes post={post}/>}
                             </>
-                        )}
-
-                        {busy && (
-                            <div className="flex justify-center py-8">
-                                <span aria-hidden className="loading loading-spinner size-6"/>
-                            </div>
                         )}
                     </div>
 
