@@ -160,10 +160,11 @@ export const ListTabs = <T extends string, I>({
         return true;
     };
     // items는 오래된 순이므로 뒤집고, 종류마다 한 번만 걸러 탭 배지와 표가 같이 쓴다 (total은 거르기 전 개수).
+    // 걸르는 조건이 없으면 전체를 다 훑지 않고 뒤집기만 한다 - 검색어를 칠 때마다 수천 항목 재검사를 피한다.
     const shown = useMemo(() => new Map(types.map((type) => {
         const all = items(type);
-        return [type, {total: all.length, list: all.filter((item) => visible(item)).reverse()}];
-    })), [types, items, needle, galleryFilter, searchText, galleryOf]);
+        return [type, {total: all.length, list: filtering ? all.filter((item) => visible(item)).reverse() : all.toReversed()}];
+    })), [types, items, needle, galleryFilter, searchText, galleryOf, filtering]);
 
     // 떠 있는 확인 창: 그 종류 전체 삭제.
     const [confirm, setConfirm] = useState<{type: T} | null>(null);
