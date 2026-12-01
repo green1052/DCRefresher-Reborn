@@ -174,19 +174,20 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
 }
 
 export function App() {
-    const [loaded, setLoaded] = useState<{ page: Page | null; backupError: string } | null>(null);
+    const [loaded, setLoaded] = useState<{ page: Page | null; backupError: string; storeFailed: boolean } | null>(null);
     const [toggled, setToggled] = useState(0);
 
-    // 한 번에 그리기 전 읽기를 시작한다(useEffect는 한 프레임 늦다) - 하나가 실패해도 기본값으로 그린다.
+    // 한 번에 그리기 전 읽기를 시작한다(useEffect는 한 프레임 늦다). 저장소 읽기가 실패하면 빈 목록이 저장된 목록처럼 보이므로 아예 그리지 않는다.
     useLayoutEffect(() => {
         void Promise.all([
             findPage().catch(() => null),
             // 자동 백업 실패는 백업이 성공해야 지워지므로 켜져 있을 때만 한 줄로 알린다.
             Promise.all([backupStorage.auto().getValue(), backupStorage.error().getValue()]).then(([auto, error]) => (auto ? error : "")).catch(() => ""),
-            initBlocksStore().catch(console.error),
-            initMemosStore().catch(console.error),
-            initModulesStore().catch(console.error)
-        ]).then(([page, backupError]) => setLoaded({page, backupError}));
+            Promise.all([initBlocksStore(), initMemosStore(), initModulesStore()]).then(() => false, (e) => {
+                console.error(e);
+                return true;
+            })
+        ]).then(([page, backupError, storeFailed]) => setLoaded({page, backupError, storeFailed}));
     }, []);
 
     if (!loaded) return null;
@@ -206,15 +207,21 @@ export function App() {
             </div>
 
             <div className="flex flex-col gap-4 p-3">
-                {loaded.backupError && (
-                    <p className="text-center text-xs text-error">클라우드에 백업하지 못했습니다. 설정의 데이터 탭에서 확인해 주세요.</p>
-                )}
-                {loaded.page ? (
-                    <PageSection {...loaded.page} toggled={toggled}/>
+                {loaded.storeFailed ? (
+                    <p className="text-center text-xs text-error" role="alert">저장된 데이터를 읽지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>
                 ) : (
-                    <p className="text-center text-xs text-base-content/60">디시인사이드 갤러리에서 열면 이 페이지 설정이 나옵니다.</p>
+                    <>
+                        {loaded.backupError && (
+                            <p className="text-center text-xs text-error">클라우드에 백업하지 못했습니다. 설정의 데이터 탭에서 확인해 주세요.</p>
+                        )}
+                        {loaded.page ? (
+                            <PageSection {...loaded.page} toggled={toggled}/>
+                        ) : (
+                            <p className="text-center text-xs text-base-content/60">디시인사이드 갤러리에서 열면 이 페이지 설정이 나옵니다.</p>
+                        )}
+                        <ModulesSection onToggled={() => setToggled((count) => count + 1)}/>
+                    </>
                 )}
-                <ModulesSection onToggled={() => setToggled((count) => count + 1)}/>
             </div>
         </div>
     );
