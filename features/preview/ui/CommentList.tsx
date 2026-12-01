@@ -4,10 +4,10 @@ import { memo } from "@/utils/memo";
 import { Fragment, type TargetedMouseEvent as MouseEvent } from "preact";
 
 import {ConfirmDialog} from "@/components/dialogs";
+import {ToggleGroup} from "@/components/ToggleGroup";
 import {useCollapse} from "@/components/useCollapse";
 import type {ProcessedComment} from "@/core/preview/comments";
 import {adminDeleteComments} from "@/core/preview/request";
-import {cn} from "cn";
 import {useUiStore} from "@/stores/ui";
 import {eventTarget, isTyping} from "@/utils/event";
 import {isGalleryManager} from "@/utils/user";
@@ -70,15 +70,9 @@ export const CommentOrder = () => {
     const order = usePreviewStore((s) => s.commentOrder);
 
     return (
-        <div role="group" aria-label="댓글 순서" className="join">
-            {(Object.keys(ORDER_NAMES) as CommentOrderValue[]).map((value) => (
-                <button key={value} type="button" aria-pressed={order === value}
-                        className={cn("btn btn-outline btn-xs join-item h-6 min-w-0 px-2 text-xs", order === value && "btn-active")}
-                        onClick={() => usePreviewStore.setState({commentOrder: value})}>
-                    {ORDER_NAMES[value]}
-                </button>
-            ))}
-        </div>
+        <ToggleGroup label="댓글 순서" values={Object.keys(ORDER_NAMES) as CommentOrderValue[]} names={ORDER_NAMES}
+                     value={order} onSelect={(value) => usePreviewStore.setState({commentOrder: value})}
+                     className="btn-xs h-6 min-w-0 px-2 text-xs"/>
     );
 };
 
@@ -116,9 +110,9 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
 /** 관리자가 고른 댓글을 한 번에 지우거나 차단한다 - 고른 것과 접힘은 따로 구독한다(목록이 구독하면 전부 다시 그린다). */
 const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: ProcessedComment[]; foldable: ReadonlySet<string> }) => {
     const collapsed = usePreviewStore((s) => s.collapsed);
-    // 고르기 상태가 바뀔 때만 다시 계산한다(체크박스를 누르거나 목록이 밀릴 때만 밀리게).
-    const selectable = useMemo(() => shownSelectable.filter((comment) => !(comment.depth === 1 && foldable.has(comment.c_no) && collapsed.has(comment.c_no))), [shownSelectable, foldable, collapsed]);
     const selected = usePreviewStore((s) => s.selectedComments);
+    // 고르기 상태가 바뀔 때만 다시 계산한다(체크박스 하나에 목록을 세 번 훑지 않게).
+    const selectable = useMemo(() => shownSelectable.filter((comment) => !(comment.depth === 1 && foldable.has(comment.c_no) && collapsed.has(comment.c_no))), [shownSelectable, foldable, collapsed]);
     const picked = useMemo(() => selectable.filter((comment) => selected.has(comment.no)).map((comment) => comment.no), [selectable, selected]);
     const all = picked.length > 0 && picked.length === selectable.length;
     const id = useId();

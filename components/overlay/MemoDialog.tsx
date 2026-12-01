@@ -3,9 +3,9 @@ import { useId, useRef, useState } from "preact/hooks";
 
 import {ColorInput} from "@/components/ColorInput";
 import {DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle, ModalDialog, SubmitForm} from "@/components/dialogs";
+import {ToggleGroup} from "@/components/ToggleGroup";
 import {MEMO_TYPE_NAMES, MEMO_TYPES} from "@/core/storage/items";
 import type {MemoType} from "@/core/storage/types";
-import {cn} from "cn";
 import {ownMemo, randomColor, useMemosStore} from "@/stores/memos";
 import {type MemoTargetState, selectedGallery, useUiStore} from "@/stores/ui";
 import {SAVE_FAILED} from "@/utils/error";
@@ -75,18 +75,12 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
             <SubmitForm onSubmit={submit}>
                 <div className="flex flex-col gap-3">
-                    <div role="group" aria-label="메모 대상" className="join">
-                        {MEMO_TYPES.filter((memoType) => state.targets[memoType]).map((memoType) => (
-                            <button key={memoType} type="button" aria-pressed={type === memoType}
-                                    className={cn("btn btn-outline btn-sm join-item", type === memoType && "btn-active")}
-                                    onClick={() => {
-                                        setType(memoType);
-                                        if (!touched) setForm(prefill(memoType));
-                                    }}>
-                                {MEMO_TYPE_NAMES[memoType]}
-                            </button>
-                        ))}
-                    </div>
+                    <ToggleGroup label="메모 대상" values={MEMO_TYPES.filter((memoType) => state.targets[memoType])}
+                                 names={MEMO_TYPE_NAMES} value={type} className="btn-sm"
+                                 onSelect={(memoType) => {
+                                     setType(memoType);
+                                     if (!touched) setForm(prefill(memoType));
+                                 }}/>
 
                     <div className="input h-auto flex-row items-center gap-2 py-1">
                         <ColorInput width={20} height={20} aria-label="색상" value={color} onChange={(ev) => edit({color: ev.currentTarget.value})}/>

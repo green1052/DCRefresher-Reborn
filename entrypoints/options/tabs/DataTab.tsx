@@ -2,9 +2,9 @@ import {CloudDownload, CloudUpload, Download, RefreshCw, Trash2, Undo2, Upload} 
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 
 import {ConfirmDialog, DialogActions, DialogDescription, DialogHeader, DialogTitle, ModalDialog} from "@/components/dialogs";
+import {ToggleGroup} from "@/components/ToggleGroup";
 import {type CloudBackupStatus, readCloudBackupStatus} from "@/core/backup";
 import {backupStorage, dbMetaStorage} from "@/core/storage/items";
-import {cn} from "cn";
 
 import {formatTime} from "../shared/format";
 import {useStorageItem} from "../shared/hooks";
@@ -136,14 +136,8 @@ export function DataTab() {
                         <DialogHeader>
                             <DialogTitle>어느 백업으로 복원할까요?</DialogTitle>
                         </DialogHeader>
-                        <div role="group" aria-label="복원 방식" className="join">
-                            <button type="button" aria-pressed={restoreMode === "replace"}
-                                    className={cn("btn btn-outline join-item", restoreMode === "replace" && "btn-active")}
-                                    onClick={() => setRestoreMode("replace")}>덮어쓰기</button>
-                            <button type="button" aria-pressed={restoreMode === "merge"}
-                                    className={cn("btn btn-outline join-item", restoreMode === "merge" && "btn-active")}
-                                    onClick={() => setRestoreMode("merge")}>합치기</button>
-                        </div>
+                        <ToggleGroup label="복원 방식" values={["replace", "merge"] as const} names={{replace: "덮어쓰기", merge: "합치기"}}
+                                     value={restoreMode} onSelect={setRestoreMode}/>
                         <DialogDescription>{RESTORE_DESCRIPTIONS[restoreMode]}</DialogDescription>
                         <div className="flex flex-col gap-2">
                             {([

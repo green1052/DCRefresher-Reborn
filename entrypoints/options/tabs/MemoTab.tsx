@@ -16,6 +16,7 @@ import {ListRow, ListTabs} from "../lists/ListTabs";
 import {notify} from "../optionsStore";
 import {copyText} from "@/stores/ui";
 import {RefresherSelect} from "../shared/RefresherSelect";
+import {TextField} from "../shared/TextField";
 
 interface MemoFormState {
     type: MemoType;
@@ -90,43 +91,15 @@ const MemoFormDialog = ({
                         />
                     </div>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-user`} className="text-sm font-medium leading-snug">대상</label>
-                        <input
-                            id={`${id}-user`}
-                            className="input w-full"
-                            placeholder="아이디, 닉네임 또는 IP"
-                            value={state.user}
-                            ref={userInput}
-                            disabled={editing}
-                            // 입력 중에 trim하면 닉네임 가운데 공백을 칠 수 없으므로 저장할 때 trim한다.
-                            onInput={(ev) => set({user: ev.currentTarget.value})}
-                        />
-                    </div>
+                    {/* 입력 중에 trim하면 닉네임 가운데 공백을 칠 수 없으므로 저장할 때 trim한다. */}
+                    <TextField id={`${id}-user`} label="대상" placeholder="아이디, 닉네임 또는 IP" value={state.user}
+                               inputRef={userInput} disabled={editing} onInput={(user) => set({user})}/>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-text`} className="text-sm font-medium leading-snug">메모</label>
-                        <input
-                            id={`${id}-text`}
-                            className="input w-full"
-                            maxLength={160}
-                            placeholder="메모를 입력해 주세요 (160자 제한)"
-                            value={state.text}
-                            ref={textInput}
-                            onInput={(ev) => set({text: ev.currentTarget.value})}
-                        />
-                    </div>
+                    <TextField id={`${id}-text`} label="메모" placeholder="메모를 입력해 주세요 (160자 제한)" value={state.text}
+                               maxLength={160} inputRef={textInput} onInput={(text) => set({text})}/>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-gallery`} className="text-sm font-medium leading-snug">갤러리</label>
-                        <input
-                            id={`${id}-gallery`}
-                            className="input w-full"
-                            placeholder="갤러리 ID (비우면 모든 갤러리)"
-                            value={state.gallery}
-                            onInput={(ev) => set({gallery: ev.currentTarget.value.trim()})}
-                        />
-                    </div>
+                    <TextField id={`${id}-gallery`} label="갤러리" placeholder="갤러리 ID (비우면 모든 갤러리)" value={state.gallery}
+                               onInput={(gallery) => set({gallery: gallery.trim()})}/>
 
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-medium leading-snug">색상</span>
