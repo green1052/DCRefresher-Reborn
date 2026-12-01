@@ -208,17 +208,20 @@ export function MemoTab() {
         await copyText(text, `공앱 형식으로 메모 ${count}개를 복사했습니다.${skipped ? ` 닉네임 메모 ${skipped}개는 공앱에 없는 종류라 뺐습니다.` : ""}`, "복사하지 못했습니다.");
     };
 
-    const importMemos = async (parsed: Record<string, unknown>): Promise<number> => {
+    const importMemos = async (parsed: Record<string, unknown>): Promise<{ valid: number; added: number }> => {
         // 유효한 메모 수를 센다. 차단 내보내기의 NICK/IP(배열)나 틀린 메모까지 세면 다른 데이터인데도 성공으로 알린다.
-        let count = 0;
+        let valid = 0;
+        let added = 0;
         for (const type of MEMO_TYPES) {
             const imported = normalizeMemoMap(parsed[type]);
             const size = Object.keys(imported).length;
             if (size === 0) continue;
+            // 이미 있는 대상은 값을 덮기만 하므로 새로 들어가는 것만 센다.
+            added += Object.keys(imported).filter((user) => ownMemo(useMemosStore.getState().memos[type], user) === undefined).length;
             await updateMemos(type, (current) => ({...current, ...imported}));
-            count += size;
+            valid += size;
         }
-        return count;
+        return {valid, added};
     };
 
     return (

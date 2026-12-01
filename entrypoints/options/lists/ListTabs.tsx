@@ -120,8 +120,8 @@ export const ListTabs = <T extends string, I>({
     label: string;
     columns: [string, string];    emptyText: (type: T) => string;
     exportData: () => unknown;
-    /** 돌려준 수가 0이면 다른 데이터로 보고 실패로 알린다. */
-    importData: (parsed: Record<string, unknown>) => Promise<number>;
+    /** valid는 파싱해 얻은 항목 수, added는 실제로 새로 들어간 수. valid가 0이면 다른 데이터로 보고 실패로 알린다. */
+    importData: (parsed: Record<string, unknown>) => Promise<{ valid: number; added: number }>;
     onClear: (type: T) => Promise<void>;
     onAdd: (type: T) => void;
     toolbar: (type: T) => ReactNode;
@@ -198,7 +198,11 @@ export const ListTabs = <T extends string, I>({
         }
 
         try {
-            if (isRecord(data) && (await importData(data)) > 0) return `${object} 가져왔습니다.`;
+            if (isRecord(data)) {
+                const {valid, added} = await importData(data);
+                // 전부 이미 있는 항목이면 새로 들어간 것은 0이지만 실패는 아니다.
+                if (valid > 0) return added > 0 ? `${object} ${added}개 가져왔습니다.` : "가져온 항목이 이미 모두 있습니다.";
+            }
             // 데이터 탭의 전체 내보내기는 저장소 키(refresher:...)로 되어 있다.
             notify(isRecord(data) && Object.keys(data).some((key) => key.startsWith("refresher:"))
                 ? "전체 데이터는 데이터 탭에서 가져와 주세요."

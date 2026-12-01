@@ -6,7 +6,7 @@ import {MemoTab} from "@/entrypoints/options/tabs/MemoTab";
 import {useMemosStore} from "@/stores/memos";
 
 vi.mock("@/core/messaging/protocol", () => ({sendMessage: vi.fn(async () => ({}))}));
-type ImportData = (parsed: Record<string, unknown>) => Promise<number>;
+type ImportData = (parsed: Record<string, unknown>) => Promise<{ valid: number; added: number }>;
 const captured = vi.hoisted(() => ({importData: undefined as ImportData | undefined}));
 // 목록 화면(Base UI) 대신 UID 메모의 행 머리만 그리고 가져오기 함수를 잡아 둔다.
 vi.mock("@/entrypoints/options/lists/ListTabs", () => ({
@@ -48,22 +48,31 @@ describe("메모 목록 순서", () => {
 });
 
 describe("메모 가져오기", () => {
-    const importMemos = async (parsed: Record<string, unknown>): Promise<{ count: number; updateMemos: ReturnType<typeof vi.fn> }> => {
+    const importMemos = async (parsed: Record<string, unknown>): Promise<{ imported: { valid: number; added: number }; updateMemos: ReturnType<typeof vi.fn> }> => {
         const updateMemos = vi.fn(async () => undefined);
         useMemosStore.setState({memos: {UID: {}, NICK: {}, IP: {}}, updateMemos});
         await act(() => render(<MemoTab/>, root));
-        return {count: await captured.importData!(parsed), updateMemos};
+        return {imported: await captured.importData!(parsed), updateMemos};
     };
 
     it("유효한 메모 수를 돌려준다", async () => {
-        const {count, updateMemos} = await importMemos({UID: {a: {text: "메모", color: "#ff0000"}, b: "틀림"}, IP: {"1.2": {text: "아이피", color: "#00ff00"}}});
-        expect(count).toBe(2);
+        const {imported, updateMemos} = await importMemos({UID: {a: {text: "메모", color: "#ff0000"}, b: "틀림"}, IP: {"1.2": {text: "아이피", color: "#00ff00"}}});
+        expect(imported).toEqual({valid: 2, added: 2});
         expect(updateMemos).toHaveBeenCalledTimes(2);
     });
 
+    it("이미 있는 메모는 새로 들어간 것만 센다", async () => {
+        const updateMemos = vi.fn(async () => undefined);
+        useMemosStore.setState({memos: {UID: {a: {text: "있", color: "#000"}}, NICK: {}, IP: {}}, updateMemos});
+        await act(() => render(<MemoTab/>, root));
+        const imported = await captured.importData!({UID: {a: {text: "메모", color: "#ff0000"}, b: {text: "새", color: "#00ff00"}}});
+        expect(imported).toEqual({valid: 2, added: 1});
+        expect(updateMemos).toHaveBeenCalledTimes(1);
+    });
+
     it("메모가 모두 틀리면 0을 돌려주고 쓰지 않는다", async () => {
-        const {count, updateMemos} = await importMemos({UID: {a: "메모"}, NICK: ["닉"]});
-        expect(count).toBe(0);
+        const {imported, updateMemos} = await importMemos({UID: {a: "메모"}, NICK: ["닉"]});
+        expect(imported).toEqual({valid: 0, added: 0});
         expect(updateMemos).not.toHaveBeenCalled();
     });
 });

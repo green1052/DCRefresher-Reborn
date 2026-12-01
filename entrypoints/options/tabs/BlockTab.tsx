@@ -47,17 +47,21 @@ export function BlockTab() {
 
     const [dialog, setDialog] = useState<{ type: BlockType; initial: BlockEntry | null } | null>(null);
 
-    const importBlocks = async (parsed: Record<string, unknown>): Promise<number> => {
+    const importBlocks = async (parsed: Record<string, unknown>): Promise<{ valid: number; added: number }> => {
         // '기본값' 모드 항목은 내보낸 기기의 기본 모드로 검사됐다 - 다르면 그 모드를 적어 방식을 지킨다.
         const source = normalizeDefaults(parsed.defaults);
-        let count = 0;
+        let valid = 0;
+        let added = 0;
         for (const type of BLOCK_TYPES) {
             const list = normalizeBlockList(parsed[type]);
             if (list.length === 0) continue;
+            // 이미 있는 항목은 값을 바꾸기만 하므로 새로 들어가는 것만 센다.
+            const existing = new Set(useBlocksStore.getState().entries[type].map((entry) => blockKey(entry)));
+            added += list.filter((fields) => !existing.has(blockKey(fields))).length;
             await addEntries(type, pinDefaultMode(list, source[type], defaults[type]));
-            count += list.length;
+            valid += list.length;
         }
-        return count;
+        return {valid, added};
     };
 
     const handleSubmit = async (fields: BlockInputFields): Promise<void> => {
