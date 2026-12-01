@@ -109,11 +109,11 @@ export const BlockDialog = ({type, initial, onClose, onSubmit}: BlockDialogProps
                                 <Info className="size-3.5"/>
                             </TooltipButton>
                         </div>
-                        <RefresherSelect value={mode} aria-label="차단 모드" onChange={setMode}
+                        <RefresherSelect value={mode} onChange={setMode}
                                          options={{"": "기본값", ...DETECT_MODE_NAMES}}/>
                     </div>
 
-                    {error && <p role="alert" className="text-sm text-error">{error}</p>}
+                    {error && <p className="text-sm text-error">{error}</p>}
                 </div>
 
                 <DialogActions>

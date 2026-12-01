@@ -1,5 +1,5 @@
 import {X} from "lucide-preact";
-import { useContext, useId, useLayoutEffect, useRef } from "preact/hooks";
+import { useContext, useLayoutEffect, useRef } from "preact/hooks";
 import { createContext, type ComponentProps, type TargetedKeyboardEvent as KeyboardEvent, type ComponentChild as ReactNode, type RefObject } from "preact";
 
 import {useReturnFocus} from "@/components/useReturnFocus";
@@ -37,9 +37,6 @@ export const keepTabInside = (ev: KeyboardEvent<HTMLElement>): void => {
 
 const DialogCloseContext = createContext<() => void>(() => {});
 
-// native <dialog>은 제목을 이름으로 붙이지 않으므로 ModalDialog가-labelledby로 직접 잇는다.
-const DialogTitleContext = createContext<string | null>(null);
-
 /** 모달 창 안에서 닫는 단추. 누르면 먼저 손님 onClick을 부르고 닫힘 애니메이션을 시작한다. */
 export const DialogClose = ({onClick, ...props}: Omit<ComponentProps<"button">, "onClick"> & {onClick?: () => void}) => {
     const close = useContext(DialogCloseContext);
@@ -50,14 +47,12 @@ export const DialogClose = ({onClick, ...props}: Omit<ComponentProps<"button">, 
 };
 
 // native <dialog class="modal">+showModal - top-layer, ::backdrop, Tab 가두기, Esc(cancel), 열림/닫힘 전환을 daisyUI .modal이 맡는다.
-export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true, disablePointerDismissal, actionsRef, role, className, children}: {
+export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true, disablePointerDismissal, actionsRef, className, children}: {
     onClose: () => void;
     focusOnOpen?: AutoFocus;
     dismissible?: boolean;
     disablePointerDismissal?: boolean;
     actionsRef?: RefObject<{close: () => void} | null>;
-    /** 확인 창처럼 대답을 요구하는 창은 alertdialog 역할을 건다. */
-    role?: "alertdialog";
     className?: string;
     children: ReactNode;
 }) => {
@@ -65,7 +60,6 @@ export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true,
     // 문자 선택 드래그처럼 박스 안에서 눌러 밖에서 놓으면 click이 공통 조상인 dialog에서 발생한다. 누른 곳이 배경인지도 확인한다.
     const pressedBackdrop = useRef(false);
     const focus = useReturnFocus(dialog);
-    const titleId = useId();
     // 옵션 페이지에는 모듈 설정이 없어 기본(흐림)이다.
     const blur = useModuleSettings("preview")?.popupBlur ?? true;
 
@@ -92,38 +86,34 @@ export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true,
     }, []);
 
     return (
-        <DialogTitleContext.Provider value={titleId}>
-            <DialogCloseContext.Provider value={close}>
-                <dialog
-                    ref={dialog}
-                    className="modal"
-                    data-slot="dialog-overlay"
-                    data-blur={blur ? "" : undefined}
-                    aria-labelledby={titleId}
-                    role={role}
-                    onCancel={(ev) => {
-                        // Esc의 기본 닫기는 전환을 기다리지 않으므로 막고 직접 닫는다.
-                        ev.preventDefault();
-                        if (dismissible) close();
-                    }}
-                    onPointerDown={(ev) => {
-                        pressedBackdrop.current = ev.target === ev.currentTarget;
-                    }}
-                    onClick={(ev) => {
-                        // ::backdrop 누름은 dialog 요소로 전달된다.
-                        if (ev.target === ev.currentTarget && pressedBackdrop.current && dismissible && !disablePointerDismissal) close();
-                    }}
+        <DialogCloseContext.Provider value={close}>
+            <dialog
+                ref={dialog}
+                className="modal"
+                data-slot="dialog-overlay"
+                data-blur={blur ? "" : undefined}
+                onCancel={(ev) => {
+                    // Esc의 기본 닫기는 전환을 기다리지 않으므로 막고 직접 닫는다.
+                    ev.preventDefault();
+                    if (dismissible) close();
+                }}
+                onPointerDown={(ev) => {
+                    pressedBackdrop.current = ev.target === ev.currentTarget;
+                }}
+                onClick={(ev) => {
+                    // ::backdrop 누름은 dialog 요소로 전달된다.
+                    if (ev.target === ev.currentTarget && pressedBackdrop.current && dismissible && !disablePointerDismissal) close();
+                }}
+            >
+                <div
+                    className={cn("modal-box relative grid gap-6 bg-base-100 text-sm ring-1 ring-base-content/10 outline-none", className)}
+                    // Chromium의 모달 Tab 순환은 창 요소를 거치는 빈 돌점에서 포커스가 shadow 밖(body)으로 샌다 - 가장자리에서 직접 돈다.
+                    onKeyDown={keepTabInside}
                 >
-                    <div
-                        className={cn("modal-box relative grid gap-6 bg-base-100 text-sm ring-1 ring-base-content/10 outline-none", className)}
-                        // Chromium의 모달 Tab 순환은 창 요소를 거치는 빈 돌점에서 포커스가 shadow 밖(body)으로 샌다 - 가장자리에서 직접 돈다.
-                        onKeyDown={keepTabInside}
-                    >
-                        {children}
-                    </div>
-                </dialog>
-            </DialogCloseContext.Provider>
-        </DialogTitleContext.Provider>
+                    {children}
+                </div>
+            </dialog>
+        </DialogCloseContext.Provider>
     );
 };
 
@@ -142,17 +132,16 @@ export const DialogFooter = ({className, ...props}: ComponentProps<"div">) => (
     <div data-slot="dialog-footer" className={cn("modal-action", className)} {...props}/>
 );
 
-export const DialogTitle = ({className, ...props}: ComponentProps<"h2">) => {
-    const titleId = useContext(DialogTitleContext);
-    return <h2 data-slot="dialog-title" id={titleId ?? undefined} className={cn("leading-none font-medium", className)} {...props}/>;
-};
+export const DialogTitle = ({className, ...props}: ComponentProps<"h2">) => (
+    <h2 data-slot="dialog-title" className={cn("leading-none font-medium", className)} {...props}/>
+);
 
 export const DialogDescription = ({className, ...props}: ComponentProps<"p">) => (
     <p data-slot="dialog-description" className={cn("text-sm text-base-content/60 *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-base-content", className)} {...props}/>
 );
 
 export const DialogCloseButton = () => (
-    <DialogClose className="btn btn-ghost btn-square btn-sm absolute top-4 right-4" aria-label="닫기">
+    <DialogClose className="btn btn-ghost btn-square btn-sm absolute top-4 right-4">
         <X className="size-4"/>
     </DialogClose>
 );
@@ -176,7 +165,7 @@ export const ConfirmDialog = ({title, confirmLabel = "확인", cancelLabel = "�
     onConfirm: () => void;
     onClose: () => void;
 }) => (
-    <ModalDialog onClose={onClose} className="sm:max-w-110" role="alertdialog">
+    <ModalDialog onClose={onClose} className="sm:max-w-110">
         {/* 이미지 해시처럼 띄어쓰기 없는 긴 값도 창 안에서 줄을 바꾼다. */}
         <DialogTitle className="text-sm leading-snug wrap-anywhere">{title}</DialogTitle>
         <DialogFooter>

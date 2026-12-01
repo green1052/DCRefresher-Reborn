@@ -16,8 +16,8 @@
 ## 부품
 
 - UI는 pure Preact 11입니다(tsconfig의 `jsxImportSource`가 preact/jsx-runtime을 가리킵니다). 부품 라이브러리는 daisyUI 5(Tailwind 플러그인, 순수 CSS 클래스)이고 별도 `components/ui` 폴더 없이 쓰는 자리에서 클래스(`btn`, `input`, `toggle`, `checkbox`, `radio`, `select`, `tabs`, `badge`, `kbd`, `loading`, `card`, `table`, `join`, `tooltip`+`data-tip`, `modal`/`modal-box`, `toast`, `alert`, `skeleton`, `divider`)로 인라인합니다. 색은 daisyUI 시맨틱 토큰(`base-100/200/300`, `base-content`, `primary`, `error` 등)으로만 칠합니다.
-- 새 창은 연 직후 DOM에 있다고 기대하지 않습니다(E2E는 `getByRole("dialog")`/`getByRole("alertdialog")`, shadow 안 `[data-slot=dialog-content]`/`[data-slot=alert-dialog-content]`로 찾음). 다이얼로그 첫 포커스는 `ModalDialog`의 `focusOnOpen`, 나중에 나타나는 입력칸은 `Popups.tsx`의 `focusOnMount`로 옮깁니다.
-- 다이얼로그는 `components/dialogs.tsx`가 daisyUI `modal`/`modal-box`를 쓴 native `<dialog>`+`showModal`로 직접 관리합니다(top-layer, `::backdrop`, Esc(cancel), 포커스 가두기를 브라우저가 맡음, 열림 전환은 daisyUI가). 닫을 때는 `close()`가 `el.close()` → `useReturnFocus` 포커스 반환 → `onClose()`를 즉시 부릅니다. 닫힘 전환을 기다렸다 닫으면 그 사이에 다시 연 창을 옛 타이머가 지울 수 있어 애니메이션 종료 대기는 하지 않습니다. 확인 창은 `ConfirmDialog`(`role="alertdialog"`, `data-slot=alert-dialog-content`), 스스로 닫을 때는 `actionsRef.current.close()`를 씁니다.
+- 새 창은 연 직후 DOM에 있다고 기대하지 않습니다. 다이얼로그 첫 포커스는 `ModalDialog`의 `focusOnOpen`, 나중에 나타나는 입력칸은 `Popups.tsx`의 `focusOnMount`로 옮깁니다.
+- 다이얼로그는 `components/dialogs.tsx`가 daisyUI `modal`/`modal-box`를 쓴 native `<dialog>`+`showModal`로 직접 관리합니다(top-layer, `::backdrop`, Esc(cancel), 포커스 가두기를 브라우저가 맡음, 열림 전환은 daisyUI가). 닫을 때는 `close()`가 `el.close()` → `useReturnFocus` 포커스 반환 → `onClose()`를 즉시 부릅니다. 닫힘 전환을 기다렸다 닫으면 그 사이에 다시 연 창을 옛 타이머가 지울 수 있어 애니메이션 종료 대기는 하지 않습니다. 확인 창은 `ConfirmDialog`, 스스로 닫을 때는 `actionsRef.current.close()`를 씁니다.
 - native 모달의 shadow DOM 주의점: 오버레이 shadow host가 `pointer-events: none`이어서 daisyUI `.modal`의 `dialog[open]` 규칙(`pointer-events: auto`)이 없으면 창 안 버튼이 죽습니다.
 - Chromium의 모달 Tab 순환은 창 요소를 거치는 빈 돌점에서 포커스가 shadow 밖으로 새므로 `keepTabInside`로 가장자리를 직접 돌립니다.
 - 모달이 살아 있는 동안 브라우저는 창 밖 포커스 이동을 막으므로 삭제로 줄이 사라질 때는 줄 언마운트 시점에 포커스를 돌립니다(`ListTabs.tsx`의 `ListRow`).
@@ -31,10 +31,11 @@
 
 - `shared/widgets.tsx`: `SearchInput`, `EmptyList`. `shared/ImportDialog.tsx`: 목록 가져오기 창. 읽기만 하는 `useStorageItem`은 `shared/hooks.ts`.
 - `ListTabs.tsx`: 차단 목록, 메모가 같이 쓰는 목록 탭(검색, 거르기, 더 보기, 되돌리기). 목록 화면은 이것을 씁니다.
-- `optionsStore.ts`: 알림은 `notify`, `notifyDone`으로. `copyText`는 `stores/ui.ts`에 있다. `SettingItem.tsx`: 설정 한 줄을 스키마 타입별로 그림. `RefresherSelect.tsx`: 값→문구 선택 상자(`aria-label` 필수).
+- `optionsStore.ts`: 알림은 `notify`, `notifyDone`으로. `copyText`는 `stores/ui.ts`에 있다. `SettingItem.tsx`: 설정 한 줄을 스키마 타입별로 그림. `RefresherSelect.tsx`: 값→문구 선택 상자.
 
 ## 접근성
 
-- 오류 문구는 `role="alert"`, 진행 상황은 `role="status"` 영역에 글로(검색 모듈의 "다음 검색 중..."). 토스트는 오류일 때만 하던 말을 끊고 `role="alert"`로 바꿉니다(`components/overlay/Toasts.tsx`, 뷰포트는 `aria-live="polite"` region).
-- `<h1>`은 페이지에 하나(옵션은 본문 탭 제목). 사이드바 현재 탭은 `aria-current="page"`입니다. 아이콘만 있는 버튼, 선택 상자, 검색칸에는 `aria-label`이나 `WithTooltip`의 `tip`으로 이름을 줍니다.
+- 마우스 없이 다 쓸 수 있게 하는 것(포커스 관리)은 지킵니다: `keepTabInside`, `useReturnFocus`, roving tabindex, `focusOnOpen`/`focusOnMount`.
+- 스크린 리더용 표지(`aria-label`, `role="alert"`/`"status"`)는 두지 않습니다. 디시 자체가 스크린 리더에 적대적이라 소리로 쓸 수 있는 청중이 없습니다. 아이콘만 있는 버튼은 `title`로 마우스에 이름을 줍니다.
+- 상태를 속성으로 읽는 daisyUI 훅은 남깁니다: 탭 활성(`aria-selected`), 눌림(`aria-pressed`), 로딩(`aria-busy`), 댓글 접힘(`aria-expanded`). 지우면 모양이 깨집니다.
 - 움직임은 `prefers-reduced-motion: reduce`를 따릅니다(`assets/styles/pages.css` 등). 새 애니메이션도 같이 막습니다.

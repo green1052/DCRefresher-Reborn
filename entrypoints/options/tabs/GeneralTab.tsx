@@ -51,9 +51,9 @@ const ModuleSettings = ({feature, settings, shown}: { feature: ModuleInfo; setti
                 const group = first![1].group;
                 return (
                     <Fragment key={first![0]}>
-                        <div role="none" className="divider m-0"/>
+                        <div className="divider m-0"/>
                         {group ? (
-                            <div className="py-3" role="group" aria-label={group.name}>
+                            <div className="py-3">
                                 <p className="font-medium">{group.name}</p>
                                 <p className="mb-2 text-xs text-base-content/60">{group.desc}</p>
                                 {/* 글 입력칸, 슬라이더는 칸 하나에 넣기엔 좁다. 섞여 있으면 묶음 전체를 한 줄에 하나씩 그려 조작부를 오른쪽 끝에 맞춘다. */}
@@ -87,10 +87,8 @@ const ModuleCard = ({feature, shown, searching}: { feature: ModuleInfo; shown: S
                 </div>
                 <input
                     type="checkbox"
-                    role="switch"
                     className="toggle"
                     checked={enabled}
-                    aria-label={`${feature.name} 사용`}
                     onChange={(ev) => void toggle(feature.id, ev.currentTarget.checked).catch(() => notify(SAVE_FAILED))}
                 />
             </div>
@@ -157,7 +155,7 @@ export function GeneralTab() {
 
     return (
         <div ref={root} className="flex flex-col gap-4">
-            <SearchInput placeholder="설정 검색" aria-label="설정 검색" value={query} onChange={(ev) => setQuery(ev.currentTarget.value)}/>
+            <SearchInput placeholder="설정 검색" value={query} onChange={(ev) => setQuery(ev.currentTarget.value)}/>
             {matched.map(({feature, shown}) => <ModuleCard key={feature.id} feature={feature} shown={shown} searching={Boolean(needle)}/>)}
             {matched.length === 0 && <EmptyList>"{query.trim()}" 검색 결과 없음</EmptyList>}
         </div>

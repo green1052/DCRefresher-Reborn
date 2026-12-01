@@ -32,7 +32,7 @@ const MenuItem = ({danger, className, ...props}: ComponentProps<"button"> & { da
             {...props}/>
 );
 
-const Separator = () => <div role="none" className="divider m-0"/>;
+const Separator = () => <div className="divider m-0"/>;
 
 // 디시콘 하나의 이름은 뜻이 없는 경우가 많아 패키지 정보를 쓴다 - 정보 창과 같은 캐시(dcconPackages)를 공유해 다시 받지 않는다.
 const DcconSummary = ({code, onOpen}: { code: string; onOpen: () => void }) => {
@@ -88,7 +88,7 @@ const CopyRow = ({label, value, onCopy, onSearch, color, valueClassName}: {
         </MenuItem>
         {onSearch && (
             <button type="button" className="btn btn-ghost btn-square btn-sm shrink-0 cursor-pointer text-base-content/60"
-                    aria-label={`${label}(으)로 글 검색`} title={`${label}(으)로 글 검색`}
+                    title={`${label}(으)로 글 검색`}
                     onClick={onSearch}>
                 <Search className="size-4"/>
             </button>
@@ -138,7 +138,6 @@ const BlockRules = ({rules, defaults}: { rules: BlockRule[]; defaults: Record<Bl
                                 {entry.gallery && <span className="text-base-content/60"> (이 갤러리만)</span>}
                             </span>
                             <button type="button" className="btn btn-ghost btn-xs shrink-0 cursor-pointer text-error"
-                                    aria-label={`${TYPE_NAMES[type]} ${name} 차단 해제`}
                                     onClick={() => void unblock(type, entry)}>해제</button>
                         </div>
                     );
@@ -288,8 +287,7 @@ const Bubble = ({bubble, selected, onBlockPackage, onDcconInfo}: BubbleProps) =>
 
     const content = (
         // fixed 창을 overlay.portal(섀도 루트)에 그린다 - transform이나 clip을 쓰는 문서 흐름과 상관없이 화면에 붙는다.
-        <div ref={popup} data-slot="popover-content" role="dialog"
-             aria-label={selected.dccon ? "디시콘 메뉴" : `${selected.nick || identity || "사용자"} 메뉴`}
+        <div ref={popup} data-slot="popover-content"
              style={{left: `${bubble.x}px`, top: `${bubble.y + 4}px`}}
              className="fixed isolate z-50 flex min-w-50 max-w-80 flex-col gap-2 rounded-md bg-base-100 p-2 text-sm text-base-content shadow-md ring-1 ring-base-content/10 outline-none duration-100 animate-in fade-in-0 zoom-in-95">
             {/* 창이 닫힐 때 사라진 버블 대신 연 요소로 돌아오게 먼저 포커스를 옮겨 둔다. */}
@@ -346,7 +344,7 @@ const Bubble = ({bubble, selected, onBlockPackage, onDcconInfo}: BubbleProps) =>
                                 {selected.uid && (
                                     <a className="shrink-0 rounded text-base-content/50 hover:text-base-content"
                                        href={`https://gallog.dcinside.com/${selected.uid}`} target="_blank" rel="noreferrer" onClick={close}
-                                       title="갤로그" aria-label="갤로그 열기">
+                                       title="갤로그">
                                         <ExternalLink className="size-3.5"/>
                                     </a>
                                 )}

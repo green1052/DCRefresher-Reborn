@@ -75,7 +75,7 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
             <SubmitForm onSubmit={submit}>
                 <div className="flex flex-col gap-3">
-                    <ToggleGroup label="메모 대상" values={MEMO_TYPES.filter((memoType) => state.targets[memoType])}
+                    <ToggleGroup values={MEMO_TYPES.filter((memoType) => state.targets[memoType])}
                                  names={MEMO_TYPE_NAMES} value={type} className="btn-sm"
                                  onSelect={(memoType) => {
                                      setType(memoType);
@@ -83,17 +83,16 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
                                  }}/>
 
                     <div className="input h-auto flex-row items-center gap-2 py-1">
-                        <ColorInput width={20} height={20} aria-label="색상" value={color} onChange={(ev) => edit({color: ev.currentTarget.value})}/>
+                        <ColorInput width={20} height={20} value={color} onChange={(ev) => edit({color: ev.currentTarget.value})}/>
                         <input
                             ref={input}
                             className="grow bg-transparent outline-none"
                             maxLength={160}
-                            aria-label="메모"
                             placeholder="메모를 입력해 주세요 (160자 제한)"
                             value={text}
                             onInput={(ev) => edit({text: ev.currentTarget.value})}
                         />
-                        <button type="button" className="btn btn-ghost btn-square btn-xs" aria-label="랜덤 색상" onClick={() => edit({color: randomColor()})}>
+                        <button type="button" className="btn btn-ghost btn-square btn-xs" onClick={() => edit({color: randomColor()})}>
                             <Shuffle className="size-3"/>
                         </button>
                     </div>

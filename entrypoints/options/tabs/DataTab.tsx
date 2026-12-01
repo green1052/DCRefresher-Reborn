@@ -102,7 +102,7 @@ export function DataTab() {
                 actions={
                     <div className="flex items-center gap-3">
                         {/* 자동 칸은 기기끼리 같이 쓰고 켜는 즉시 이 기기 설정으로 덮인다. 새 기기에서 켰다가 복원할 백업을 잃지 않게 먼저 묻는다. */}
-                        <input id={`${id}-auto`} type="checkbox" role="switch" className="toggle"
+                        <input id={`${id}-auto`} type="checkbox" className="toggle"
                                checked={autoBackup} disabled={loading || !cloud}
                                onChange={(ev) => (ev.currentTarget.checked && cloud?.auto ? setConfirm("auto") : void toggleAutoBackup(ev.currentTarget.checked))}/>
                         <label htmlFor={`${id}-auto`} className="text-sm font-medium leading-snug">자동 백업</label>
@@ -136,7 +136,7 @@ export function DataTab() {
                         <DialogHeader>
                             <DialogTitle>어느 백업으로 복원할까요?</DialogTitle>
                         </DialogHeader>
-                        <ToggleGroup label="복원 방식" values={["replace", "merge"] as const} names={{replace: "덮어쓰기", merge: "합치기"}}
+                        <ToggleGroup values={["replace", "merge"] as const} names={{replace: "덮어쓰기", merge: "합치기"}}
                                      value={restoreMode} onSelect={setRestoreMode}/>
                         <DialogDescription>{RESTORE_DESCRIPTIONS[restoreMode]}</DialogDescription>
                         <div className="flex flex-col gap-2">

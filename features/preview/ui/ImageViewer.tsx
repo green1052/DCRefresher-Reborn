@@ -66,7 +66,6 @@ export const ImageViewer = ({images, index}: { images: ViewerImage[]; index: num
             // 이미지와 버튼 밖(빈 곳)을 누르면 닫는다.
             onClick={(ev) => ev.target === ev.currentTarget && close()}
         >
-            <h2 className="sr-only">이미지 크게 보기</h2>
             <img src={image.src} alt={image.alt || `본문 이미지 ${index + 1}`}
                  className={cn("m-auto max-w-full select-none", longSrc !== image.src && "max-h-full object-contain")}
                  onLoad={(ev) => {
@@ -75,24 +74,23 @@ export const ImageViewer = ({images, index}: { images: ViewerImage[]; index: num
                  }}/>
 
             <div className="fixed top-3 right-4 flex items-center gap-4">
-                {/* 넘길 때 몇 번째인지 화면 낭독기에도 알린다. */}
-                {images.length > 1 && <span className="text-white/85" aria-live="polite">{index + 1} / {images.length}</span>}
+                {images.length > 1 && <span className="text-white/85">{index + 1} / {images.length}</span>}
                 {original && (
                     <a className={cn("btn btn-ghost btn-square", onDark)} href={original} target="_blank" rel="noopener noreferrer"
-                       aria-label="원본 보기" title="원본 보기">
+                       title="원본 보기">
                         <ExternalLink className="size-4"/>
                     </a>
                 )}
-                <button type="button" className={cn("btn btn-ghost btn-square", onDark)} aria-label="닫기" title="닫기" onClick={close}>
+                <button type="button" className={cn("btn btn-ghost btn-square", onDark)} title="닫기" onClick={close}>
                     <X className="size-4"/>
                 </button>
             </div>
 
             {images.length > 1 && (
                 <>
-                    <button type="button" className="btn btn-square fixed top-1/2 left-4 -translate-y-1/2 rounded-full" aria-label="이전 이미지"
+                    <button type="button" className="btn btn-square fixed top-1/2 left-4 -translate-y-1/2 rounded-full"
                             onClick={() => go(-1)}><ChevronLeft className="size-4"/></button>
-                    <button type="button" className="btn btn-square fixed top-1/2 right-4 -translate-y-1/2 rounded-full" aria-label="다음 이미지"
+                    <button type="button" className="btn btn-square fixed top-1/2 right-4 -translate-y-1/2 rounded-full"
                             onClick={() => go(1)}><ChevronRight className="size-4"/></button>
                 </>
             )}

@@ -50,12 +50,12 @@ const RefreshButton = ({label, run}: { label: string; run: () => Promise<void> }
             setBusy(true);
             void run().finally(() => setBusy(false));
         }}>
-            {busy ? <span aria-hidden className="loading loading-spinner"/> : <RotateCw/>}
+            {busy ? <span className="loading loading-spinner"/> : <RotateCw/>}
         </TooltipButton>
     );
 };
 
-const Separator = () => <div role="none" className="divider m-0"/>;
+const Separator = () => <div className="divider m-0"/>;
 
 /* ui/alert의 모양을 그대로 옮긴 것(ErrorBlock과 같음). */
 const ALERT = "alert w-full";
@@ -181,7 +181,6 @@ export const Frame = () => {
     return (
         <PreviewDialogRoot
             fading={fading}
-            busy={busy}
             blur={backgroundBlur}
             onWheel={onWheel}
             scroller={scroller}
@@ -222,7 +221,7 @@ export const Frame = () => {
                     <div className="flex grow flex-col px-8 pt-6">
                         {/* 보존본은 삭제되었거나 바뀐 글일 수 있으니 지금 글이 아니라고 알린다. */}
                         {archived && (
-                            <div role="alert" className={cn(ALERT, "alert-warning alert-soft mb-4")}>
+                            <div className={cn(ALERT, "alert-warning alert-soft mb-4")}>
                                 <Archive/>
                                 <p data-slot="alert-description">불러오지 못해 저장해 둔 내용을 보여 줍니다.</p>
                             </div>
@@ -232,7 +231,7 @@ export const Frame = () => {
                             <ErrorBlock error={error}/>
                         ) : busy ? (
                             <div className="flex grow items-center justify-center py-8">
-                                <span aria-hidden className="loading loading-spinner size-6"/>
+                                <span className="loading loading-spinner size-6"/>
                             </div>
                         ) : commentsOnly ? (
                             <button type="button" className="btn mb-6 w-full" onClick={() => usePreviewStore.setState({commentsOnly: false})}>
@@ -257,7 +256,7 @@ export const Frame = () => {
                                 </div>
                             </div>
                             {comments === undefined ? (commentsFailed ? (
-                                <div role="alert" className={cn(ALERT, "alert-error alert-soft mx-8 my-4 w-auto")}>
+                                <div className={cn(ALERT, "alert-error alert-soft mx-8 my-4 w-auto")}>
                                     <CircleAlert/>
                                     <div data-slot="alert-description">
                                         댓글을 불러오지 못했습니다.
@@ -271,7 +270,7 @@ export const Frame = () => {
                                 </div>
                             ) : (
                                 <div className="flex justify-center py-8">
-                                    <span role="status" aria-label="댓글을 불러오는 중" className="loading loading-spinner size-6"/>
+                                    <span className="loading loading-spinner size-6"/>
                                 </div>
                             )) : comments.length === 0 ? (
                                 <p className="py-8 text-center text-base-content/60">댓글이 없습니다.</p>
@@ -301,7 +300,6 @@ export const Frame = () => {
                         </TooltipButton>
                     )}
                 </div>
-                {/* aria-modal 창 안에 두어 스크린 리더가 건너뛰지 않게 한다. */}
                 {visible && adminVisible && <AdminPanel/>}
         </PreviewDialogRoot>
     );

@@ -85,7 +85,6 @@ const MemoFormDialog = ({
                         <RefresherSelect
                             value={state.type}
                             disabled={editing}
-                            aria-label="종류"
                             onChange={(type) => set({type})}
                             options={MEMO_TYPE_NAMES}
                         />
@@ -105,7 +104,6 @@ const MemoFormDialog = ({
                         <span className="text-sm font-medium leading-snug">색상</span>
                         <div className="flex items-center gap-2">
                             <ColorInput
-                                aria-label="메모 색상"
                                 value={state.color}
                                 onInput={(ev) => set({color: ev.currentTarget.value})}
                             />
@@ -115,7 +113,7 @@ const MemoFormDialog = ({
                         </div>
                     </div>
 
-                    {error && <p role="alert" className="text-sm text-error">{error}</p>}
+                    {error && <p className="text-sm text-error">{error}</p>}
                 </div>
 
                 <DialogActions>

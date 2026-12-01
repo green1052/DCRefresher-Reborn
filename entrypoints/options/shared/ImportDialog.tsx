@@ -54,14 +54,14 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
                 <DialogDescription>{desc}</DialogDescription>
             </DialogHeader>
 
-            <textarea ref={input} placeholder={placeholder} aria-label={placeholder} value={text} rows={8}
+            <textarea ref={input} placeholder={placeholder} value={text} rows={8}
                       className="textarea max-h-[50vh] w-full"
                       onInput={(ev) => setText(ev.currentTarget.value)}/>
 
             <DialogActions cancelDisabled={busy}>
                 {fromFile && (
                     <>
-                        <input ref={file} type="file" accept=".json,application/json" hidden aria-label="JSON 파일"
+                        <input ref={file} type="file" accept=".json,application/json" hidden
                                onChange={(ev) => void submitFile(ev.currentTarget.files?.[0])}/>
                         <button type="button" className="btn" disabled={busy} onClick={() => file.current?.click()}>
                             <FileUp className="size-4"/> 파일에서 불러오기
@@ -69,7 +69,7 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
                     </>
                 )}
                 <button type="button" className="btn btn-primary" disabled={busy || !text.trim()} onClick={() => void submit(text)}>
-                    {busy && <span aria-hidden className="loading loading-spinner"/>}가져오기
+                    {busy && <span className="loading loading-spinner"/>}가져오기
                 </button>
             </DialogActions>
         </ModalDialog>

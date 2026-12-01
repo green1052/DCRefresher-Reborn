@@ -108,7 +108,7 @@ export const DcconInfoPopup = ({code}: { code: string }) => {
                                 <span className="text-lg font-bold">{info.title}</span>
                                 {!info.register && !info.residual && !added &&
                                     <button type="button" className="btn btn-primary shrink-0" disabled={sending} onClick={() => setConfirming(true)}>
-                                        {sending && <span aria-hidden className="loading loading-spinner"/>}사용
+                                        {sending && <span className="loading loading-spinner"/>}사용
                                     </button>}
                             </div>
                             {info.description && <p>{info.description}</p>}

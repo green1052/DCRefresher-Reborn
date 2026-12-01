@@ -45,7 +45,7 @@ export const TooltipButton = ({tip, side, variant = "default", size = "default",
     children?: ReactNode;
 }) => (
     <WithTooltip tip={tip} side={side} trigger={
-        <button type="button" aria-label={tip} className={cn("btn", VARIANT[variant], SIZE[size], className)} {...props}/>
+        <button type="button" className={cn("btn", VARIANT[variant], SIZE[size], className)} {...props}/>
     }>
         {children}
     </WithTooltip>

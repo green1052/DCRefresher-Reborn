@@ -29,7 +29,7 @@ export const ErrorBlock = ({error}: { error: ErrorState }) => {
     }
 
     return (
-        <div role="alert" className={cn(
+        <div className={cn(
             "alert my-4 w-full",
             original ? "alert-warning alert-soft" : "alert-error alert-soft"
         )}>

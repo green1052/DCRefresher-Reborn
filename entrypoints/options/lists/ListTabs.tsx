@@ -63,7 +63,7 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
                 <td className="whitespace-normal">{info}</td>
                 <td className="text-right">
                     {/* 줄마다 툴팁 부품을 달면 수천 줄에서 느려지므로 title을 쓰고, 단추는 밋밋한 PlainButton으로 통일한다. */}
-                    <PlainButton aria-label={`${label} 삭제`} title="삭제"
+                    <PlainButton title="삭제"
                             className="grid size-8 place-items-center rounded-[10px] text-error hover:bg-base-200"
                             onClick={(ev) => {
                                 ev.stopPropagation();
@@ -255,12 +255,12 @@ export const ListTabs = <T extends string, I>({
                                     <div className="ml-auto flex flex-wrap items-center gap-2">
                                         {/* 갤러리 한정 항목이 있을 때만 거르기를 보여 준다. 없으면 "모든 항목"과 결과가 같다. */}
                                         {galleries.length > 0 && (
-                                            <RefresherSelect value={galleryFilter} options={galleryOptions} aria-label="갤러리" onChange={(value) => {
+                                            <RefresherSelect value={galleryFilter} options={galleryOptions} onChange={(value) => {
                                                 setGallery(value);
                                                 resetLimits();
                                             }}/>
                                         )}
-                                        <SearchInput className="w-45" placeholder="검색" aria-label={`${label} 검색`} value={query}
+                                        <SearchInput className="w-45" placeholder="검색" value={query}
                                                      onChange={(ev) => {
                                                          setQuery(ev.currentTarget.value);
                                                          resetLimits();

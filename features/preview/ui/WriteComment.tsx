@@ -20,11 +20,10 @@ import {NO_REPLY, refreshCommentsOf, usePreviewStore} from "./previewStore";
 /** 비회원 댓글 비밀번호 (영문 소문자, 숫자 8자). */
 const randomPassword = (): string => Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => (byte % 36).toString(36)).join("");
 
-const Swatch = ({color, label, pressed, onClick}: { color: string; label: string; pressed: boolean; onClick: () => void }) => (
+const Swatch = ({color, pressed, onClick}: { color: string; pressed: boolean; onClick: () => void }) => (
     // 고른 색은 한 칸 띄운 테두리(outline)로 보인다. 키보드 포커스 링(box-shadow)은 그 틈을 채워 고른 색에 포커스가 있어도 구분된다.
     <button
         type="button"
-        aria-label={label}
         aria-pressed={pressed}
         tabIndex={pressed ? 0 : -1}
         className="size-4.5 min-w-0 cursor-pointer rounded-full border border-base-content/25 p-0 aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-solid aria-pressed:outline-primary"
@@ -240,7 +239,6 @@ export const WriteComment = () => {
                     <input
                         className="input flex-1"
                         value={nick}
-                        aria-label="닉네임"
                         placeholder="닉네임"
                         maxLength={20}
                         onInput={(ev) => setNick(ev.currentTarget.value)}
@@ -250,7 +248,6 @@ export const WriteComment = () => {
                             type="text"
                             className="input w-full pr-20"
                             value={password}
-                            aria-label="비밀번호"
                             placeholder="비밀번호"
                             onInput={(ev) => {
                                 setPasswordEdited(true);
@@ -281,7 +278,6 @@ export const WriteComment = () => {
                     ref={textarea}
                     rows={2}
                     defaultValue={initialText}
-                    aria-label={`${mode} 입력`}
                     placeholder={
                         txtcon ? "글자콘 입력... (최대 20자, 4줄, 줄당 5자로 나뉨, Shift+Enter 줄바꿈)"
                             : "댓글 입력... (Shift+Enter 줄바꿈)"
@@ -308,7 +304,7 @@ export const WriteComment = () => {
                             <Smile/>
                         </TooltipButton>
                         <WithTooltip tip={txtcon ? "글자콘 취소" : "글자콘"}
-                                     trigger={<button type="button" className={cn("btn btn-square size-9", txtcon ? "btn-primary" : "")} aria-label="글자콘" aria-pressed={txtcon}
+                                     trigger={<button type="button" className={cn("btn btn-square size-9", txtcon ? "btn-primary" : "")}
                                                       onClick={() => {
                                                           // 글자콘과 디시콘은 같이 쓸 수 없다.
                                                           setDccon(NO_DCCON);
@@ -326,23 +322,23 @@ export const WriteComment = () => {
                             <Type/>
                         </WithTooltip>
                     </div>
-                    <button type="button" aria-label="작성" className="btn btn-primary w-full" disabled={sending} onClick={() => void submit()}>
-                        {sending ? <span aria-hidden className="loading loading-spinner"/> : <Send/>}
+                    <button type="button" className="btn btn-primary w-full" disabled={sending} onClick={() => void submit()}>
+                        {sending ? <span className="loading loading-spinner"/> : <Send/>}
                     </button>
                 </div>
             </div>
 
             {txtcon && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-base-content/60" aria-hidden>배경</span>
+                    <span className="text-xs text-base-content/60">배경</span>
                     {/* 고른 색을 다시 눌러도 그대로 둔다. */}
-                    <div role="group" aria-label="배경색" className="flex gap-1" onKeyDown={rovingKeyDown}>
-                        {TXTCON_BACKGROUNDS.map((bg) => <Swatch key={bg} color={bg} label={`배경색 #${bg}`} pressed={txtconColors.bg === bg}
+                    <div className="flex gap-1" onKeyDown={rovingKeyDown}>
+                        {TXTCON_BACKGROUNDS.map((bg) => <Swatch key={bg} color={bg} pressed={txtconColors.bg === bg}
                                                                 onClick={() => setTxtconColors((prev) => ({...prev, bg}))}/>)}
                     </div>
-                    <span className="ml-2 text-xs text-base-content/60" aria-hidden>글자</span>
-                    <div role="group" aria-label="글자색" className="flex gap-1" onKeyDown={rovingKeyDown}>
-                        {TXTCON_COLORS.map((txt) => <Swatch key={txt} color={txt} label={`글자색 #${txt}`} pressed={txtconColors.txt === txt}
+                    <span className="ml-2 text-xs text-base-content/60">글자</span>
+                    <div className="flex gap-1" onKeyDown={rovingKeyDown}>
+                        {TXTCON_COLORS.map((txt) => <Swatch key={txt} color={txt} pressed={txtconColors.txt === txt}
                                                             onClick={() => setTxtconColors((prev) => ({...prev, txt}))}/>)}
                     </div>
                 </div>
@@ -352,7 +348,7 @@ export const WriteComment = () => {
                 <span>
                     {login ? (accountId ?? "회원 계정") : (
                         // 닉네임을 지워도 버튼이 남아 다시 펼칠 수 있게 빈 닉네임은 할 일로 보인다.
-                        <button type="button" className="text-link underline-offset-4 hover:underline" aria-expanded={showInputs} onClick={toggleInputs}>
+                        <button type="button" className="text-link underline-offset-4 hover:underline" onClick={toggleInputs}>
                             {nick || "닉네임 입력"}
                         </button>
                     )}

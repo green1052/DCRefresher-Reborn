@@ -86,14 +86,14 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
                 <div className="flex items-center gap-4 pr-9">
                     <label className="flex items-center gap-3">
                         <span className="text-sm leading-snug font-normal">더블콘</span>
-                        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={doubleDccon} onChange={(ev) => {
+                        <input type="checkbox" className="toggle toggle-sm" checked={doubleDccon} onChange={(ev) => {
                             setDoubleDccon(ev.currentTarget.checked);
                             setSelected([]);
                         }}/>
                     </label>
                     <label className="flex items-center gap-3">
                         <span className="text-sm leading-snug font-normal">대왕콘</span>
-                        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={bigDccon} onChange={(ev) => setBigDccon(ev.currentTarget.checked)}/>
+                        <input type="checkbox" className="toggle toggle-sm" checked={bigDccon} onChange={(ev) => setBigDccon(ev.currentTarget.checked)}/>
                     </label>
                     <DialogCloseButton/>
                 </div>
@@ -108,7 +108,7 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
             )}
 
             {/* 스켈레톤은 넘치게 깔고 잘라 꽉 찬 목록처럼 보인다. 세로 휠도 옆으로 넘기므로 스크롤바는 숨긴다. */}
-            <div ref={strip} role="group" aria-label="디시콘 패키지" className="flex gap-1 overflow-x-auto scrollbar-none aria-busy:overflow-hidden" aria-busy={loading}
+            <div ref={strip} className="flex gap-1 overflow-x-auto scrollbar-none aria-busy:overflow-hidden" aria-busy={loading}
                  onScrollEnd={() => (wheelTarget.current = null)} onKeyDown={rovingKeyDown}>
                 {loading
                     ? Array.from({length: 12}, (_, index) => <span key={index} className="size-12 flex-none skeleton"/>)

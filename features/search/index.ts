@@ -144,9 +144,7 @@ export default defineModule(meta, {
             const fillCheckbox = checkboxFiller(list, commentSearch);
 
             const max = ctx.settings.maxSearches;
-            // 화면 낭독기가 진행을 읽게 상태 영역으로 알린다.
             const status = Object.assign(document.createElement("p"), {className: "refresherSearchStatus"});
-            status.setAttribute("role", "status");
             paging.after(status);
             let added = 0;
             // 거르기만 하는 목록의 다음 쪽은 새 글에 밀리므로 받아 둔 옛 쪽을 버리고 다시 받는다.

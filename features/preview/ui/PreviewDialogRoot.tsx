@@ -9,9 +9,8 @@ import {cn} from "cn";
 import {usePreviewStore} from "./previewStore";
 
 /** 미리보기 창의 뿌리 - 비모달 창, Esc 정책, 바깥 누르기 닫기, 배경, 화면 전체 스크롤 칸. 내용은 children으로 Frame이 그린다. */
-export const PreviewDialogRoot = ({fading, busy, blur, onWheel, scroller, children, after}: {
+export const PreviewDialogRoot = ({fading, blur, onWheel, scroller, children, after}: {
     fading: boolean;
-    busy: boolean;
     blur: boolean;
     onWheel: WheelEventHandler<HTMLElement>;
     scroller: RefObject<HTMLDivElement | null>;
@@ -45,7 +44,7 @@ export const PreviewDialogRoot = ({fading, busy, blur, onWheel, scroller, childr
         return () => window.removeEventListener("keydown", onKey, {capture: true});
     }, []);
 
-    // 비모달이지만 연 동안 뒤 페이지를 inert로 잠가 보조 기술에는 모달로 보이게 한다. 언마운트될 때 푼다.
+    // 비모달이지만 연 동안 뒤 페이지를 inert로 잠가 키보드 포커스가 뒤 페이지로 샜다가 길을 잃지 않게 한다. 언마운트될 때 푼다.
     // 오버레이가 그려진 shadow host(태그 refresher-root, entrypoints/content.tsx)와
     // 스텔스 이미지 보이기 버튼처럼 미리보기 위에 남을 조작부(stealth/index.ts의 data-refresher-ui)는 잠그면 안 된다.
     useEffect(() => {
@@ -77,10 +76,6 @@ export const PreviewDialogRoot = ({fading, busy, blur, onWheel, scroller, childr
                 }}
                 tabIndex={-1}
                 data-fading={fading || undefined}
-                aria-busy={busy}
-                // 뒤 페이지를 inert로 막으므로 보조 기술에는 모달로 알린다.
-                role="dialog"
-                aria-modal="true"
                 onWheel={(ev) => {
                     // 스킵 제스처는 이 칸의 스크롤 위치로 판단하는데, 위에 뜬 native 모달(디시콘 팝업 등)이 이 칸의 DOM 자손이라
                     // 휠이 버블링으로 올라온다(top-layer는 겹치는 순서일 뿐). 모달 안의 휠은 제스처에 안 넘긴다.

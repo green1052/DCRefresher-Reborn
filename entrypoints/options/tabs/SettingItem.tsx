@@ -1,5 +1,5 @@
 import {ChevronDown, ChevronUp, GripVertical, Undo2} from "lucide-preact";
-import { useId, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import {shallow} from "zustand/vanilla/shallow";
 
 import {ColorInput} from "@/components/ColorInput";
@@ -28,8 +28,6 @@ type NarrowProps<T extends SettingSchema["type"]> = Omit<SettingItemProps, "sche
     schema: Extract<LabeledSetting, { type: T }>;
     value: ValueOf<T>;
     onChange: (value: ValueOf<T>) => void;
-    /** aria-describedby로 달아 포커스 때 설명도 읽히게 하는 id. */
-    descId: string;
 };
 
 /** 범위 값 표시. 저장은 ms 그대로 하고, 보여 줄 때만 초로 바꾼다(5000ms → 5초). */
@@ -74,15 +72,13 @@ const onNativeChange = (commit: (element: HTMLInputElement) => void) => (element
 };
 
 /** 색 선택. 드래그 중에는 미리보기만 바꾸고, 선택 창을 닫을 때(네이티브 change) 저장한다. */
-const ColorControl = ({schema, value, compact, descId, onChange}: NarrowProps<"color">) => {
+const ColorControl = ({value, compact, onChange}: NarrowProps<"color">) => {
     const [draft, setDraft] = useDraft(value);
 
     return (
         <div className="flex items-center gap-2">
             {!compact && <span className="text-base-content/60 tabular-nums">{draft}</span>}
             <ColorInput
-                aria-label={schema.name}
-                aria-describedby={descId}
                 title={draft}
                 value={draft}
                 onInput={(ev) => setDraft(ev.currentTarget.value)}
@@ -92,14 +88,12 @@ const ColorControl = ({schema, value, compact, descId, onChange}: NarrowProps<"c
     );
 };
 
-const TextControl = ({schema, value, descId, onChange}: NarrowProps<"text">) => {
+const TextControl = ({schema, value, onChange}: NarrowProps<"text">) => {
     const [draft, setDraft] = useDraft(value);
 
     return (
         <input
             className="input w-full"
-            aria-label={schema.name}
-            aria-describedby={descId}
             placeholder={schema.placeholder ?? String(schema.default)}
             maxLength={schema.maxLength}
             value={draft}
@@ -113,10 +107,10 @@ const TextControl = ({schema, value, descId, onChange}: NarrowProps<"text">) => 
 };
 
 // 버튼을 누른 뒤 키를 치면 바뀐다(영문, 숫자만) - 다른 단축키가 쓰는 키면 알리고 계속 기다린다.
-const KeyControl = ({schema, value, takenKeys = [], descId, onChange}: NarrowProps<"key">) => {
+const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
     const [listening, setListening] = useState(false);
     const [taken, setTaken] = useState("");
-    // 스크린 리더에 화면 글자와 같은 내용을 준다. 이름만 주면 '키 입력...', '이미 사용 중'이 들리지 않는다.
+    // 버튼 글자가 상태(키 입력 중, 이미 사용 중)까지 보여 준다.
     const shown = taken ? `${taken.toUpperCase()}: 이미 사용 중` : listening ? "키 입력..." : value.toUpperCase();
     const stop = (): void => {
         setListening(false);
@@ -125,8 +119,6 @@ const KeyControl = ({schema, value, takenKeys = [], descId, onChange}: NarrowPro
 
     return (
         <button type="button" className={cn("btn min-w-18", taken ? "btn-error" : listening ? "btn-primary" : "")}
-                aria-label={`${schema.name}: ${shown}`}
-                aria-describedby={descId}
                 onClick={() => setListening(true)}
                 onBlur={stop}
                 onKeyDown={(ev) => {
@@ -148,7 +140,7 @@ const KeyControl = ({schema, value, takenKeys = [], descId, onChange}: NarrowPro
     );
 };
 
-const RangeControl = ({schema, value, descId, onChange}: NarrowProps<"range">) => {
+const RangeControl = ({schema, value, onChange}: NarrowProps<"range">) => {
     // 화살표 키는 한 칸마다 commit하므로 저장값은 useDraft로 따라간다. key로 다시 마운트해 맞추면 그때마다 포커스를 잃는다.
     const [draft, setDraft] = useDraft(value);
     const text = formatRange(draft, schema.unit);
@@ -163,10 +155,6 @@ const RangeControl = ({schema, value, descId, onChange}: NarrowProps<"range">) =
                 max={schema.max}
                 step={schema.step}
                 value={draft}
-                // 이름, 설명, 읽는 값은 input에 달아야 읽힌다. 그대로 두면 이름 없이 백분율만 읽힌다.
-                aria-label={schema.name}
-                aria-describedby={descId}
-                aria-valuetext={text}
                 onInput={(ev) => setDraft(Number(ev.currentTarget.value))}
                 ref={onNativeChange((element) => {
                     if (element.valueAsNumber !== value) onChange(element.valueAsNumber);
@@ -187,7 +175,7 @@ const refocus = (within: Element | null | undefined): void => {
     within?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
 };
 
-const OrderControl = ({schema, value: order, descId, onChange}: NarrowProps<"order">) => {
+const OrderControl = ({schema, value: order, onChange}: NarrowProps<"order">) => {
     const [dragging, setDragging] = useState<number | null>(null);
     const [over, setOver] = useState<number | null>(null);
     const group = useRef<HTMLDivElement>(null);
@@ -215,7 +203,7 @@ const OrderControl = ({schema, value: order, descId, onChange}: NarrowProps<"ord
     };
 
     return (
-        <div ref={group} className="flex min-w-50 flex-col gap-1" role="group" aria-label={schema.name} aria-describedby={descId}>
+        <div ref={group} className="flex min-w-50 flex-col gap-1">
             {order.map((key, index) => (
                 <div
                     key={key}
@@ -251,15 +239,14 @@ const OrderControl = ({schema, value: order, descId, onChange}: NarrowProps<"ord
                 >
                     <GripVertical className="size-3.5 text-base-content/60"/>
                     <span className="flex-1">{label(key)}</span>
-                    {/* 버튼마다 항목 이름을 붙인다. '위로'만 있으면 어느 항목을 옮기는지 들리지 않는다. */}
-                    <button type="button" className="btn btn-ghost btn-square btn-xs" aria-label={`${label(key)} 위로`}
+                    <button type="button" className="btn btn-ghost btn-square btn-xs"
                             disabled={index === 0} onClick={() => {
                                 moved.current = key;
                                 move(index, index - 1);
                             }}>
                         <ChevronUp className="size-3"/>
                     </button>
-                    <button type="button" className="btn btn-ghost btn-square btn-xs" aria-label={`${label(key)} 아래로`}
+                    <button type="button" className="btn btn-ghost btn-square btn-xs"
                             disabled={index === order.length - 1} onClick={() => {
                                 moved.current = key;
                                 move(index, index + 1);
@@ -273,7 +260,6 @@ const OrderControl = ({schema, value: order, descId, onChange}: NarrowProps<"ord
 };
 
 export const SettingItem = ({schema, value, compact, takenKeys, onChange}: SettingItemProps) => {
-    const descId = useId();
     // 기본값으로 되돌리면 그 버튼이 사라진다. 포커스는 이 설정의 컨트롤로 옮긴다.
     const control = useRef<HTMLDivElement>(null);
     // 스토어가 normalizeSetting으로 스키마에 맞춰 둔 값이다. 모양이 다르면(있을 수 없지만) 기본값으로 그린다.
@@ -284,7 +270,7 @@ export const SettingItem = ({schema, value, compact, takenKeys, onChange}: Setti
             {/* 다른 단축키가 기본값 키를 쓰고 있으면 되돌리지 못하게 한다. 되돌리면 두 단축키가 같은 키가 된다. */}
             {!shallow(value, defaultValue(schema)) && !(schema.type === "key" && takenKeys?.includes(schema.default)) && (
                 <WithTooltip tip={`기본값으로 되돌리기 (${formatDefault(schema)})`}
-                             trigger={<button type="button" className="btn btn-ghost btn-square btn-xs" aria-label={`${schema.name} 기본값으로 되돌리기`} onClick={() => {
+                             trigger={<button type="button" className="btn btn-ghost btn-square btn-xs" onClick={() => {
                                  onChange(defaultValue(schema));
                                  requestAnimationFrame(() => refocus(control.current));
                              }}/>}>
@@ -298,29 +284,25 @@ export const SettingItem = ({schema, value, compact, takenKeys, onChange}: Setti
         <div className={cn("flex items-center justify-between", compact ? "gap-2 py-1" : "flex-wrap gap-4 py-3 sm:flex-nowrap")}>
             <div className="min-w-0 grow">
                 {title}
-                {/* 묶음에서는 설명을 숨긴다. 마우스는 이름의 title로, 키보드, 스크린 리더는 컨트롤의 aria-describedby로 읽는다. */}
-                {compact ? (
-                    <span id={descId} hidden>{schema.desc}</span>
-                ) : (
-                    <p id={descId} className="text-xs text-base-content/60">{schema.desc}</p>
-                )}
+                {/* 묶음에서는 설명을 숨긴다. 마우스는 이름의 title로 읽는다. */}
+                {!compact && <p className="text-xs text-base-content/60">{schema.desc}</p>}
             </div>
 
             <div ref={control} className="shrink-0">
                 {schema.type === "check" && (
-                    <input type="checkbox" role="switch" className="toggle"
-                           aria-label={schema.name} aria-describedby={descId} checked={value === true}
+                    <input type="checkbox" className="toggle"
+                           checked={value === true}
                            onChange={(ev) => onChange(ev.currentTarget.checked)}/>
                 )}
                 {schema.type === "option" && (
-                    <RefresherSelect value={text} aria-label={schema.name} aria-describedby={descId} options={schema.items}
+                    <RefresherSelect value={text} options={schema.items}
                                      onChange={onChange}/>
                 )}
-                {schema.type === "text" && <TextControl {...{schema, value: text, descId, onChange}} />}
-                {schema.type === "color" && <ColorControl {...{schema, value: text, compact, descId, onChange}} />}
-                {schema.type === "range" && <RangeControl {...{schema, value: typeof value === "number" ? value : schema.default, descId, onChange}} />}
-                {schema.type === "order" && <OrderControl {...{schema, value: Array.isArray(value) ? value : [...schema.default], descId, onChange}} />}
-                {schema.type === "key" && <KeyControl {...{schema, value: text, takenKeys, descId, onChange}} />}
+                {schema.type === "text" && <TextControl {...{schema, value: text, onChange}} />}
+                {schema.type === "color" && <ColorControl {...{schema, value: text, compact, onChange}} />}
+                {schema.type === "range" && <RangeControl {...{schema, value: typeof value === "number" ? value : schema.default, onChange}} />}
+                {schema.type === "order" && <OrderControl {...{schema, value: Array.isArray(value) ? value : [...schema.default], onChange}} />}
+                {schema.type === "key" && <KeyControl {...{schema, value: text, takenKeys, onChange}} />}
             </div>
         </div>
     );

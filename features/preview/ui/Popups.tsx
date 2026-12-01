@@ -18,15 +18,14 @@ import {MANAGE_LABELS, type ManageKind, type TurnstilePrompt, usePreviewStore} f
 // 붙을 때 포커스한다 (ref 콜백). autoFocus는 처음 마운트에만 붙으므로 나중에 나타나는 입력칸에 쓴다.
 const focusOnMount = (element: HTMLElement | null): void => element?.focus();
 
-const RadioGrid = <T extends string, >({label, items, value, onChange}: {
-    label: string;
+const RadioGrid = <T extends string, >({items, value, onChange}: {
     items: readonly (readonly [T, string])[];
     value: T;
     onChange: (value: T) => void;
 }) => {
     const id = useId();
     return (
-        <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-x-2 gap-y-1.5">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-1.5">
             {items.map(([item, text]) => (
                 <label key={item} className="flex cursor-pointer items-center gap-2">
                     <input type="radio" name={id} checked={value === item} onChange={() => onChange(item)} className="radio radio-sm"/>
@@ -70,17 +69,16 @@ const BlockPopup = ({comments}: { comments?: string[] }) => {
 
             <div className="flex flex-col gap-2">
                 <p className="font-bold">기간</p>
-                <RadioGrid label="기간" items={objectEntries(BLOCK_DAYS)} value={day} onChange={setDay}/>
+                <RadioGrid items={objectEntries(BLOCK_DAYS)} value={day} onChange={setDay}/>
             </div>
 
             <div className="flex flex-col gap-2">
                 <p className="font-bold">사유</p>
-                <RadioGrid label="사유" items={BLOCK_REASONS} value={reason} onChange={setReason}/>
+                <RadioGrid items={BLOCK_REASONS} value={reason} onChange={setReason}/>
                 {reason === "0" && (
                     <input
                         className="input w-full"
                         value={custom}
-                        aria-label="차단 사유"
                         placeholder="차단 사유 직접 입력 (한글 20자 이내)"
                         maxLength={20}
                         ref={focusOnMount}
@@ -102,7 +100,7 @@ const BlockPopup = ({comments}: { comments?: string[] }) => {
 
             <DialogActions>
                 <button type="button" className="btn btn-error" disabled={sending} onClick={() => void submit()}>
-                    {sending && <span aria-hidden className="loading loading-spinner"/>}차단
+                    {sending && <span className="loading loading-spinner"/>}차단
                 </button>
             </DialogActions>
         </ModalDialog>
@@ -136,7 +134,6 @@ const CaptchaPopup = ({captcha}: { captcha: { url: string; resolve: (code: strin
                     ref={input}
                     className="input w-full"
                     value={code}
-                    aria-label="자동입력 방지 코드"
                     placeholder="자동입력 방지 코드"
                     onInput={(ev) => setCode(ev.currentTarget.value)}
                 />

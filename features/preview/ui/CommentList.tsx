@@ -70,7 +70,7 @@ export const CommentOrder = () => {
     const order = usePreviewStore((s) => s.commentOrder);
 
     return (
-        <ToggleGroup label="댓글 순서" values={Object.keys(ORDER_NAMES) as CommentOrderValue[]} names={ORDER_NAMES}
+        <ToggleGroup values={Object.keys(ORDER_NAMES) as CommentOrderValue[]} names={ORDER_NAMES}
                      value={order} onSelect={(value) => usePreviewStore.setState({commentOrder: value})}
                      className="btn-xs h-6 min-w-0 px-2 text-xs"/>
     );

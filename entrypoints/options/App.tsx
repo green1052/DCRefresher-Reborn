@@ -82,7 +82,6 @@ const Sidebar = ({tab, onSelect}: {
                 <button
                     key={id}
                     type="button"
-                    aria-current={tab === id ? "page" : undefined}
                     className={cn("btn btn-ghost justify-start", tab === id && "bg-base-200")}
                     onClick={() => onSelect(id)}
                 >
@@ -92,7 +91,7 @@ const Sidebar = ({tab, onSelect}: {
         </nav>
 
         <div className="mt-auto hidden md:block">
-            <div role="none" className="divider m-0 mb-3"/>
+            <div className="divider m-0 mb-3"/>
             <p className="px-2 text-xs text-base-content/60">v{VERSION}</p>
         </div>
     </div>

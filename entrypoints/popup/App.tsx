@@ -66,7 +66,7 @@ const ToggleRow = ({icon: Icon, label, desc, checked, onChange}: {
             <span className="block text-sm leading-tight font-medium">{label}</span>
             <span className="block text-xs leading-tight text-base-content/60">{desc}</span>
         </span>
-        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={checked} onChange={() => onChange()}/>
+        <input type="checkbox" className="toggle toggle-sm" checked={checked} onChange={() => onChange()}/>
     </label>
 );
 
@@ -120,7 +120,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
             {state === null && <p className="text-center text-xs text-base-content/60">페이지를 새로고침하면 이 페이지 설정이 나옵니다.</p>}
             {/* 켜져 있는데 setup이 던진 모듈. 모듈 타일은 켜짐으로만 보여 왜 안 되는지 알 수 없다. */}
             {failed.length > 0 && (
-                <p className="mb-2 text-center text-xs text-error" role="alert">
+                <p className="mb-2 text-center text-xs text-error">
                     이 페이지에서 시작하지 못한 모듈: {failed.join(", ")}. 페이지를 새로고침해 보세요.
                 </p>
             )}
@@ -168,7 +168,7 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
                     );
                 })}
             </div>
-            {failed && <p className="mt-2 text-center text-xs text-error" role="alert">저장하지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>}
+            {failed && <p className="mt-2 text-center text-xs text-error">저장하지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>}
         </div>
     );
 }
@@ -201,14 +201,14 @@ export function App() {
                     <div className="font-bold">DCRefresher Reborn</div>
                     <div className="text-xs text-base-content/60">v{VERSION}</div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm btn-square text-base-content/60" aria-label="설정" title="설정" onClick={() => void openOptions()}>
+                <button type="button" className="btn btn-ghost btn-sm btn-square text-base-content/60" title="설정" onClick={() => void openOptions()}>
                     <Settings size={18}/>
                 </button>
             </div>
 
             <div className="flex flex-col gap-4 p-3">
                 {loaded.storeFailed ? (
-                    <p className="text-center text-xs text-error" role="alert">저장된 데이터를 읽지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>
+                    <p className="text-center text-xs text-error">저장된 데이터를 읽지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>
                 ) : (
                     <>
                         {loaded.backupError && (

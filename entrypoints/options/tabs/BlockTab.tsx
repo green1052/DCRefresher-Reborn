@@ -90,7 +90,6 @@ export function BlockTab() {
                         <span className="text-base-content/60 whitespace-nowrap">기본 모드</span>
                         <RefresherSelect
                             value={defaults[type]}
-                            aria-label="기본 모드"
                             onChange={(next) => void setDefault(type, next).catch(() => notify(SAVE_FAILED))}
                             options={DETECT_MODE_NAMES}
                         />
