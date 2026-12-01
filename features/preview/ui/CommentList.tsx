@@ -88,7 +88,9 @@ const NO_REPLIES: ProcessedComment[] = [];
 /** 스레드 하나 - 접힘은 스레드마다, memo로 이미 그린 스레드는 건너뛴다(목록 전체가 구독하면 전부 다시 그린다). */
 const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; replies: ProcessedComment[]; isAdmin: boolean }) => {
     // 펼치기 버튼은 답글이 둘 이상일 때만 있다. 접은 뒤 답글이 하나로 줄면(삭제, 차단) 펼칠 수 없게 갇히므로 펼쳐 둔다.
-    const isCollapsed = usePreviewStore((s) => replies.length > 1 && s.collapsed.has(parent.no));
+    // 선택자가 replies를 잡으면 마운트 때의 값이 굳는다(useSyncExternalStore 주석 참고) - 스토어 값만 구독하고 답글 수는 그릴 때 계산한다.
+    const isFolded = usePreviewStore((s) => s.collapsed.has(parent.no));
+    const isCollapsed = replies.length > 1 && isFolded;
     const collapse = useCollapse(!isCollapsed);
 
     const children = replies.map((child, index) => (
