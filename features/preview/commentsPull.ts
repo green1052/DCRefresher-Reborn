@@ -166,8 +166,8 @@ export const createCommentsPull = (ctx: Ctx, signal: () => AbortSignal | undefin
         // 받지 못했던 댓글을 다시 받는 동안은 안내 대신 받는 중 표시를 보인다.
         if (st.commentsFailed) store.setState({commentsFailed: false});
         try {
-            // 자동 새로고침은 1쪽만 보고 새 댓글이 없으면 나머지 쪽을 받지 않는다.
-            if (!report && shown) {
+            // 자동 새로고침은 1쪽만 보고 새 댓글이 없으면 나머지 쪽을 받지 않는다. shown은 같은 글의 것이어야 한다(앞 글 것이면 비교값이 되어 전부 받는다).
+            if (!report && shown && shown.signal === st.signalId) {
                 const newest = String(Math.max(0, ...shown.source.map((comment) => Number(comment.no) || 0)));
                 const fresh = await fetchComments(st.preData, st.post, requestSignal, newest);
                 if (fresh !== undefined) await pullComments(st.preData, st.post, st.signalId, false, fresh);
