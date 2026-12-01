@@ -2,7 +2,7 @@ import {cn} from "cn";
 import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
 import { Fragment, type TargetedMouseEvent as MouseEvent, type ComponentChild as ReactNode } from "preact";
 
-import {FOCUS_RING} from "@/components/focusRing";
+import {PlainButton} from "@/components/PlainButton";
 import {useGallogActivity} from "@/components/overlay/gallogActivity";
 import {type BadgeKey, badgeViewOf, DEFAULT_BADGE_VIEW, showsUid} from "@/core/badges";
 import {banReasonsOf, databaseVersion, ipInfoOf, onDatabaseChange, passesIpFilter} from "@/core/database";
@@ -82,14 +82,14 @@ export const UserCard = ({user, fetchRatio, op}: { user: User; fetchRatio?: bool
         <div className={cn("refresher-user flex min-w-0 cursor-context-menu items-center gap-1", op && "rounded-md bg-primary/15 px-1.5 py-px text-link")}
              onContextMenu={openMenu}>
             {/* 버블은 닉네임 바로 아래에 띄운다. 키보드로 열면 버블 안으로 포커스가 옮겨 간다 (components/overlay/UserBubble.tsx의 useReturnFocus). */}
-            <button type="button" aria-haspopup="dialog" aria-expanded={expanded}
-                    className={cn(FOCUS_RING, "truncate text-sm font-bold")}
+            <PlainButton aria-haspopup="dialog" aria-expanded={expanded}
+                    className="truncate text-sm font-bold"
                     onClick={(ev) => {
                         const rect = ev.currentTarget.getBoundingClientRect();
                         openBubble(rect.left, rect.bottom);
                     }}>
                 {user.nick ?? user.id ?? user.ip}
-            </button>
+            </PlainButton>
             {user.image && <img src={user.image} alt="" height={12}/>}
             {/* 유동 IP는 디시가 닉 옆에 바로 보여 주는 값이라 배지 순서와 상관없이 여기 둔다. */}
             {user.ip && <span className={identityClass} style={{color: uidColor}}>({user.ip})</span>}

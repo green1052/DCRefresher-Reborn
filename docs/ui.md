@@ -23,7 +23,7 @@
 - 모달이 살아 있는 동안 브라우저는 창 밖 포커스 이동을 막으므로 삭제로 줄이 사라질 때는 줄 언마운트 시점에 포커스를 돌립니다(`ListTabs.tsx`의 `ListRow`).
 - 한 묶음에서 Tab 정지점을 하나로 묶는(roving tabindex) 단추 무리(디시콘 패키지 줄, 글자콘 색)는 `components/roving.ts`의 `rovingKeyDown`을 묶음에 걸고 단추마다 `tabIndex={선택됨 ? 0 : -1}`을 붙입니다. 접기/펼치기는 `components/useCollapse.ts`.
 - 버블(`components/overlay/UserBubble.tsx`)은 popover 부품 없이 `overlay.portal`에 fixed div(`data-slot=popover-content`)로 직접 그리고 바깥 누름/Esc을 스스로 처리합니다. 콘텐츠 스크립트의 window 리스너에서 shadow 안 요소는 호스트로 재지정되므로 `ev.composedPath()`로 판정합니다(`utils/event.ts`의 `eventTarget`). 슬라이더는 native `<input type="range">`(`SettingItem.tsx`).
-- 툴팁은 `components/WithTooltip.tsx`(daisyUI `tooltip`+`data-tip`). 수천 줄 목록에는 브라우저 기본 `title`을, 수천 번 그리는 자리(목록 줄, 댓글, 디시콘 칸)는 부품 대신 `<button>` + `FOCUS_RING`(`components/focusRing.ts`)을 씁니다.
+- 툴팁은 `components/WithTooltip.tsx`(daisyUI `tooltip`+`data-tip`). 수천 줄 목록에는 브라우저 기본 `title`을, 수천 번 그리는 자리(목록 줄, 댓글, 디시콘 칸)는 속성만 흘려보내는 얇은 `PlainButton`(`components/PlainButton.tsx`, 포커스 링 내장)을 씁니다.
 - 오버레이 없이 페이지에 직접 두는 단추는 페이지에 컴포넌트 트리를 올리지 않으려고 preact 없이 그립니다(`features/stealth/index.ts`). 옵션 설정 검색은 CSS Custom Highlight API(`::highlight(refresher-search)`)로 칠합니다(`<mark>` 넣지 않음).
 - 단축키는 `utils/event.ts`의 `isTyping`이 모달(`overlay.portal`의 오버레이 선택자 + 이벤트 경로의 열린 `<dialog>`)이 떠 있으면 막고, 미리보기 창의 Esc 전달은 `PreviewDialogRoot`가 열린 모달/버블을 보고 흘려보냅니다. 배경 요소를 바꾸면 선택자도 맞춥니다.
 

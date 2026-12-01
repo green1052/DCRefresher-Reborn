@@ -1,8 +1,7 @@
-import {cn} from "cn";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import {DialogCloseButton, DialogTitle, ModalDialog} from "@/components/dialogs";
-import {FOCUS_RING} from "@/components/focusRing";
+import {PlainButton} from "@/components/PlainButton";
 import {rovingKeyDown} from "@/components/roving";
 import {fetchDcconList} from "@/core/preview/request";
 import {cachedDcconList, setCachedDcconList} from "@/core/preview/dccon";
@@ -136,9 +135,9 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
                 {loading
                     ? Array.from({length: 36}, (_, index) => <span key={index} className="aspect-square w-full skeleton"/>)
                     : (active?.detail ?? []).map((dccon) => (
-                        <button type="button" key={dccon.detail_idx} title={dccon.title} className={cn(FOCUS_RING, "aspect-square rounded-lg p-0.5 hover:bg-base-200 [&>img]:size-full [&>img]:rounded-md [&>img]:object-contain")} onClick={() => clickDccon(dccon)}>
+                        <PlainButton key={dccon.detail_idx} title={dccon.title} className="aspect-square rounded-lg p-0.5 hover:bg-base-200 [&>img]:size-full [&>img]:rounded-md [&>img]:object-contain" onClick={() => clickDccon(dccon)}>
                             <img src={dccon.list_img} alt={dccon.title} loading="lazy" decoding="async"/>
-                        </button>
+                        </PlainButton>
                     ))}
             </div>
         </ModalDialog>

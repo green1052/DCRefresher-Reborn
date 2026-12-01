@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { type ComponentChild as ReactNode } from "preact";
 
 import {ConfirmDialog} from "@/components/dialogs";
-import {FOCUS_RING} from "@/components/focusRing";
+import {PlainButton} from "@/components/PlainButton";
 import {TooltipButton} from "@/components/WithTooltip";
 import {focusPanel, panelOf} from "@/components/useReturnFocus";
 import {friendlyMessage, SAVE_FAILED} from "@/utils/error";
@@ -56,15 +56,15 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
             <tr className="cursor-pointer border-b [content-visibility:auto] [contain-intrinsic-size:auto_45px] hover:bg-base-200/50" onClick={onEdit}>
                 <th scope="row" className="text-left font-normal">
                     {/* 줄(tr)은 버튼이 될 수 없어 첫 칸을 편집 버튼으로 알린다 - click이 줄로 올라가 편집이 열린다. */}
-                    <button type="button" title="수정" className={cn(FOCUS_RING, "block w-full text-left")}>
+                    <PlainButton title="수정" className="block w-full text-left">
                         {head}
-                    </button>
+                    </PlainButton>
                 </th>
                 <td className="whitespace-normal">{info}</td>
                 <td className="text-right">
-                    {/* 줄마다 툴팁 부품이나 단추 컴포넌트를 달면 수천 줄에서 느려지므로 title과 맨 button 포커스 링을 쓴다. */}
-                    <button type="button" aria-label={`${label} 삭제`} title="삭제"
-                            className={cn(FOCUS_RING, "grid size-8 place-items-center rounded-[10px] text-error hover:bg-base-200")}
+                    {/* 줄마다 툴팁 부품을 달면 수천 줄에서 느려지므로 title을 쓰고, 단추는 밋밋한 PlainButton으로 통일한다. */}
+                    <PlainButton aria-label={`${label} 삭제`} title="삭제"
+                            className="grid size-8 place-items-center rounded-[10px] text-error hover:bg-base-200"
                             onClick={(ev) => {
                                 ev.stopPropagation();
                                 panel.current = panelOf(ev.currentTarget);
@@ -72,7 +72,7 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
                                 setOpener(ev.currentTarget);
                             }}>
                         <Trash2/>
-                    </button>
+                    </PlainButton>
                     {/* 확인 창은 칸 안에 둔다(표 모델상 tbody의 직접 자식이 될 수 없다). 창 안의 클릭이 줄로 올라가 편집이 열리지 않게 막는다. */}
                     {opener && (
                         <div className="contents" onClick={(ev) => ev.stopPropagation()}>
