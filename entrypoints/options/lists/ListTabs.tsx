@@ -73,22 +73,24 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
                             }}>
                         <Trash2/>
                     </button>
+                    {/* 확인 창은 칸 안에 둔다(표 모델상 tbody의 직접 자식이 될 수 없다). 창 안의 클릭이 줄로 올라가 편집이 열리지 않게 막는다. */}
+                    {opener && (
+                        <div className="contents" onClick={(ev) => ev.stopPropagation()}>
+                            <ConfirmDialog
+                                title={`"${label}" 삭제할까요?`}
+                                confirmLabel="삭제"
+                                danger
+                                onConfirm={() => {
+                                    removing.current = true;
+                                    onRemove();
+                                    setOpener(null);
+                                }}
+                                onClose={() => setOpener(null)}
+                            />
+                        </div>
+                    )}
                 </td>
             </tr>
-            {/* 확인 창은 줄(tr) 밖에 둔다. 창 안의 클릭이 줄로 올라가 편집이 열리지 않게 한다. */}
-            {opener && (
-                <ConfirmDialog
-                    title={`"${label}" 삭제할까요?`}
-                    confirmLabel="삭제"
-                    danger
-                    onConfirm={() => {
-                        removing.current = true;
-                        onRemove();
-                        setOpener(null);
-                    }}
-                    onClose={() => setOpener(null)}
-                />
-            )}
         </>
     );
 };
