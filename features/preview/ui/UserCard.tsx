@@ -6,6 +6,7 @@ import {FOCUS_RING} from "@/components/focusRing";
 import {useGallogActivity} from "@/components/overlay/gallogActivity";
 import {type BadgeKey, badgeViewOf, DEFAULT_BADGE_VIEW, showsUid} from "@/core/badges";
 import {banReasonsOf, databaseVersion, ipInfoOf, onDatabaseChange, passesIpFilter} from "@/core/database";
+import {runningModuleSettings} from "@/core/module/registry";
 import {useRunningModuleSettings} from "@/core/module/useModuleSettings";
 import type {User} from "@/core/preview/types";
 import {useUserMemo} from "@/stores/memos";
@@ -22,14 +23,20 @@ export const UserCard = ({user, fetchRatio, op}: { user: User; fetchRatio?: bool
     // 배지 순서, 표시 조건, 색은 페이지와 같게 userinfo 설정을 따른다. 모듈이 꺼져 있으면 기본값이고 색이 없다.
     const userinfo = useRunningModuleSettings("userinfo");
     const view = userinfo ? badgeViewOf(userinfo) : DEFAULT_BADGE_VIEW;
-    // DB를 읽을 때마다 오르는 번호를 구독해 다시 그린다. 0이면 아직 읽지 않아 IP, 밴을 찾지 않는다.
-    // 읽기는 시작하지 않는다(onDatabaseChange). IP, 갱차 배지를 그릴 설정이면 userinfo setup이 이미 읽고, 아니면 읽어도 쓸 데가 없다.
-    const dbVersion = useSyncExternalStore(onDatabaseChange, databaseVersion);
-    const ipInfo = dbVersion > 0 && !user.id && user.ip ? ipInfoOf(user.ip) : undefined;
+    // DB를 구독해 다시 그리는 조건은 이 사람의 IP 정보와 밴 사유가 바뀌는 것뿐이다. 버전 번호를 그대로 구독하면 DB가 바뀔 때마다 모든 작성자가 다시 그려진다.
+    // 빈 문자열은 아직 읽지 않은 것이다. 읽기는 시작하지 않는다(onDatabaseChange). IP, 갱차 배지를 그릴 설정이면 userinfo setup이 이미 읽고, 아니면 읽어도 쓸 데가 없다.
+    const dbAnswer = useSyncExternalStore(onDatabaseChange, () => {
+        if (databaseVersion() <= 0) return "";
+        const info = !user.id && user.ip ? ipInfoOf(user.ip) : undefined;
+        const bans = user.id && runningModuleSettings("userinfo")?.checkPermBan ? banReasonsOf(user.id) : undefined;
+        return `${info?.category ?? ""}:${info?.label ?? ""}:${bans ?? ""}`;
+    });
+    const dbLoaded = dbAnswer !== "";
+    const ipInfo = dbLoaded && !user.id && user.ip ? ipInfoOf(user.ip) : undefined;
     const ipColor = ipInfo ? userinfo?.[`${ipInfo.category}Color`] : undefined;
     const banColor = userinfo?.checkPermBan ? userinfo.permBanColor : undefined;
     // 갱차 조회를 켰을 때(banColor)만 찾는다. 밴 색인(수 MB)은 처음 조회할 때 만든다.
-    const banReasons = dbVersion > 0 && user.id && banColor ? banReasonsOf(user.id) : undefined;
+    const banReasons = dbLoaded && user.id && banColor ? banReasonsOf(user.id) : undefined;
     const uidColor = userinfo?.uidColor;
     const gallery = usePreviewStore((s) => s.preData?.gallery);
     const memo = useUserMemo({uid: user.id, ip: user.ip, nick: user.nick}, gallery);
