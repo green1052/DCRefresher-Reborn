@@ -69,7 +69,7 @@ export const lowActivityOf = (ratios: Ratios | null, uid: string | undefined): "
 };
 
 interface UiState {
-    /** 오버레이가 아직 받지 않은 토스트. 마지막이 가장 최근 것이다. 띄우고 닫는 것은 ToastHost(Base UI Toast)가 맡는다. */
+    /** 오버레이가 아직 받지 않은 토스트. 마지막이 가장 최근 것이다. 띄우고 닫는 것은 ToastHost가 맡는다. */
     toasts: ToastData[];
     selected: SelectedUser | null;
     bubble: { x: number; y: number } | null;

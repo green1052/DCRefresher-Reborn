@@ -4,7 +4,7 @@ import { type ComponentChild as ReactNode } from "preact";
 
 import {type ToastData, useUiStore} from "@/stores/ui";
 
-// Base UI Toast 대신 필요한 최소한 - 화면에 3개까지, 시간이 지나면 저절로 닫힌다.
+// 필요한 최소한으로 직접 만든 토스트 - 화면에 3개까지, 시간이 지나면 저절로 닫힌다.
 const LIMIT = 3;
 let nextId = 1;
 

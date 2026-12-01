@@ -161,7 +161,7 @@ test.describe("미리보기", () => {
         for (let i = 0; i < 3; i++) {
             await listPage.openPreview();
             await expect(listPage.comments).toHaveCount(2);
-            // Base UI의 Esc 리스너는 스크롤 칸 포커스와 같은 effect 차례에 붙으므로 포커스를 본 뒤에 누른다.
+            // Esc 리스너는 스크롤 칸 포커스와 같은 effect 차례에 붙으므로 포커스를 본 뒤에 누른다.
             await expect(listPage.overlay.locator(".refresher-frame-scroll")).toBeFocused();
             await listPage.closePreview();
         }

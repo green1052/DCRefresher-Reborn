@@ -8,7 +8,7 @@ type ImportData = (parsed: Record<string, unknown>) => Promise<{ valid: number; 
 const captured = vi.hoisted(() => ({importData: undefined as ImportData | undefined}));
 
 vi.mock("@/core/messaging/protocol", () => ({sendMessage: vi.fn(async () => ({}))}));
-// 목록 화면(Base UI)은 그리지 않고 가져오기 함수만 잡아 둔다.
+// 목록 화면은 그리지 않고 가져오기 함수만 잡아 둔다.
 vi.mock("@/entrypoints/options/lists/ListTabs", () => ({
     ListTabs: ({importData}: { importData: ImportData }) => {
         captured.importData = importData;

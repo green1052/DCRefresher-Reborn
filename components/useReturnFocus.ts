@@ -13,7 +13,7 @@ export const panelOf = (from: Element | null | undefined): HTMLElement | null | 
 
 export const focusPanel = (from: Element | null | undefined): void => panelOf(from)?.focus({preventScroll: true});
 
-// 트리거 없이 연 창의 포커스 - Base UI가 안 돌려주는 경우(트리거 없음, 언마운트 종료)에도 닫을 때 연 요소로 돌려준다.
+// 트리거 없이 연 창의 포커스 - 돌려받지 못하는 경우(트리거 없음, 언마운트 종료)에도 닫을 때 연 요소로 돌려준다.
 export const useReturnFocus = (popup: RefObject<HTMLElement | null>) => {
     const [opener] = useState(focusedElement);
     // 키보드로 열었는지(연 요소에 포커스 링이 보였는지). 창이 포커스를 가져간 뒤에는 알 수 없으므로 열 때 잰다.

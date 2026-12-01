@@ -62,7 +62,7 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
                 </th>
                 <td className="whitespace-normal">{info}</td>
                 <td className="text-right">
-                    {/* 줄마다 툴팁 부품이나 Base UI Button을 달면 수천 줄에서 느려지므로 title과 맨 button 포커스 링을 쓴다. */}
+                    {/* 줄마다 툴팁 부품이나 단추 컴포넌트를 달면 수천 줄에서 느려지므로 title과 맨 button 포커스 링을 쓴다. */}
                     <button type="button" aria-label={`${label} 삭제`} title="삭제"
                             className={cn(FOCUS_RING, "grid size-8 place-items-center rounded-[10px] text-error hover:bg-base-200")}
                             onClick={(ev) => {
