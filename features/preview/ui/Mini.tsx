@@ -1,6 +1,8 @@
 import { useRef } from "preact/hooks";
 
+import {BLOCKED_TEXT} from "@/core/block";
 import {cn} from "cn";
+import {useUiStore} from "@/stores/ui";
 
 import {hoverMini, MINI_HEIGHT, MINI_WIDTH, usePreviewStore} from "./previewStore";
 import {usePreviewMedia} from "./usePreviewMedia";
@@ -12,10 +14,13 @@ import {usePreviewMedia} from "./usePreviewMedia";
  */
 export const Mini = () => {
     const mini = usePreviewStore((s) => s.mini);
+    // 공개('가린 내용 보기')는 떠 있는 중에 누르면 바로 반영한다. mini가 만들어질 때 이미 결정해 두면 눌러도 그대로다.
+    const revealed = useUiStore((s) => s.blockRevealed);
+    const html = mini?.blocked && !revealed ? BLOCKED_TEXT : mini?.contents;
     const contents = useRef<HTMLDivElement>(null);
 
     // 전체 미리보기(Frame.tsx)처럼 본문을 손본다. 마우스를 올려 흐림을 걷을 수 없으니 차단은 흐리게 처리여도 숨긴다.
-    usePreviewMedia(contents, mini?.contents, mini?.gallery, true);
+    usePreviewMedia(contents, html, mini?.gallery, true);
 
     if (!mini) return null;
 
@@ -33,7 +38,7 @@ export const Mini = () => {
                                    ? "overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--color-base-content)_25%,transparent)_transparent] [scrollbar-width:thin]"
                                    : "[scrollbar-width:none]",
                                mini.blockMedia && "refresher-preview-block-media")}
-                 dangerouslySetInnerHTML={{__html: mini.contents}}/>
+                 dangerouslySetInnerHTML={{__html: html ?? ""}}/>
         </div>
     );
 };

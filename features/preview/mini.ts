@@ -1,6 +1,4 @@
-import {BLOCKED_TEXT} from "@/core/block";
 import type {GalleryPreData, PostInfo} from "@/core/preview/types";
-import {useUiStore} from "@/stores/ui";
 
 import type {Ctx} from "./meta";
 import {buildPreData, isBlurHidden, isTextPost} from "./rows";
@@ -46,8 +44,9 @@ export const createMini = (
             mini: {
                 ...position,
                 title: postTitle(post),
-                // 미니에는 마우스를 올려 블러를 걷을 수 없으니 블러 차단도 안내 문구로 가린다.
-                contents: post.textBlocked && !useUiStore.getState().blockRevealed ? BLOCKED_TEXT : post.contents ?? "",
+                // 미니에는 마우스를 올려 블러를 걷을 수 없으니 블러 차단도 안내 문구로 가린다. 가릴지는 그릴 때 정한다(Mini.tsx) - 떠 있는 중에 공개를 누르면 바로 보인다.
+                contents: post.contents ?? "",
+                blocked: Boolean(post.textBlocked),
                 // 전체 미리보기와 같은 조건으로 이미지를 가린다. 다르면 거기서 숨긴 이미지가 호버로 보인다.
                 blockMedia: ctx.settings.blockImage && isTextPost(preData),
                 interactive: ctx.settings.tooltipInteraction,

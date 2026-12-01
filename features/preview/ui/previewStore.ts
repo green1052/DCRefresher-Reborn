@@ -34,7 +34,7 @@ export interface ViewerImage {
 }
 
 /** blockMedia: 전체 미리보기와 같은 클래스로 이미지를 가린다. interactive: 마우스로 카드를 조작할 수 있다. */
-type MiniState = { x: number; y: number; title: string; contents: string; blockMedia: boolean; interactive: boolean; gallery: string };
+type MiniState = { x: number; y: number; title: string; contents: string; blocked: boolean; blockMedia: boolean; interactive: boolean; gallery: string };
 
 /** 게시글을 새로 열 때마다 초기화되는 상태. */
 interface PostState {
