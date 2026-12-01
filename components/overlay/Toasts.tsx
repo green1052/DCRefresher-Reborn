@@ -50,7 +50,17 @@ export const ToastHost = () => {
         }));
         // 오류는 하던 말을 끊고 바로 읽는다(role=alert).
         const interrupting = added.some((toast) => toast.level === "error");
-        setToasts((list) => [...added, ...(interrupting ? [] : list)].slice(0, LIMIT));
+        setToasts((list) => {
+            const next = [...added, ...(interrupting ? [] : list)].slice(0, LIMIT);
+            // 밀려나거나 끊긴 토스트의 타이머를 거둔다 - 창에 없는 토스트의 타이머가 남지 않게.
+            for (const [id, timer] of timers.current) {
+                if (!next.some((toast) => toast.id === id)) {
+                    clearTimeout(timer);
+                    timers.current.delete(id);
+                }
+            }
+            return next;
+        });
         for (const {id, autoClose} of added) {
             if (autoClose > 0) timers.current.set(id, window.setTimeout(() => close(id), autoClose));
         }
@@ -86,4 +96,3 @@ export const ToastHost = () => {
         </div>
     );
 };
-

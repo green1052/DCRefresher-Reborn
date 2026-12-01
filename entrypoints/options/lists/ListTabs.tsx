@@ -151,7 +151,7 @@ export const ListTabs = <T extends string, I>({
     );
     const galleryOptions: Record<string, string> = {all: "모든 항목", common: "갤러리 공통", ...Object.fromEntries(galleries.map((id) => [`g:${id}`, id]))};
     // 고르던 갤러리의 항목을 다 지우면 선택지에서 빠지므로 전체로 돌린다.
-    const galleryFilter = gallery in galleryOptions ? gallery : "all";
+    const galleryFilter = Object.hasOwn(galleryOptions, gallery) ? gallery : "all";
     const filtering = Boolean(needle) || galleryFilter !== "all";
 
     const visible = (item: I): boolean => {

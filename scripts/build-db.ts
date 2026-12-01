@@ -86,6 +86,6 @@ if (bans) await Bun.write(banFile, JSON.stringify(bans));
 
 const listSizes = [...candidates.values()].map((list) => list.length);
 console.log(
-    `prefixes=${candidates.size} maxCandidates=${Math.max(...listSizes)} kisa=${kisa.size} vpnRanges=${vpns.length} ip=${ip.length}` +
+    `prefixes=${candidates.size} maxCandidates=${listSizes.reduce((max, n) => Math.max(max, n), 0)} kisa=${kisa.size} vpnRanges=${vpns.length} ip=${ip.length}` +
     (bans ? ` banGalleries=${Object.keys(bans).length} banUids=${Object.values(bans).reduce((sum, uids) => sum + uids.length, 0)}` : "")
 );

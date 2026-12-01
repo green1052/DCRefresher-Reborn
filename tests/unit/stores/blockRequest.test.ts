@@ -102,6 +102,6 @@ describe("handleBlockRequest", () => {
         await handleBlockRequest({target: "dccon", dcconPackage: "bundle"}, {dccon: "code1"});
 
         const [entry] = await list("DCCON");
-        expect(entry).toMatchObject({content: `^(${RegExp.escape("x")})$`, isRegex: true});
+        expect(entry).toMatchObject({content: `^(?:${RegExp.escape("x")})$`, isRegex: true});
     });
 });

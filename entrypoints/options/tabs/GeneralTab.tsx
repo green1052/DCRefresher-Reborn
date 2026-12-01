@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Fragment, type RefObject } from "preact";
 
 import {useCollapse} from "@/components/useCollapse";
@@ -147,10 +147,11 @@ const useSearchHighlight = (root: RefObject<HTMLElement | null>, needle: string)
 export function GeneralTab() {
     const [query, setQuery] = useState("");
     const needle = query.trim().toLowerCase();
-    const matched = features.flatMap((feature) => {
+    // 검색어를 칠 때마다 다시 계산한다(다른 입력은 없다).
+    const matched = useMemo(() => features.flatMap((feature) => {
         const shown = matchSettings(feature, needle);
         return shown ? [{feature, shown}] : [];
-    });
+    }), [needle]);
     const root = useRef<HTMLDivElement>(null);
     useSearchHighlight(root, needle);
 

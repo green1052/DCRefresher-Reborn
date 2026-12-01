@@ -24,7 +24,8 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
 
     const submit = async (value: string): Promise<void> => {
         setBusy(true);
-        const done = await onSubmit(value).finally(() => setBusy(false));
+        // 소비자가 실패를 알리지 않고 던져도 창이 열린 채로 남게 미처리 거절만 막는다.
+        const done = await onSubmit(value).catch(() => undefined).finally(() => setBusy(false));
         if (!done) return;
         actions.current?.close();
         notifyDone(done);
