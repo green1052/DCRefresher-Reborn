@@ -146,9 +146,9 @@ export const isBlockedHidden = (element: Element): boolean => {
 export const isBlocked = (type: BlockType, content: string, gallery?: string): boolean =>
     content !== "" && scan(useBlocksStore.getState(), type, content, gallery);
 
-/** 값 중 하나라도 차단 대상인지. */
+/** 값 중 하나라도 차단 대상인지. 걸린 유형 하나로 충분하니 뒤 유형은 보지 않는다. */
 export const isAnyBlocked = (values: BlockValues, gallery?: string): boolean =>
-    objectEntries(values).map(([type, value]) => (value ? isBlocked(type, value, gallery) : false)).some(Boolean);
+    objectEntries(values).some(([type, value]) => (value ? isBlocked(type, value, gallery) : false));
 
 /** 확장이 흐리게 가린 행 (차단 블러, userinfo의 깡계 흐림). 흐린 행은 보이므로 checkVisibility로 가릴 수 없다. */
 export const BLURRED_ROW_SELECTOR = ".refresherBlur, .refresherLowActivityBlur";
