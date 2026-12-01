@@ -1,7 +1,6 @@
 import {ChevronDown, ChevronUp, ExternalLink, Link} from "lucide-preact";
 import { useState } from "preact/hooks";
 
-import {TooltipButton} from "@/components/WithTooltip";
 import {getEntry, setEntry} from "@/core/preview/cache";
 import {captchaImage, viewUrl, vote} from "@/core/preview/request";
 import type {GalleryPreData, PostInfo} from "@/core/preview/types";
@@ -69,9 +68,9 @@ export const Votes = ({post}: { post: PostInfo }) => {
                     {downvotes}
                 </button>
             )}
-            <TooltipButton tip="링크 복사" size="icon-lg" variant="ghost" onClick={onShare}>
+            <button type="button" className="btn btn-ghost btn-square btn-lg" onClick={onShare}>
                 <Link/>
-            </TooltipButton>
+            </button>
             {/* 링크 버튼은 <a>여야 새 탭/링크 동작이 보존된다. */}
             <a className="btn btn-square btn-ghost" href={preData?.link ?? location.href} target="_blank" rel="noreferrer"
                aria-label="새 탭으로 열기" data-tip="새 탭으로 열기">
