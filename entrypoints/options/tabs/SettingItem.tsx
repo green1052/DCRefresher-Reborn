@@ -54,7 +54,7 @@ const formatDefault = (schema: SettingSchema): string => {
     }
 };
 
-// 저장값이 바뀌면(되돌리기, 다른 탭) 따라간다 - 렌더 중에 비교해야 옛 값이 안 그려진다.
+// 저장값이 바뀌면(되돌리기, 다른 탭) 따라간다 - 렌더 중에 비교해야 옛 값이 안 그려진다. 비교는 참조 비교라 value는 늘 같은 참조여야 한다(매 렌더 새 배열이면 되돌리기가 반복된다).
 const useDraft = <T, >(value: T): [T, (next: T) => void] => {
     const [draft, setDraft] = useState(value);
     const [synced, setSynced] = useState(value);
@@ -63,6 +63,14 @@ const useDraft = <T, >(value: T): [T, (next: T) => void] => {
         setDraft(value);
     }
     return [draft, setDraft];
+};
+
+/** 네이티브 change(색 창 닫기, 슬라이더 놓기)만 직접 듣는 ref. 칠 때마다 오는 건 onInput이 받는다. */
+const onNativeChange = (commit: (element: HTMLInputElement) => void) => (element: HTMLInputElement | null): (() => void) | undefined => {
+    if (!element) return;
+    const once = (): void => commit(element);
+    element.addEventListener("change", once);
+    return () => element.removeEventListener("change", once);
 };
 
 /** 색 선택. 드래그 중에는 미리보기만 바꾸고, 선택 창을 닫을 때(네이티브 change) 저장한다. */
@@ -78,13 +86,7 @@ const ColorControl = ({schema, value, compact, descId, onChange}: NarrowProps<"c
                 title={draft}
                 value={draft}
                 onInput={(ev) => setDraft(ev.currentTarget.value)}
-                // 창을 닫을 때만 오는 네이티브 change는 직접 듣는다(칠 때마다 오는 건 위 onInput).
-                ref={(element) => {
-                    if (!element) return;
-                    const commit = (): void => onChange(element.value);
-                    element.addEventListener("change", commit);
-                    return () => element.removeEventListener("change", commit);
-                }}
+                ref={onNativeChange((element) => onChange(element.value))}
             />
         </div>
     );
@@ -166,14 +168,9 @@ const RangeControl = ({schema, value, descId, onChange}: NarrowProps<"range">) =
                 aria-describedby={descId}
                 aria-valuetext={text}
                 onInput={(ev) => setDraft(Number(ev.currentTarget.value))}
-                ref={(element) => {
-                    if (!element) return;
-                    const commit = (): void => {
-                        if (element.valueAsNumber !== value) onChange(element.valueAsNumber);
-                    };
-                    element.addEventListener("change", commit);
-                    return () => element.removeEventListener("change", commit);
-                }}
+                ref={onNativeChange((element) => {
+                    if (element.valueAsNumber !== value) onChange(element.valueAsNumber);
+                })}
             />
             <span className="min-w-14 text-right font-bold tabular-nums">{text}</span>
         </div>
