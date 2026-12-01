@@ -52,7 +52,6 @@
     /* 최대 폭은 아래 * 규칙이 준다. */
     :is(img, video, iframe, embed) {
         border: 0;
-        border-radius: var(--radius-box);
     }
 
     a {
@@ -201,7 +200,6 @@
         :is(img, video) {
             width: 100px;
             height: 100px;
-            border-radius: 0;
 
             /* 대왕콘 (디시 common.css와 같은 크기). */
             &.bigdccon {
