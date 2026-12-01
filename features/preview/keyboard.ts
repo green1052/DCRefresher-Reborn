@@ -1,6 +1,7 @@
 import {LIST_ROW_SELECTOR} from "@/core/list";
 import {postKey} from "@/core/preview/cache";
 import type {GalleryPreData} from "@/core/preview/types";
+import {useUiStore} from "@/stores/ui";
 import {smoothScroll} from "@/utils/dom";
 import {isTyping} from "@/utils/event";
 
@@ -18,7 +19,15 @@ export const bindListKeys = (ctx: Ctx, open: (preData: GalleryPreData) => void):
     // 고른 글. 새로고침으로 행이 바뀌어도 같은 글을 다시 표시한다.
     let selected: string | null = null;
 
-    const rows = (): ListRow[] => listRows().filter(({row}) => !isBlurHidden(row));
+    // J/K 연타에 키마다 문서를 다시 훑지 않게 한다. 새 행이 그려지면(filter), 공개 상태가 바뀌면(isBlurHidden), 목록이 통째로 바뀌면(첫 행이 떨어져 나간다) 다시 만든다.
+    let cachedRows: ListRow[] | null = null;
+    let rowsDirty = false;
+    const rows = (): ListRow[] => {
+        if (cachedRows && !rowsDirty && cachedRows[0]?.row.isConnected) return cachedRows;
+        cachedRows = listRows().filter(({row}) => !isBlurHidden(row));
+        rowsDirty = false;
+        return cachedRows;
+    };
 
     const select = (entry: ListRow | undefined): void => {
         for (const row of document.querySelectorAll(`.${SELECTED_CLASS}`)) row.classList.remove(SELECTED_CLASS);
@@ -62,10 +71,16 @@ export const bindListKeys = (ctx: Ctx, open: (preData: GalleryPreData) => void):
     window.addEventListener("keydown", onKey, {signal: ctx.signal});
 
     ctx.addFilter(LIST_ROW_SELECTOR, (row) => {
+        rowsDirty = true;
         if (!selected) return;
         const pre = buildPreData(row);
         if (pre && postKey(pre) === selected) row.classList.add(SELECTED_CLASS);
     });
+
+    // '가린 내용 보기'를 누르면 흐린 행이 훑기 결과에 들어온다.
+    ctx.addCleanup(useUiStore.subscribe((state, previous) => {
+        if (state.blockRevealed !== previous.blockRevealed) rowsDirty = true;
+    }));
 
     // 미리보기에서 PageUp/Down으로 넘긴 뒤 닫으면 마지막으로 본 글을 고른다. 키보드로 고르던 중일 때만.
     ctx.addCleanup(usePreviewStore.subscribe((state, previous) => {
