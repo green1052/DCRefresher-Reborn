@@ -1,5 +1,5 @@
 import {Ban, ExternalLink, NotebookPen, Search} from "lucide-preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
 import { type ComponentProps } from "preact";
 import { createPortal } from "preact";
@@ -194,7 +194,11 @@ const useBubbleData = (selected: SelectedUser) => {
     // 구독한 목록으로 찾아야 해제했을 때 바로 다시 계산된다.
     const entries = useBlocksStore((s) => s.entries);
     const defaults = useBlocksStore((s) => s.defaults);
-    const rules = blockingEntries(selected.dccon ? {DCCON: selected.dccon} : {NICK: selected.nick, ID: selected.uid, IP: selected.ip}, gallery ?? undefined, {entries, defaults});
+    // 창이 다시 그려져도(스크롤 위치 보정 등) 차단 규칙은 같은 대상이면 다시 만들지 않는다.
+    const rules = useMemo(
+        () => blockingEntries(selected.dccon ? {DCCON: selected.dccon} : {NICK: selected.nick, ID: selected.uid, IP: selected.ip}, gallery ?? undefined, {entries, defaults}),
+        [selected.dccon, selected.nick, selected.uid, selected.ip, gallery, entries, defaults]
+    );
     // DB를 읽을 때마다 오르는 번호를 구독해 다시 그린다 (0이면 아직 읽지 않아 IP, 밴을 찾지 않는다).
     const dbVersion = useSyncExternalStore(selected.dccon ? onDatabaseChange : subscribeDatabase, databaseVersion);
     const ipInfo = dbVersion > 0 && selected.ip ? ipInfoOf(selected.ip) : undefined;
