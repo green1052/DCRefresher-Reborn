@@ -11,8 +11,7 @@
 | HTTP | ky |
 | HTML 정화 | DOMPurify (`utils/sanitize.ts`) |
 | 메시징 | @webext-core/messaging |
-| 패키지 관리, 실행 | Bun 1.4 이상, Node 25 이상. 단위 테스트, E2E가 `Uint8Array`의 `toBase64` 등을 써 Node 24 이하에서는 실패합니다([테스트](testing.md)). `scripts/`는 Bun API, 빌드 모듈(`modules/`)과 E2E는 Node API를 씁니다 |
-| 테스트 | Vitest, Playwright ([테스트](testing.md)) |
+| 패키지 관리, 실행 | Bun 1.4 이상, Node 25 이상. `scripts/`는 Bun API, 빌드 모듈(`modules/`)은 Node API를 씁니다 |
 
 ## 명령
 
@@ -20,15 +19,11 @@
 bun install            # 의존성 설치 (postinstall이 wxt prepare로 .wxt 타입을 만든다)
 bun run dev            # Chrome 개발 모드 (dev:firefox는 Firefox)
 bun run compile        # 타입 검사 (tsc --noEmit)
-bun run test           # 단위 테스트. test:watch는 지켜보며 다시 돈다
 bun run build          # .output/chrome-mv3 (build:firefox는 .output/firefox-mv3)
-bun run e2e            # 빌드하고 E2E. 처음 한 번 bunx playwright install chromium
-bun run e2e:firefox    # 파이어폭스로 빌드하고 E2E. 처음 한 번 bunx playwright install firefox
-bun run e2e:live       # 실제 디시 E2E. 디시 마크업, API가 바뀌었는지 본다 (CI에서도 돈다)
 bun run zip            # 배포용 zip (zip:firefox는 Firefox zip + 소스 zip)
 ```
 
-커밋 전에 `bun run compile`, `bun run test`, `bun run build`가 통과해야 하고 PR마다 CI(`.github/workflows/ci.yml`)가 타입 검사, 단위 테스트, Chromium, 파이어폭스 E2E를 돌립니다. 번들은 `bunx wxt build --analyze`의 `stats.html`로 봅니다.
+커밋 전에 `bun run compile`, `bun run build`이 통과해야 하고 PR마다 CI(`.github/workflows/ci.yml`)가 타입 검사를 돌립니다. 번들은 `bunx wxt build --analyze`의 `stats.html`로 봅니다.
 
 ## 코드 규칙
 

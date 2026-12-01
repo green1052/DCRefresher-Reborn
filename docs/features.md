@@ -10,7 +10,7 @@
 
 '주소창에 게시글 주소 표시'(`colorPreviewLink`)가 켜져 있으면 글 주소를 기록에 쌓고, 닫을 때 목록 주소를 새 항목으로 쌓아 돌아갑니다. 미리보기 항목이 뒤 갈래에 남아 뒤로 가기로 다시 열립니다. 기록이 50개까지라 40칸 넘으면 바꿉니다. 쌓은 주소는 방문한 것으로 쳐 목록 링크가 `:visited` 색이 되고, 미리보기로 읽은 글 표시도 이것으로 씁니다.
 
-디시 JS의 값(reCAPTCHA 사이트 키, `_d()` 해독표)은 `core/preview/dcinside-js.ts`에 모읍니다. E2E(Node)도 불러오므로 다른 모듈을 불러오지 않습니다([테스트](testing.md#e2e-playwright)).
+디시 JS의 값(reCAPTCHA 사이트 키, `_d()` 해독표)은 `core/preview/dcinside-js.ts`에 모읍니다.
 
 ### 본문 HTML 정화
 

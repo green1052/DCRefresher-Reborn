@@ -17,7 +17,7 @@
 ### 새 모듈 만들기 (차례대로)
 
 1. `features/<id>/`에 `meta.ts`, `labels.ts`, `icons.ts`, `index.ts`를 만듭니다. glob이 모으므로 등록하지 않습니다.
-2. `bunx wxt prepare` - `modules/module-types.ts`가 모듈 id와 설정 타입을 다시 만듭니다(건너뛰면 `ctx.settings` 타입이 비음). 그리고 `bun run test` - `tests/unit/features/meta.test.ts`가 스키마↔`labels.ts` 짝, 아이콘, 토글 id, 단축키 설명을 확인합니다. `page.css`를 새로 만들었으면 `bun run dev`를 다시 띄웁니다([UI](ui.md#오버레이와-css)).
+2. `bunx wxt prepare` - `modules/module-types.ts`가 모듈 id와 설정 타입을 다시 만듭니다(건너뛰면 `ctx.settings` 타입이 비음). `page.css`를 새로 만들었으면 `bun run dev`를 다시 띄웁니다([UI](ui.md#오버레이와-css)).
 3. 루트 `README.md` 모듈 표에 줄을 더하고 [위키](https://github.com/green1052/DCRefresher-Reborn/wiki)에 모듈 페이지를 만들어 `Home.md`, `_Sidebar.md`에 넣습니다(문구는 `labels.ts`와 맞춤).
 
 ## 모듈 정의

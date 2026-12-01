@@ -1,4 +1,4 @@
-/** IP DB 후보 계산 (build-db.ts). 내려받기와 떼어 놓아 테스트에서 불러올 수 있다. */
+/** IP DB 후보 계산 (build-db.ts). */
 
 import {candidateKey, type IpCandidate} from "../core/ipdb";
 import type {BanList} from "../core/storage/types";

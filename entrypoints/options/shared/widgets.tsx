@@ -9,8 +9,7 @@ export const Section = ({title, desc, actions, children}: {
     actions?: ReactNode;
     children?: ReactNode
 }) => (
-    // data-slot=card는 e2e 계약(설정 카드 수/찾기)이다.
-    <div data-slot="card" className="card card-border mb-4">
+    <div className="card card-border mb-4">
         <div className="card-body gap-6 p-6">
             {(title || desc || actions) && (
                 <div className="flex flex-wrap items-center justify-between gap-2">

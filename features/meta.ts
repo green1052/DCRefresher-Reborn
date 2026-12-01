@@ -7,7 +7,7 @@ const modules = import.meta.glob<AnyModuleMeta>("./*/meta.ts", {eager: true, imp
 const icons = import.meta.glob<AnyModuleIcons>("./*/icons.ts", {eager: true, import: "default"});
 const labels = import.meta.glob<AnyModuleLabels>("./*/labels.ts", {eager: true, import: "default"});
 
-// icons.ts, labels.ts가 없으면 기본 아이콘, id로 그린다 (옵션, 팝업이 같이 불러오므로 최상위에서 던지지 않는다). 빠뜨리면 단위 테스트가 잡는다.
+// icons.ts, labels.ts가 없으면 기본 아이콘, id로 그린다 (옵션, 팝업이 같이 불러오므로 최상위에서 던지지 않는다).
 const metas: ModuleInfo[] = Object.entries(modules).map(([path, meta]) => {
     const label = labels[path.replace(/meta\.ts$/, "labels.ts")] ?? {name: meta.id, description: ""};
     return {

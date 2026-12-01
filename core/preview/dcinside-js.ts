@@ -1,6 +1,6 @@
 import type {CommentRcKey} from "@/core/messaging/protocol";
 
-/** 디시 JS에서 옮긴 값. e2e 계약 검사가 디시 파일과 같은지 본다. */
+/** 디시 JS에서 옮긴 값. 디시가 바꾸면 여기부터 따라 바꾼다. */
 
 /** 디시콘, 글자콘은 예전 키를 그대로 쓴다. */
 export const ICON_SITE_KEY = "6Lc-Fr0UAAAAAOdqLYqPy53MxlRMIXpNXFvBliwI";

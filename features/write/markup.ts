@@ -1,4 +1,4 @@
-/** 나가기 방지가 찾는 글쓰기 페이지 마크업. 못 찾으면 조용히 빗나가니 e2e/live가 확인한다. */
+/** 나가기 방지가 찾는 글쓰기 페이지 마크업. 못 찾으면 조용히 빗나간다. */
 
 export const SUBMIT = "button.write";
 export const EDITOR = ".note-editable";

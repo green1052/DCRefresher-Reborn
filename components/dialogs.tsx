@@ -50,15 +50,13 @@ export const DialogClose = ({onClick, ...props}: Omit<ComponentProps<"button">, 
 };
 
 // native <dialog class="modal">+showModal - top-layer, ::backdrop, Tab 가두기, Esc(cancel), 열림/닫힘 전환을 daisyUI .modal이 맡는다.
-export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true, disablePointerDismissal, actionsRef, contentSlot = "dialog-content", role, className, children}: {
+export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true, disablePointerDismissal, actionsRef, role, className, children}: {
     onClose: () => void;
     focusOnOpen?: AutoFocus;
     dismissible?: boolean;
     disablePointerDismissal?: boolean;
     actionsRef?: RefObject<{close: () => void} | null>;
-    /** e2e 계약: 확인 창(alert)은 dialog-content가 아니라 alert-dialog-content로 찾는다. */
-    contentSlot?: string;
-    /** 확인 창처럼 대답을 요구하는 창은 alertdialog 역할을 건다(e2e 계약). */
+    /** 확인 창처럼 대답을 요구하는 창은 alertdialog 역할을 건다. */
     role?: "alertdialog";
     className?: string;
     children: ReactNode;
@@ -117,7 +115,6 @@ export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true,
                     }}
                 >
                     <div
-                        data-slot={contentSlot}
                         className={cn("modal-box relative grid gap-6 bg-base-100 text-sm ring-1 ring-base-content/10 outline-none", className)}
                         // Chromium의 모달 Tab 순환은 창 요소를 거치는 빈 돌점에서 포커스가 shadow 밖(body)으로 샌다 - 가장자리에서 직접 돈다.
                         onKeyDown={keepTabInside}
@@ -179,7 +176,7 @@ export const ConfirmDialog = ({title, confirmLabel = "확인", cancelLabel = "�
     onConfirm: () => void;
     onClose: () => void;
 }) => (
-    <ModalDialog onClose={onClose} className="sm:max-w-110" contentSlot="alert-dialog-content" role="alertdialog">
+    <ModalDialog onClose={onClose} className="sm:max-w-110" role="alertdialog">
         {/* 이미지 해시처럼 띄어쓰기 없는 긴 값도 창 안에서 줄을 바꾼다. */}
         <DialogTitle className="text-sm leading-snug wrap-anywhere">{title}</DialogTitle>
         <DialogFooter>

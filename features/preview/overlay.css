@@ -336,6 +336,6 @@
 }
 
 /* 미리보기 위에 띄운 다이얼로그는 배경을 다시 깔지 않는다 - 미리보기 배경과 겹쳐 두 겹으로 어두워진다. */
-#portal:has(.refresher-frame) :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
+#portal:has(.refresher-frame) :is([data-slot="dialog-overlay"]) {
     background: none;
 }

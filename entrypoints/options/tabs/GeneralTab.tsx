@@ -79,7 +79,7 @@ const ModuleCard = ({feature, shown, searching}: { feature: ModuleInfo; shown: S
     const collapse = useCollapse(enabled || searching);
 
     return (
-        <section data-slot="card" className="card card-border flex flex-col gap-6 py-6">
+        <section className="card card-border flex flex-col gap-6 py-6">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6">
                 <div className="min-w-0">
                     <h2 className="text-base font-medium">{feature.name}</h2>
