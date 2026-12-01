@@ -45,7 +45,7 @@ export const summaryOf = (comments: ProcessedComment[]): { counts: string; hidde
 };
 
 /** 개수 요약 - 가린 댓글이 있으면 이 글에서만 펼쳐 보는 버튼을 단다(페이지 전역 공개 중엔 달지 않는다). */
-export const CommentSummary = ({comments}: { comments: ProcessedComment[] }) => {
+export const CommentSummary = memo(({comments}: { comments: ProcessedComment[] }) => {
     const pageRevealed = useUiStore((s) => s.blockRevealed);
     const revealed = usePreviewStore((s) => s.commentsRevealed);
     const {counts, hidden} = summaryOf(comments);
@@ -61,7 +61,7 @@ export const CommentSummary = ({comments}: { comments: ProcessedComment[] }) => 
             )}
         </span>
     );
-};
+});
 
 const ORDER_NAMES: Record<CommentOrderValue, string> = {oldest: "등록순", newest: "최신순", replies: "답글순"};
 
@@ -116,9 +116,10 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
 /** 관리자가 고른 댓글을 한 번에 지우거나 차단한다 - 고른 것과 접힘은 따로 구독한다(목록이 구독하면 전부 다시 그린다). */
 const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: ProcessedComment[]; foldable: ReadonlySet<string> }) => {
     const collapsed = usePreviewStore((s) => s.collapsed);
-    const selectable = shownSelectable.filter((comment) => !(comment.depth === 1 && foldable.has(comment.c_no) && collapsed.has(comment.c_no)));
+    // 고르기 상태가 바뀔 때만 다시 계산한다(체크박스를 누르거나 목록이 밀릴 때만 밀리게).
+    const selectable = useMemo(() => shownSelectable.filter((comment) => !(comment.depth === 1 && foldable.has(comment.c_no) && collapsed.has(comment.c_no))), [shownSelectable, foldable, collapsed]);
     const selected = usePreviewStore((s) => s.selectedComments);
-    const picked = selectable.filter((comment) => selected.has(comment.no)).map((comment) => comment.no);
+    const picked = useMemo(() => selectable.filter((comment) => selected.has(comment.no)).map((comment) => comment.no), [selectable, selected]);
     const all = picked.length > 0 && picked.length === selectable.length;
     const id = useId();
     const allBox = useRef<HTMLInputElement>(null);
@@ -191,8 +192,8 @@ export const mentionTarget = (comments: ProcessedComment[], from: string, mentio
     return undefined;
 };
 
-/** 스레드별 댓글과 접을 수 있는 답글. */
-export const CommentList = ({comments}: { comments: ProcessedComment[] }) => {
+/** 스레드별 댓글과 접을 수 있는 답글. Frame이 다시 그려도(comments가 바뀌지 않으면) 목록 전체를 다시 만들지 않는다. */
+export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) => {
     const pageRevealed = useUiStore((s) => s.blockRevealed);
     const postRevealed = usePreviewStore((s) => s.commentsRevealed);
     const revealed = pageRevealed || postRevealed;
@@ -200,10 +201,19 @@ export const CommentList = ({comments}: { comments: ProcessedComment[] }) => {
 
     // 숨김 차단, 접힌 같은 댓글은 공개 동안만 그린다(블러는 그려 두고 overlay.css가 흐린다). 답글 배열은 useMemo로 유지해 memo가 살게 한다.
     const lastReplies = useRef<Map<string, ProcessedComment[]>>(undefined);
-    const {shown, parents, repliesOf} = useMemo(() => {
+    const {shown, parents, repliesOf, shownSelectable, foldable} = useMemo(() => {
         const shown = new Set(revealed ? comments : comments.filter((comment) => comment.blocked !== "hide" && comment.duplicates !== 0));
-        lastReplies.current = groupReplies(comments.filter((comment) => comment.depth === 1 && shown.has(comment)), lastReplies.current);
-        return {shown, parents: threadParents(comments, order), repliesOf: lastReplies.current};
+        const replies = groupReplies(comments.filter((comment) => comment.depth === 1 && shown.has(comment)), lastReplies.current);
+        lastReplies.current = replies;
+        const parents = threadParents(comments, order);
+        return {
+            shown,
+            parents,
+            repliesOf: replies,
+            // 관리자 고르기 도구가 쓰는 목록도 여기서 한 번만 만든다(그릴 때마다 세 번 훑지 않게).
+            shownSelectable: comments.filter((comment) => shown.has(comment) && comment.is_delete !== "1"),
+            foldable: new Set(parents.filter((parent) => shown.has(parent) && (replies.get(parent.no)?.length ?? 0) > 1).map((parent) => parent.no)),
+        };
     }, [comments, revealed, order]);
     // 문서를 querySelector로 훑으므로 여기서 한 번만 잰다(전역에 두면 읽기 전 false가 굳는다).
     const isAdmin = isGalleryManager();
@@ -281,10 +291,7 @@ export const CommentList = ({comments}: { comments: ProcessedComment[] }) => {
 
     return (
         <div className="py-1" ref={root} onClick={jumpMention} data-comments-revealed={postRevealed || undefined}>
-            {isAdmin && (
-                <SelectionTools shownSelectable={comments.filter((comment) => shown.has(comment) && comment.is_delete !== "1")}
-                                foldable={new Set(parents.filter((parent) => shown.has(parent) && (repliesOf.get(parent.no)?.length ?? 0) > 1).map((parent) => parent.no))}/>
-            )}
+            {isAdmin && <SelectionTools shownSelectable={shownSelectable} foldable={foldable}/>}
             {parents.slice(0, count).map((parent) => {
                 const replies = repliesOf.get(parent.no) ?? NO_REPLIES;
 
@@ -303,4 +310,4 @@ export const CommentList = ({comments}: { comments: ProcessedComment[] }) => {
             <CommentDeletePrompt comments={comments} isAdmin={isAdmin}/>
         </div>
     );
-};
+});

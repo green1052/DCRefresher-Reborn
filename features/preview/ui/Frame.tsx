@@ -1,5 +1,5 @@
 import {Archive, ArrowUp, CircleAlert, Eye, MessageSquare, RotateCw} from "lucide-preact";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Fragment } from "preact";
 
 import {TooltipButton} from "@/components/WithTooltip";
@@ -126,6 +126,8 @@ export const Frame = () => {
     const revealed = useUiStore((s) => s.blockRevealed);
     const postKey = usePreviewStore((s) => (s.preData ? keyOfPost(s.preData) : ""));
     const listTitle = usePreviewStore((s) => s.preData?.title);
+    // 스레드 수는 댓글이 바뀔 때만 잰다(굴림 안내 같은 다시 그림마다 세지 않게).
+    const multipleThreads = useMemo(() => comments !== undefined && threadParents(comments).length > 1, [comments]);
     const scroller = useRef<HTMLDivElement>(null);
     const commentsSection = useRef<HTMLDivElement>(null);
     // 비모달이라 뒤 페이지를 inert로 잠그고, 키보드로 열었을 때만 연 요소로 포커스를 돌려준다.
@@ -250,7 +252,7 @@ export const Frame = () => {
                             <div className="flex items-center justify-between gap-3 px-8 pt-3">
                                 {comments && <CommentSummary comments={comments}/>}
                                 <div className="flex items-center gap-2">
-                                    {comments && threadParents(comments).length > 1 && <CommentOrder/>}
+                                    {comments && multipleThreads && <CommentOrder/>}
                                     <RefreshButton label="댓글 새로고침" run={() => usePreviewStore.getState().requestRefresh(true)}/>
                                 </div>
                             </div>
