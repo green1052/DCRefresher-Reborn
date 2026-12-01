@@ -168,8 +168,6 @@ export const ListTabs = <T extends string, I>({
 
     // 떠 있는 확인 창: 그 종류 전체 삭제.
     const [confirm, setConfirm] = useState<{type: T} | null>(null);
-    // 삭제를 확인하면 연 버튼이 사라지거나 막히므로 지우기 전에 탭 패널로 포커스를 옮겨 둔다.
-    const filterRow = useRef<HTMLDivElement>(null);
     const [importOpen, setImportOpen] = useState(false);
     const object = label + objectParticle(label);
 
@@ -252,7 +250,7 @@ export const ListTabs = <T extends string, I>({
                         const limit = limits[type] ?? PAGE;
                         return type !== current ? null : (
                             <div key={type} role="tabpanel" tabIndex={-1} className="tab-enter">
-                                <div ref={filterRow} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                                     {toolbar(type)}
                                     <div className="ml-auto flex flex-wrap items-center gap-2">
                                         {/* 갤러리 한정 항목이 있을 때만 거르기를 보여 준다. 없으면 "모든 항목"과 결과가 같다. */}

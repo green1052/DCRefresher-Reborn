@@ -22,7 +22,7 @@ const TOAST_ICONS: Record<ToastData["type"], ReactNode> = {
     error: <CircleAlert className="size-4 shrink-0 text-error"/>
 };
 
-const ToastList = () => {
+export const ToastHost = () => {
     const [toasts, setToasts] = useState<ManagedToast[]>([]);
     const timers = useRef(new Map<number, number>());
 
@@ -87,4 +87,3 @@ const ToastList = () => {
     );
 };
 
-export const ToastHost = ToastList;

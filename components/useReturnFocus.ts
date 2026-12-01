@@ -31,7 +31,6 @@ export const useReturnFocus = (popup: RefObject<HTMLElement | null>) => {
     return {
         /** 키보드로 열었을 때만 창 안으로 포커스를 옮긴다 (initialFocus). 마우스로 열었으면 그 자리에 둔다. */
         keyboard,
-        finalFocus: (): HTMLElement | true => target() ?? true,
         /** 닫힌 직후 포커스가 아직 돌아오지 않았을 때 돌려준다. */
         restoreFocus,
         /** 연 요소로 포커스를 옮긴다. 이 창에서 다른 창을 열 때 먼저 불러 두면 그 창이 닫힐 때 여기로 돌아온다. */
