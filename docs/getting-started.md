@@ -23,6 +23,6 @@ bun run build          # .output/chrome-mv3 (build:firefox는 .output/firefox-mv
 bun run zip            # 배포용 zip (zip:firefox는 Firefox zip + 소스 zip)
 ```
 
-커밋 전에 `bun run compile`, `bun run build`이 통과해야 하고 PR마다 CI(`.github/workflows/ci.yml`)가 타입 검사를 돌립니다. 번들은 `bunx wxt build --analyze`의 `stats.html`로 봅니다.
+커밋 전에 `bun run compile`, `bun run build`이 통과해야 하고 PR마다 CI(`.github/workflows/ci.yml`)가 타입 검사를 돌립니다. 번들은 `bunx wxt build --analyze`의 `stats.html`로 봅니다. 빌드는 HTML을 압축하고(vite-plugin-minify) 출력 파일 이름에 hash를 붙이지 않습니다(`wxt.config.ts`).
 
 [구조](architecture.md)를 보고, 기능을 더할 거라면 [모듈](modules.md)의 [새 모듈 만들기](modules.md#새-모듈-만들기-차례대로)로 갑니다.
