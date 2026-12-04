@@ -5,6 +5,6 @@ export default defineConfig({
     plugins: [WxtVitest()],
     test: {
         environment: "node",
-        include: ["tests/**/*.test.ts"],
-    },
+        include: ["tests/**/*.test.ts"]
+    }
 });
