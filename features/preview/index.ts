@@ -1,29 +1,194 @@
 import {HTTPError} from "ky";
 
-import {isAbortError} from "@/utils/error";
+import {LIST_ROW_SELECTOR} from "@/core/list";
 import {defineModule} from "@/core/module/define";
 import {getModuleApi} from "@/core/module/registry";
-import type {GalleryPreData, PostInfo} from "@/core/preview/types";
-import {useUiStore} from "@/stores/ui";
-import {messageOf} from "@/utils/error";
-import {isTyping, pressedKey} from "@/utils/dom";
-import {createDoublePress} from "@/utils/misc";
-import {isGalleryManager} from "@/utils/user";
-import {notifyManage} from "@/stores/notify";
-
 import {getEntry, postKey} from "@/core/preview/cache";
-import {historyDoc, ownPreviewDepth, ownPreviewEntry, type PreviewEntry} from "@/core/preview/history";
+import {
+    historyDoc,
+    ownPreviewDepth,
+    ownPreviewEntry,
+    previewEntry,
+    type PreviewEntry,
+    type SavedHistory,
+} from "@/core/preview/history";
 import {ADULT_ERROR, SECRET_ERROR} from "@/core/preview/parser";
 import {blockCommenters, blockUser, type BlockOptions, bump, deletePost, fetchComments, setNotice, setRecommend} from "@/core/preview/request";
-import {bindListKeys} from "./keyboard";
-import meta, {type Ctx} from "./meta";
+import {type GalleryPreData, type PostInfo} from "@/core/preview/types";
+import {notifyManage} from "@/stores/notify";
+import {useUiStore} from "@/stores/ui";
+import {isTyping, pressedKey, smoothScroll, whenDomReady} from "@/utils/dom";
+import {isAbortError, messageOf} from "@/utils/error";
+import {createDoublePress} from "@/utils/misc";
+import {isGalleryManager} from "@/utils/user";
+
 import {createCommentsPull} from "./commentsPull";
-import {createPostLoader, cachedPost} from "./postLoader";
-import {createPreviewHistory} from "./history";
+import meta, {type Ctx} from "./meta";
 import {createMini} from "./mini";
+import {createPostLoader, cachedPost} from "./postLoader";
+import {adjacentPreData, buildPreData, isBlurHidden, isTextPost, type ListRow, listRows} from "./rows";
 import {bindRows} from "./rows-input";
-import {adjacentPreData, isTextPost} from "./rows";
-import {type ErrorState, MANAGE_LABELS, type ManageKind, NO_FRESH, NO_HOOKS, usePreviewStore} from "./ui/previewStore";
+import {
+    type ErrorState,
+    MANAGE_LABELS,
+    type ManageKind,
+    NO_FRESH,
+    NO_HOOKS,
+    usePreviewStore,
+} from "./ui/previewStore";
+
+/** 미리보기가 쌓은 방문 기록을 되돌리고, 새로 불러온 글 페이지에서 목록으로 되살린다. */
+const createPreviewHistory = (ctx: Ctx) => {
+    let savedHistory: SavedHistory | null = null;
+
+    const restore = (fromHistory: boolean) => {
+        if (savedHistory) {
+            const {title} = savedHistory;
+            try {
+                // 목록 주소를 새 항목으로 쌓아 닫는다 - 미리보기 항목을 뒤 갈래에 남겨 뒤로 가기로 다시 열리게 한다. popstate로 닫은 때는 이미 목록에 있으니 쌓지 않는다.
+                if (!fromHistory && location.href !== savedHistory.url) history.pushState(savedHistory.state, title, savedHistory.url);
+                document.title = title;
+            } catch (e) {
+                console.error("미리보기 기록 되돌리기 실패:", e);
+            }
+        }
+
+        savedHistory = null;
+    };
+
+    // 목록 문서가 bfcache에 없으면(파이어폭스에서 잦다) 미리보기 항목을 글 주소로 새로 불러온다 - 목록 주소로 바꿔 다시 띄운다.
+    const replaceEntry = (state: unknown, url?: string): boolean => {
+        try {
+            history.replaceState(state, "", url);
+            return true;
+        } catch (e) {
+            console.error("미리보기 기록 고치기 실패:", e);
+            return false;
+        }
+    };
+
+    return {
+        restore,
+        /** 창을 처음 열 때 저장하는 원위치. */
+        remember: (back: SavedHistory): void => {
+            savedHistory = back;
+        },
+        /** popstate로 다시 열 때 앞 갈래가 저장한 원위치로 바꾼다. */
+        setBack: (back: SavedHistory | null): void => {
+            savedHistory = back;
+        },
+        replaceEntry,
+        /** 처음 열 때 저장한 원위치 - 기록 항목의 back에 심는다. */
+        back: (): SavedHistory | null => savedHistory,
+        /** 글 페이지에서 시작했다면 창을 다시 띄운다(preData를 넘겨 준다). */
+        reopenFromEntry: (open: (preData: GalleryPreData) => void): void => {
+            const entry = previewEntry(history.state);
+            const navigation = performance.getEntriesByType("navigation")[0];
+            if (!entry || entry.doc === historyDoc || !entry.preData || !entry.back) return;
+            const {preData, back} = entry;
+            if (entry.reopen) {
+                replaceEntry({...entry, doc: historyDoc, reopen: false}, preData.link);
+                savedHistory = back;
+                whenDomReady(() => open(preData), ctx.signal);
+            } else if (navigation instanceof PerformanceNavigationTiming && navigation.type === "back_forward" && document.readyState !== "complete") {
+                // 문서를 불러오는 중일 때만 옮긴다 - 다 불러온 뒤 켜면 back_forward가 그대로라 읽던 글이 목록으로 바뀐다.
+                if (replaceEntry({...entry, reopen: true}, back.url)) location.reload();
+            } else if (navigation instanceof PerformanceNavigationTiming && (navigation.type === "reload" || navigation.type === "back_forward")) {
+                // 새로고침했거나 다 불러온 글 페이지는 진짜 글 항목이므로 미리보기 표시를 지운다.
+                replaceEntry(null);
+            }
+        }
+    };
+};
+
+
+const SELECTED_CLASS = "refresherSelected";
+
+/**
+ * 목록 키보드 이동 (listKeyboard 설정). 키는 위치(code)로 본다 - 한글 입력 상태면 key가 'ㅓ', 'ㅏ'로 온다.
+ * 미리보기가 열려 있으면 미리보기의 키(PageUp/Down 등)에 맡긴다.
+ */
+const bindListKeys = (ctx: Ctx, open: (preData: GalleryPreData) => void): void => {
+    // 고른 글. 새로고침으로 행이 바뀌어도 같은 글을 다시 표시한다.
+    let selected: string | null = null;
+
+    // J/K 연타에 키마다 문서를 다시 훑지 않게 한다. 새 행이 그려지면(filter), 공개 상태가 바뀌면(isBlurHidden), 목록이 통째로 바뀌면(첫 행이 떨어져 나간다) 다시 만든다.
+    let cachedRows: ListRow[] | null = null;
+    let rowsDirty = false;
+    const rows = (): ListRow[] => {
+        if (cachedRows && !rowsDirty && cachedRows[0]?.row.isConnected) return cachedRows;
+        cachedRows = listRows().filter(({row}) => !isBlurHidden(row));
+        rowsDirty = false;
+        return cachedRows;
+    };
+
+    const select = (entry: ListRow | undefined): void => {
+        for (const row of document.querySelectorAll(`.${SELECTED_CLASS}`)) row.classList.remove(SELECTED_CLASS);
+        selected = entry ? postKey(entry.pre) : null;
+        if (!entry) return;
+        entry.row.classList.add(SELECTED_CLASS);
+        entry.row.scrollIntoView({block: "nearest", behavior: smoothScroll()});
+    };
+
+    const move = (dir: number): void => {
+        const list = rows();
+        const index = list.findIndex(({pre}) => postKey(pre) === selected);
+        // 처음 누르면 화면에 보이는 첫 행을 고른다.
+        const next = index < 0 ? list.find(({row}) => row.getBoundingClientRect().top >= 0) ?? list[0] : list[Math.max(0, Math.min(list.length - 1, index + dir))];
+        select(next);
+    };
+
+    const onKey = (ev: KeyboardEvent): void => {
+        // 다른 창(디시 레이어 등)이 이미 쓴 키(Esc 등)는 받지 않는다.
+        if (!ctx.settings.listKeyboard || ev.defaultPrevented || ev.ctrlKey || ev.altKey || ev.metaKey || isTyping(ev)) return;
+        if (usePreviewStore.getState().visible) return;
+
+        const current = (): ListRow | undefined => rows().find(({pre}) => postKey(pre) === selected);
+        // Enter, O, Esc는 고른 글이 있을 때만 받는다. 링크에 포커스가 있으면 Enter는 그 링크 몫이다.
+        const idle = document.activeElement === null || document.activeElement === document.body;
+
+        if (ev.code === "KeyJ" || ev.code === "KeyK") {
+            move(ev.code === "KeyJ" ? 1 : -1);
+        } else if (selected && idle && (ev.code === "Enter" || ev.code === "NumpadEnter" || ev.code === "KeyO") && !ev.repeat) {
+            const entry = current();
+            if (!entry) return;
+            if (ev.code === "KeyO") location.href = entry.pre.link;
+            else open(entry.pre);
+        } else if (selected && ev.code === "Escape") {
+            select(undefined);
+        } else {
+            return;
+        }
+        ev.preventDefault();
+    };
+    window.addEventListener("keydown", onKey, {signal: ctx.signal});
+
+    ctx.addFilter(LIST_ROW_SELECTOR, (row) => {
+        rowsDirty = true;
+        if (!selected) return;
+        const pre = buildPreData(row);
+        if (pre && postKey(pre) === selected) row.classList.add(SELECTED_CLASS);
+    });
+
+    // '가린 내용 보기'를 누르면 흐린 행이 훑기 결과에 들어온다.
+    ctx.addCleanup(useUiStore.subscribe((state, previous) => {
+        if (state.blockRevealed !== previous.blockRevealed) rowsDirty = true;
+    }));
+
+    // 미리보기에서 PageUp/Down으로 넘긴 뒤 닫으면 마지막으로 본 글을 고른다. 키보드로 고르던 중일 때만.
+    ctx.addCleanup(usePreviewStore.subscribe((state, previous) => {
+        if (!selected || !previous.visible || state.visible || !previous.preData) return;
+        const key = postKey(previous.preData);
+        const entry = rows().find(({pre}) => postKey(pre) === key);
+        if (entry) select(entry);
+    }));
+    ctx.addCleanup(() => select(undefined));
+    // 끄면 Esc도 막히므로 여기서 선택을 푼다.
+    ctx.onSettingsChanged((keys) => {
+        if (keys.has("listKeyboard") && !ctx.settings.listKeyboard) select(undefined);
+    });
+};
+
 
 // 성인 인증 안내 페이지면 parsePostInfo가 Error(ADULT_ERROR)를, 미니 갤러리 비밀글이면 Error(SECRET_ERROR)를 던진다.
 const errorOf = (error: unknown): ErrorState => ({
