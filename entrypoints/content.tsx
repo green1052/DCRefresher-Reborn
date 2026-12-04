@@ -107,7 +107,11 @@ export default defineContentScript({
                 storesReady = undefined;
                 return;
             }
-            await Promise.all([initBlocksStore(ctx.signal), initMemosStore(ctx.signal)]);
+            // 실패한 프로미스를 쥔 채로 있으면 이 뒤의 모듈 시작때마다 같은 실패가 되풀이되므로 다음 기회에 다시 읽게 비운다.
+            await Promise.all([initBlocksStore(ctx.signal), initMemosStore(ctx.signal)]).catch((e: unknown) => {
+                storesReady = undefined;
+                throw e;
+            });
         })();
         const board = BOARD_PAGE.test(documentUrl.pathname);
         await loadAll(metas, loaders, ctx.signal, board ? ensureStores : undefined);
