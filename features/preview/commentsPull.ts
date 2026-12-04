@@ -52,10 +52,12 @@ export const createCommentsPull = (ctx: Ctx, signal: () => AbortSignal | undefin
         });
     };
 
-    // 답글 대상 댓글이 목록에서 빠졌거나 삭제됐으면 답글 쓰기를 푼다. 두면 취소 버튼도 없이 없는 댓글에 답글을 단다.
+    // 답글 대상이나 수정 중인 댓글이 목록에서 빠졌거나 삭제됐으면 푼다. 두면 취소 단추도 없이 없는 댓글에 답글을 달거나 수정한다.
     const dropStaleReply = (): void => {
-        const {reply, comments} = store.getState();
-        if (reply.replyNo && !comments?.some((comment) => comment.no === reply.replyNo && comment.is_delete !== "1")) {
+        const {reply, editing, comments} = store.getState();
+        const alive = (no: string): boolean => Boolean(comments?.some((comment) => comment.no === no && comment.is_delete !== "1"));
+        if (editing !== null && !alive(editing)) store.setState({editing: null});
+        if (reply.replyNo && !alive(reply.replyNo)) {
             store.setState({reply: NO_REPLY});
         }
     };

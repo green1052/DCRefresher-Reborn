@@ -54,6 +54,8 @@ interface PostState {
     /** 댓글 새로고침으로 새로 들어온 댓글 번호. 잠깐 강조한다 (Comment.tsx의 animate-fresh-comment). */
     freshComments: ReadonlySet<string>;
     reply: Reply;
+    /** 수정 중인 댓글 번호. 입력칸(WriteComment)이 그 댓글의 글을 싣는다. */
+    editing: string | null;
     /** 댓글만 보기 (목록의 댓글 수 링크로 열었을 때). */
     commentsOnly: boolean;
     /** 본문 이미지 차단 (blockImage). */
@@ -187,6 +189,7 @@ const freshPost = (): PostState => ({
     commentsRevealed: false,
     freshComments: NO_FRESH,
     reply: NO_REPLY,
+    editing: null,
     commentsOnly: false,
     imageBlocked: false,
     adminVisible: false,
@@ -243,7 +246,7 @@ export const usePreviewStore = create<PreviewState>((set, get) => ({
         get().captcha?.resolve("");
         get().turnstile?.resolve(undefined);
         // signalId도 올린다. 닫은 뒤 도착한 응답(abort로 난 오류 포함)이 페이드아웃 중인 창에 그려지면 안 된다.
-        set({visible: false, fading: true, comments: undefined, blockPopup: false, captcha: null, turnstile: null, reply: NO_REPLY, signalId: ++signalSeq, dcconInfo: null, viewer: null});
+        set({visible: false, fading: true, comments: undefined, blockPopup: false, captcha: null, turnstile: null, reply: NO_REPLY, editing: null, signalId: ++signalSeq, dcconInfo: null, viewer: null});
         // 앞서 닫을 때 건 타이머는 지운다. 남겨 두면 닫았다 곧바로 다시 열고 닫을 때 이번 페이드를 일찍 끊는다.
         window.clearTimeout(fadeTimer);
         fadeTimer = window.setTimeout(() => set({fading: false}), 200);

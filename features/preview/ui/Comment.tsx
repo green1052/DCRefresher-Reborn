@@ -1,4 +1,4 @@
-import {Check, ChevronDown, PenLine, Reply as ReplyIcon, X} from "lucide-preact";
+import {Check, ChevronDown, PenLine, Reply as ReplyIcon, SquarePen, X} from "lucide-preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { memo } from "@/utils/store";
 
@@ -52,6 +52,7 @@ interface CommentProps {
 export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply, isAdmin}: CommentProps) => {
     // reply 객체째 구독하면 답글 버튼 하나에 모든 댓글이 다시 그려지므로, 이 댓글이 대상인지만 구독한다.
     const replying = usePreviewStore((s) => s.reply.replyNo === comment.no);
+    const editing = usePreviewStore((s) => s.editing === comment.no);
     const collapsed = usePreviewStore((s) => s.collapsed.has(comment.no));
     const fresh = usePreviewStore((s) => s.freshComments.has(comment.no));
     const toggleCollapse = usePreviewStore((s) => s.toggleCollapse);
@@ -118,8 +119,9 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                             className={cn(ICON_BUTTON, replying && "text-link")}
                             aria-pressed={replying}
                             onClick={() =>
-                                // 같은 댓글을 다시 누르면 취소한다. 답글의 부모는 스레드 첫 댓글(c_no)이고, 첫 댓글이면 자기 자신이다.
+                                // 같은 댓글을 다시 누르면 취소한다. 답글의 부모는 스레드 첫 댓글(c_no)이고, 첫 댓글이면 자기 자신이다. 입력칸은 한 번에 하나만 받으므로 수정 중이면 푼다.
                                 usePreviewStore.setState({
+                                    editing: null,
                                     reply: replying ? NO_REPLY : {commentNo: comment.depth > 0 ? comment.c_no : comment.no, replyNo: comment.no}
                                 })
                             }
@@ -131,6 +133,13 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                         <button type="button" className={ICON_BUTTON} disabled={deleting}
                                 onClick={() => usePreviewStore.setState({deletePrompt: {no: comment.no, kind: isAdmin || comment.user_id ? "confirm" : "password"}})}>
                             <X/>
+                        </button>
+                    )}
+                    {/* 디시는 작성 후 15분 동안만 고칠 수 있게 한다(modify_remain, 초). 더보기 메뉴 대신 펜 단추로 입력칸을 연다. */}
+                    {!isDeleted && (comment.modify_remain ?? 0) > 0 && (
+                        <button type="button" className={cn(ICON_BUTTON, editing && "text-link")} title="댓글 수정" aria-pressed={editing}
+                                onClick={() => usePreviewStore.setState({editing: editing ? null : comment.no, reply: NO_REPLY})}>
+                            <SquarePen/>
                         </button>
                     )}
                     {/* 디시가 수정한 댓글에 시각 앞에 "수정됨" 대신 수정 펜 아이콘과 세로 줄을 단다. 지운 댓글에는 달지 않는다. */}

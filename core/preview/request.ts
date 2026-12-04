@@ -259,6 +259,27 @@ export const userDeleteComment = async (
 };
 
 
+/** 댓글 폼의 service_code - dValue로 계산한 값으로 끝 10자리를 갈아 끼운다. 못 만들면 null. */
+const serviceCodeOf = (form: PostInfo["commentForm"]): string | null => {
+    try {
+        if (!form.dValue) return null;
+
+        const decoded = decodeD(form.dValue);
+        if (!decoded) return null;
+
+        const fi = parseInt(decoded.slice(0, 1));
+        const values = decoded.replace(/^./, String(fi > 5 ? fi - 5 : fi + 4)).split(",").map(Number);
+        // 디시가 형식을 바꿔 숫자가 아니면 NaN이 "NaN", "\0"으로 섞여 들어가 던지지 않고 틀린 코드가 된다.
+        if (Number.isNaN(fi) || values.some(Number.isNaN)) return null;
+        const computed = values.map((value, index) => String.fromCharCode((2 * (value - index - 1)) / (13 - index - 1))).join("");
+
+        // computed에 $ 문자가 섞이면 교체 문자열 문법으로 읽히므로 함수로 넘긴다.
+        return form.serviceCode.replace(/(.{10})$/, () => computed);
+    } catch {
+        return null;
+    }
+};
+
 /** 댓글/디시콘 작성. 첫 전송은 디시처럼 grecaptchaToken 없이 보낸다. */
 export const submitComment = async (
     preData: GalleryPreData,
@@ -278,26 +299,7 @@ export const submitComment = async (
 ): Promise<SubmitResult> => {
     const form = postInfo.commentForm;
 
-    const code = (() => {
-        try {
-            if (!form.dValue) return null;
-
-            const decoded = decodeD(form.dValue);
-            if (!decoded) return null;
-
-            // dValue로 계산한 값으로 service_code 끝 10자리를 갈아 끼운다.
-            const fi = parseInt(decoded.slice(0, 1));
-            const values = decoded.replace(/^./, String(fi > 5 ? fi - 5 : fi + 4)).split(",").map(Number);
-            // 디시가 형식을 바꿔 숫자가 아니면 NaN이 "NaN", "\0"으로 섞여 들어가 던지지 않고 틀린 코드가 된다.
-            if (Number.isNaN(fi) || values.some(Number.isNaN)) return null;
-            const computed = values.map((value, index) => String.fromCharCode((2 * (value - index - 1)) / (13 - index - 1))).join("");
-
-            // computed에 $ 문자가 섞이면 교체 문자열 문법으로 읽히므로 함수로 넘긴다.
-            return form.serviceCode.replace(/(.{10})$/, () => computed);
-        } catch {
-            return null;
-        }
-    })();
+    const code = serviceCodeOf(form);
     // service_code를 못 만든 채 보내면 서버가 모호한 오류만 주므로 보내지 않고 알린다.
     if (!code) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 작성해 주세요."};
 
@@ -337,3 +339,43 @@ export const submitComment = async (
     return submitResult(await ajax.post(typeof memo === "string" ? urls.comments_submit : urls.dccon_comments_submit, {body: params, headers: {fcmToken: await fcmToken()}}).text());
 };
 
+
+/** 댓글 수정 (디시 comment_edit.js의 com_modify). 작성과 같은 주소로 mode, comment_no, 내용을 보낸다. 디시가 수정에는 ci_t도 보내므로 csrfBody다. */
+export const modifyComment = async (
+    preData: GalleryPreData,
+    postInfo: PostInfo,
+    {commentNo, memo, rcKey, grecaptchaToken, turnstile}: {
+        commentNo: string;
+        memo: string;
+        rcKey: CommentRcKey;
+        grecaptchaToken?: string;
+        /** 디시 ts_cmt_fields처럼 끝에 붙이는 Turnstile 칸. */
+        turnstile?: Record<string, string>;
+    }
+): Promise<SubmitResult> => {
+    const code = serviceCodeOf(postInfo.commentForm);
+    if (!code) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 수정해 주세요."};
+
+    const gallery = postInfo.commentId ?? preData.gallery;
+    const no = postInfo.commentNo ?? preData.id;
+    const body = await csrfBody({
+        t_vch2: "",
+        t_vch2_chk: "",
+        ...Object.fromEntries(postInfo.commentForm.fields.filter(([name]) => !["service_code", "gallery_no", "clickbutton"].includes(name))),
+        service_code: code,
+        c_gall_id: gallery,
+        c_gall_no: no,
+        id: gallery,
+        no,
+        mode: "com_modify",
+        comment_no: commentNo,
+        memo,
+        rc_key: rcKey,
+        // bwa는 디시가 앞선 실패 응답으로 주는 값이라 처음엔 비었다.
+        bwa: "",
+        "g-recaptcha-response": "",
+        "g-recaptcha-token": grecaptchaToken || undefined,
+        ...turnstile
+    });
+    return submitResult(await ajax.post(urls.comments_submit, {body, headers: {fcmToken: await fcmToken()}}).text());
+};

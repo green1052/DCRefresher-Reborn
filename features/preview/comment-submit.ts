@@ -1,5 +1,5 @@
 import {type CommentRcKey, type GrecaptchaRequest, sendMessage, type TurnstileResult} from "@/core/messaging/protocol";
-import {type ManageResult, resultMessage, submitComment, type SubmitResult, submitTxtcon, userDeleteComment} from "@/core/preview/request";
+import {type ManageResult, modifyComment, resultMessage, submitComment, type SubmitResult, submitTxtcon, userDeleteComment} from "@/core/preview/request";
 import type {DcinsideDccon, GalleryPreData, PostInfo, TurnstileConfig} from "@/core/preview/types";
 
 // 'false||메시지' 형식이 아닌 실패 응답 코드 (디시 dccon.js, txtcon.js에서 옮김).
@@ -115,6 +115,17 @@ export const postComment = async (
     const failMessage = Object.hasOwn(FAIL_MESSAGES, response.result) ? FAIL_MESSAGES[response.result]
         : useDccon && Object.hasOwn(DCCON_FAIL_MESSAGES, response.result) ? DCCON_FAIL_MESSAGES[response.result] : undefined;
     return {ok: false, captcha: false, message: (response.result === "false" ? resultMessage(response) : failMessage) || "댓글을 작성하지 못했습니다."};
+};
+
+/** 댓글 수정 - 'false||captcha||v3'가 오면 v3 토큰을 붙여 한 번 더 보낸다. 디시 comment_edit.js는 수정에 그림 캡차를 묻지 않는다. */
+export const editComment = async (preData: GalleryPreData, post: PostInfo, commentNo: string, memo: string, turnstile?: Record<string, string>): Promise<Exclude<CommentOutcome, {ok: false; captcha: "image"}>> => {
+    const rcKey = pickRcKey();
+    const response = await sendWithV3((grecaptchaToken) => modifyComment(preData, post, {commentNo, memo, rcKey, grecaptchaToken, turnstile}), {action: "comment_submit", rcKey});
+
+    // 디시는 'false'가 아니면 성공으로 보고 목록을 다시 받는다. 실패 코드와 빈 응답까지 성공으로 넘기면 입력한 수정을 지우므로 거른다.
+    if (response.result !== "false" && response.result !== "" && !Object.hasOwn(FAIL_MESSAGES, response.result)) return {ok: true};
+    if (response.message === "captcha") return {ok: false, captcha: "page"};
+    return {ok: false, captcha: false, message: (response.result === "false" ? resultMessage(response) : undefined) || "댓글을 수정하지 못했습니다."};
 };
 
 /** 본인 댓글 삭제 - 'false||captcha||v3'가 오면 v3 토큰을 붙여 한 번 더 보낸다. */

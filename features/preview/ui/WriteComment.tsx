@@ -12,7 +12,7 @@ import {isTimeoutError} from "@/utils/error";
 import {loggedInUserId} from "@/utils/user";
 import {cn} from "cn";
 
-import {postComment, prefetchTurnstile, turnstileFields} from "../comment-submit";
+import {editComment, postComment, prefetchTurnstile, turnstileFields} from "../comment-submit";
 import {saveNonmember, savedNonmember} from "../nonmember";
 import {DcconPopup} from "./DcconPopup";
 import {NO_REPLY, refreshCommentsOf, usePreviewStore} from "./previewStore";
@@ -43,6 +43,11 @@ export const WriteComment = () => {
     const reply = usePreviewStore((s) => s.reply);
     // 입력칸 위에 보일 답글 대상의 이름 (Comment의 UserCard가 보여 주는 닉네임).
     const replyName = usePreviewStore((s) => s.comments?.find((comment) => comment.no === s.reply.replyNo)?.name);
+    // 수정 단추를 누른 댓글. 입력칸이 그 댓글의 글을 싣고, 디시 수정 창처럼 글자만 보낸다.
+    const editing = usePreviewStore((s) => s.editing);
+    const editName = usePreviewStore((s) => (s.editing === null ? undefined : s.comments?.find((comment) => comment.no === s.editing)?.name));
+    // 디시 수정 창의 길이 제한 (#cmt_max_length, 없으면 400).
+    const editMaxLength = usePreviewStore((s) => Number(s.post?.commentForm.fields.find(([name]) => name === "cmt_max_length")?.[1]) || 400);
     // 쓰던 댓글을 되살리되 보내는 중이라면 비운다 - 올라간 댓글이 남아 한 번 더 보내진다.
     const [draftKey] = useState(() => {
         const preData = usePreviewStore.getState().preData;
@@ -105,8 +110,98 @@ export const WriteComment = () => {
         if (reply.replyNo) textarea.current?.focus();
     }, [reply.replyNo]);
 
+    // 수정을 시작할 때 쓰던 글을 받아 둔다. 취소하거나 보내면 되살린다.
+    const textBeforeEdit = useRef<string | null>(null);
+    // 수정 단추를 누르면 입력칸에 그 댓글의 글을 싣는다. 디시 수정 창처럼 글자만 보내므로 디시콘·글자콘은 끈다.
+    useEffect(() => {
+        const element = textarea.current;
+        if (editing === null) {
+            if (element && textBeforeEdit.current !== null) element.value = textBeforeEdit.current;
+            textBeforeEdit.current = null;
+            return;
+        }
+        const target = usePreviewStore.getState().comments?.find((comment) => comment.no === editing);
+        if (!target || !element) return;
+        // 다른 댓글으로 갈아타면 처음 저장한 글을 지킨다.
+        if (textBeforeEdit.current === null) textBeforeEdit.current = element.value;
+        element.value = target.modify_text ?? "";
+        beforeTxtcon.current = null;
+        setTxtcon(false);
+        setDccon(NO_DCCON);
+        element.focus();
+    }, [editing]);
+
+    /** Turnstile 칸 - 캡차처럼 먼저 받는다. 넘어간 글이면 확인 창을 띄우지 않고 받지 않은 것으로 돌려준다. */
+    const getTurnstile = async (signalId: number): Promise<Record<string, string> | undefined> => {
+        const config = usePreviewStore.getState().post?.commentForm.turnstile;
+        if (!config) return undefined;
+        const focused = focusedAt.current;
+        focusedAt.current = null;
+        const fields = await turnstileFields(
+            config,
+            () => (focused === null ? 0 : Math.max(1, Math.round(performance.now() - focused))),
+            (ask) => (usePreviewStore.getState().signalId === signalId ? usePreviewStore.getState().openTurnstile(ask) : Promise.resolve(undefined))
+        );
+        // 토큰이 묻지 않고 바로 와도 넘어간 글에는 보내지 않는다.
+        return usePreviewStore.getState().signalId === signalId ? fields : undefined;
+    };
+
+    /** 댓글 수정 - 디시 수정 창처럼 글자만 보낸다. 디시콘, 그림 캡차, 비밀번호는 없다. */
+    const submitEdit = async (): Promise<void> => {
+        const st = usePreviewStore.getState();
+        const target = st.comments?.find((comment) => comment.no === st.editing);
+        const memo = (textarea.current?.value ?? "").trim();
+        if (!st.preData || !st.post || !target || sending) return;
+        if (!memo) {
+            useUiStore.getState().showToast("내용을 입력해 주세요.", "warning");
+            return;
+        }
+        if (memo === target.modify_text?.trim()) {
+            useUiStore.getState().showToast("수정된 내용이 없습니다.", "warning");
+            return;
+        }
+
+        const key = postKey(st.preData);
+        if (sendingKeys.has(key)) {
+            useUiStore.getState().showToast("앞서 보낸 댓글을 처리하는 중입니다. 잠시 후 다시 시도해 주세요.", "warning");
+            return;
+        }
+
+        const {preData, post} = st;
+        setSending(true);
+        sendingKeys.add(key);
+        try {
+            const turnstile = await getTurnstile(st.signalId);
+            if (post.commentForm.turnstile && !turnstile) return;
+            const outcome = await editComment(preData, post, target.no, memo, turnstile);
+            if (outcome.ok) {
+                // 그새 다른 댓글을 고르면 두고, 목록은 고친 댓글부터 다시 받는다.
+                usePreviewStore.setState((current) => (current.editing === target.no ? {editing: null} : current));
+                refreshCommentsOf(preData);
+            } else if (outcome.captcha === "page") {
+                useUiStore.getState().showToast(
+                    "자동입력 방지 확인이 필요합니다. 원문에서 수정해 주세요.",
+                    "warning",
+                    8000,
+                    {label: "원문 열기", run: () => window.open(preData.link, "_blank", "noopener")}
+                );
+            } else {
+                useUiStore.getState().showToast(outcome.message, "error");
+            }
+        } catch (e) {
+            console.error("Comment edit failed:", e);
+            // 끊겨도 서버는 고쳤을 수 있어 목록을 다시 받는다.
+            refreshCommentsOf(preData);
+            useUiStore.getState().showToast("댓글을 수정하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
+        } finally {
+            sendingKeys.delete(key);
+            setSending(false);
+        }
+    };
+
     // 팝업에서 고른 디시콘은 상태에 아직 반영되지 않았으니 pick으로 받아 쓴다.
     const submit = async (pick = {list: dccons, big: bigDccon}): Promise<void> => {
+        if (usePreviewStore.getState().editing !== null) return submitEdit();
         const st = usePreviewStore.getState();
         const raw = textarea.current?.value ?? "";
         const useDccon = pick.list.length > 0;
@@ -144,19 +239,8 @@ export const WriteComment = () => {
 
             const user = {name: nonmember ? nick : "", pw: nonmember ? password : undefined};
             // Turnstile은 캡차처럼 먼저 받는다 - 넘어갔으면 확인 창을 띄우지 않는다.
-            let turnstile: Record<string, string> | undefined;
-            if (post.commentForm.turnstile) {
-                const focused = focusedAt.current;
-                focusedAt.current = null;
-                turnstile = await turnstileFields(
-                    post.commentForm.turnstile,
-                    () => (focused === null ? 0 : Math.max(1, Math.round(performance.now() - focused))),
-                    (config) => (usePreviewStore.getState().signalId === st.signalId ? st.openTurnstile(config) : Promise.resolve(undefined))
-                );
-                if (!turnstile) return;
-                // 토큰이 묻지 않고 바로 와도 넘어간 글에는 보내지 않는다.
-                if (usePreviewStore.getState().signalId !== st.signalId) return;
-            }
+            const turnstile = await getTurnstile(st.signalId);
+            if (post.commentForm.turnstile && !turnstile) return;
             const content = {text, dccons: pick.list, bigDccon: pick.big, txtcon: sendTxtcon ? txtconColors : undefined};
             const sendOnce = (c?: string) => postComment(preData, post, user, content, sentReply, c, turnstile);
             let outcome = await sendOnce(code);
@@ -262,11 +346,23 @@ export const WriteComment = () => {
                 </div>
             )}
 
-            {reply.replyNo && (
+            {editing === null && reply.replyNo && (
                 <div className="mb-1 flex items-center gap-1 text-xs text-base-content/60">
                     <span className="truncate">{replyName}에게 답글</span>
                     <TooltipButton tip="답글 취소" variant="ghost" size="icon-xs" onClick={() => {
                         usePreviewStore.setState({reply: NO_REPLY});
+                        textarea.current?.focus();
+                    }}>
+                        <X/>
+                    </TooltipButton>
+                </div>
+            )}
+
+            {editing !== null && (
+                <div className="mb-1 flex items-center gap-1 text-xs text-base-content/60">
+                    <span className="truncate">{editName} 댓글 수정</span>
+                    <TooltipButton tip="수정 취소" variant="ghost" size="icon-xs" onClick={() => {
+                        usePreviewStore.setState({editing: null});
                         textarea.current?.focus();
                     }}>
                         <X/>
@@ -279,18 +375,20 @@ export const WriteComment = () => {
                     ref={textarea}
                     rows={2}
                     defaultValue={initialText}
+                    maxLength={editing === null ? undefined : editMaxLength}
                     placeholder={
-                        txtcon ? "글자콘 입력... (최대 20자, 4줄, 줄당 5자로 나뉨, Shift+Enter 줄바꿈)"
+                        editing !== null ? "댓글 수정... (Shift+Enter 줄바꿈)"
+                            : txtcon ? "글자콘 입력... (최대 20자, 4줄, 줄당 5자로 나뉨, Shift+Enter 줄바꿈)"
                             : "댓글 입력... (Shift+Enter 줄바꿈)"
                     }
                     className="textarea field-sizing-content min-h-16 flex-1 resize-y"
                     onInput={(ev) => {
                         if (txtcon && !(ev instanceof InputEvent && ev.isComposing)) applyTxtcon();
-                        saveDraft(ev.currentTarget.value);
+                        if (editing === null) saveDraft(ev.currentTarget.value);
                     }}
                     onCompositionEnd={(ev) => {
                         if (txtcon) applyTxtcon();
-                        saveDraft(ev.currentTarget.value);
+                        if (editing === null) saveDraft(ev.currentTarget.value);
                     }}
                     onKeyDown={(ev) => {
                         if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
@@ -300,7 +398,7 @@ export const WriteComment = () => {
                     }}
                 />
                 <div className="flex flex-col gap-2">
-                    <div className="flex gap-2">
+                    <div className={cn("flex gap-2", editing !== null && "invisible")}>
                         <TooltipButton tip="디시콘" variant="secondary" size="icon" className="size-9" onClick={() => setDcconOpen(true)}>
                             <Smile/>
                         </TooltipButton>
@@ -353,7 +451,7 @@ export const WriteComment = () => {
                             {nick || "닉네임 입력"}
                         </button>
                     )}
-                    (으)로 {mode} 작성 중
+                    (으)로 {editing === null ? `${mode} 작성 중` : "댓글 수정 중"}
                 </span>
             </p>
 

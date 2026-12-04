@@ -171,6 +171,10 @@ export interface DcinsideComment {
     my_cmt?: "Y" | "N";
     /** 수정한 적 있는 댓글. 응답은 true/false이고, 디시(comment.js cmtModifiedHtml)는 참이면 시각 앞에 "수정됨"을 단다. */
     is_modified?: boolean;
+    /** 고칠 수 있는 남은 초 (디시 comment_edit.js). 제 글의 작성 후 15분 동안만 0보다 크다. */
+    modify_remain?: number;
+    /** 수정 창에 미리 넣는 글. */
+    modify_text?: string;
     date_time: string;
     reg_date?: string;
 }

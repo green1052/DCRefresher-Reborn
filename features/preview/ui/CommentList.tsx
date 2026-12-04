@@ -209,8 +209,8 @@ export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) =
 
     // 스레드가 많으면 처음엔 일부만 - 천 개를 한 번에 그리면 창이 멈춘다.
     const [limit, setLimit] = useState(FIRST_THREADS);
-    // 답글 버튼을 눌렀으면 입력칸이 밀리지 않게 전부 그린 채로 데려간다.
-    const replying = usePreviewStore((s) => s.reply.replyNo !== null);
+    // 답글·수정 단추를 눌렀으면 입력칸이 밀리지 않게 전부 그린 채로 데려간다.
+    const replying = usePreviewStore((s) => s.reply.replyNo !== null || s.editing !== null);
     const count = replying ? Infinity : limit;
     useEffect(() => {
         if (replying) setLimit(Infinity);
