@@ -24,9 +24,13 @@ stores/                  여러 화면이 같이 쓰는 zustand 스토어
 utils/                   라이브러리로 대신할 수 없는 도우미
 components/              공용 컴포넌트(다이얼로그, 툴팁 등 — 부품 UI는 daisyUI 클래스로 인라인)
 scripts/                 IP DB 빌드 스크립트
+  tests/                   단원 테스트 (vitest, `bun run test`)
+  vitest.config.ts         WxtVitest 플러그인 (가짜 브라우저)
 ```
 
 `features/index.ts`가 `./*/index.ts`(lazy)와 `metas`(`./*/meta.ts`, eager)를, `features/meta.ts`가 `meta.ts`, `labels.ts`를 glob으로 모으므로 새 폴더는 등록하지 않습니다. 옵션, 팝업 번들에 HTTP, DOM 코드가 딸려 가지 않도록 콘텐츠 스크립트만 `features/index.ts`를 쓰고 옵션, 팝업, `stores/modules.ts`는 `features/meta.ts`를 씁니다.
+
+`core/`는 `stores/`, `components/`, `features/`를 import하지 않습니다. 필요한 값은 호출자가 넘깁니다(`core/block.ts`의 `lists`). 배경 번들이 preact를 데려오지 않게 하려는 규칙입니다.
 
 ## 콘텐츠 스크립트
 
@@ -54,7 +58,7 @@ scripts/                 IP DB 빌드 스크립트
 ## 저장소
 
 - 모든 키는 `core/storage/items.ts`에 모읍니다. `storage.defineItem`을 쓰고 래퍼는 두지 않습니다. `defineItem`은 만드는 순간 값을 읽으므로 항목은 처음 쓸 때 만듭니다(`lazyItem`).
-- 읽기만 하는 곳은 키로 읽고 감시하며 없는 값은 `null`입니다(받는 쪽이 기본값을 맞춤). 여러 키는 `storageSync(keys, apply)`, 콘텐츠 스크립트의 감시는 `watchStorage(key, cb, signal)`, 모듈 on/off와 설정은 `readModuleStorage(ids)` → `enablesOf`, `settingsOf`로 읽습니다. IP, 밴 DB(`DB_KEYS`)는 수백 KB라 `storage.getItem`, `storage.watch`로 다룹니다.
+- 읽기만 하는 곳은 키로 읽고 감시하며 없는 값은 `null`입니다(받는 쪽이 기본값을 맞춤). 여러 키는 `storageSync(keys, apply)`, 콘텐츠 스크립트의 감시는 `watchStorage(key, cb, signal)`, 모듈 on/off만 읽을 때는 `readEnables()`, on/off와 설정은 `readModuleStorage(ids)` → `enablesOf`, `settingsOf`로 읽습니다. IP, 밴 DB(`DB_KEYS`)는 수백 KB라 `storage.getItem`, `storage.watch`로 다룹니다.
 - 모듈 캐시 항목은 `moduleDataStorage(id, fallback)`로 만들고 백업에서 뺍니다. 개수 상한을 두세요(글댓비 캐시 500명).
 - 백업 대상은 `core/backup.ts`의 `BACKUP_KEYS`(모듈 on/off와 설정, 차단 목록과 기본 차단 모드, 메모)입니다. 모듈 id는 `.wxt/module-ids.ts`에서 읽습니다(배경 번들에 `meta.ts`를 넣지 않으려고). 파이어폭스에는 한도 상수가 없어 같은 값(102,400 / 8,192바이트)을 씁니다(`CLOUD_QUOTA`).
 - 차단 항목의 `mode`가 비어 있으면 기기의 기본 차단 모드를 따릅니다(내보낼 때 기본 모드가 다르면 항목에 적음). 설정을 없애거나 바꿀 때 옛 값 이전 코드는 두지 않습니다(`pruneStaleSettings`가 지움).
@@ -69,3 +73,7 @@ scripts/                 IP DB 빌드 스크립트
 - 시간 제한, 전체 제한은 기본으로 없습니다(`timeout: false`, `totalTimeout: false`). 필요한 호출만 잡습니다(글 목록 `LIST_TIMEOUT` 30초). `AbortSignal.timeout`은 파이어폭스 샌드박스에서 던집니다. 재시도는 하지 않습니다(`retry: 0`).
 - 갤러리 종류는 `core/http/urls.ts`의 `galleryKind(url)`로 다루고 경로와 `_GALLTYPE_` 표는 그 파일에만 둡니다.
 - 폼 본문은 `formBody({...})`(`null`, `undefined`, `false`는 빠짐). CSRF는 `csrfBody({...})`(`core/http/cookie.ts`). 끊은 요청은 `isAbortError(e)`(`utils/error.ts`)로 봅니다.
+
+## 테스트
+
+`bun run test`가 `tests/`의 단원 테스트(vitest + `WxtVitest` 플러그인, 가짜 `browser`)를 돌립니다. 저장소 동기화(`core/storage/sync.ts`), 클라우드 백업(`core/backup.ts`), 설정 이전(`core/settings-transfer.ts`)처럼 저장소를 오가는 흐름만 적습니다. 순수 함수는 테스트하지 않습니다.
