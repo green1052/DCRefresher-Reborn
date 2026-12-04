@@ -439,11 +439,11 @@ const controller = (ctx: Ctx) => {
         try {
             const request = comments ? blockCommenters(target, comments, options) : blockUser(target, options);
             const blocked = await notifyManage(request, "차단했습니다.", "차단하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-            // 그새 다른 글로 넘어갔으면 창을 닫지 않는다. 댓글 차단은 창을 두고 고른 댓글을 비운 뒤 댓글을 다시 받는다.
+            // 그새 다른 글로 넘어갔으면 창을 닫지 않는다. 댓글 차단은 창을 두고 고른 댓글을 비운 뒤, 지운 댓글도 사라지게 댓글을 전부 다시 받는다.
             if (blocked && store.getState().signalId === signal) {
                 if (comments) {
                     store.setState({selectedComments: NO_FRESH});
-                    void pull.refreshComments();
+                    void pull.refreshComments(true);
                 } else if (options.delChk) close();
             }
             void getModuleApi("refresh")?.reload();
