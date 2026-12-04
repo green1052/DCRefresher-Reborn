@@ -1,5 +1,5 @@
 /* Tailwind + daisyUI 5. 부품 색은 내장 테마 light(기본)/black(다크 모드) 둘로 간다.
-   테마 전환은 appearance.ts가 data-theme 속성으로, dark: 변형과 콘텐츠 반전 규칙은 같은 함수가 단 .dark 클래스를 본다. */
+   테마 전환은 utils/dom.ts가 data-theme 속성으로, dark: 변형과 콘텐츠 반전 규칙은 같은 함수가 단 .dark 클래스를 본다. */
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 

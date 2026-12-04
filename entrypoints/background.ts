@@ -1,6 +1,7 @@
 import {storage} from "wxt/utils/storage";
 
 import {isBackupTarget, runBackup} from "@/core/backup";
+import {normalizeBlockList} from "@/core/block-list";
 import {updateDatabase} from "@/core/database";
 import {IP_FORMAT} from "@/core/ipdb";
 import {LIST_REPLACED_EVENT, onMessage, sendMessage} from "@/core/messaging/protocol";
@@ -55,8 +56,7 @@ const fillMissingBlockIds = async (): Promise<void> => {
     for (const type of BLOCK_TYPES) {
         const stored = await storage.getItem<unknown>(blockListKey(type));
         if (!Array.isArray(stored) || stored.every((entry) => !isRecord(entry) || typeof entry.id === "string")) continue;
-        await storage.setItem(blockListKey(type), stored.map((entry: unknown) =>
-            isRecord(entry) && typeof entry.id !== "string" ? {...entry, id: crypto.randomUUID()} : entry));
+        await storage.setItem(blockListKey(type), normalizeBlockList(stored));
     }
 };
 

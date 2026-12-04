@@ -86,12 +86,11 @@ export interface WriterFilter {
     value: string;
 }
 
-/** 문서를 불러온 주소 - pushState로 주소창이 바뀌어도 문서가 보여 주는 페이지는 그대로다. */
-const loadedDocumentUrl = (): URL =>
-    URL.parse(performance.getEntriesByType("navigation")[0]?.name ?? "") ?? new URL(location.href);
+/** 문서를 불러온 주소(내비게이션 항목). 주소창이 바뀌어도(pushState) 문서가 보여 주는 페이지는 그대로다. */
+export const documentUrl: URL = URL.parse(performance.getEntriesByType("navigation")[0]?.name ?? "") ?? new URL(location.href);
 
 /** 주소의 작성자 거르기. 기본은 문서를 불러온 주소다 (미리보기가 글 주소를 쌓아도). */
-export const writerFilter = (href = loadedDocumentUrl().href): WriterFilter | null => {
+export const writerFilter = (href = documentUrl.href): WriterFilter | null => {
     const params = new URL(href).searchParams;
     for (const kind of ["uid", "ip"] as const) {
         const value = params.get(WRITER_PARAMS[kind]);
@@ -101,10 +100,8 @@ export const writerFilter = (href = loadedDocumentUrl().href): WriterFilter | nu
 };
 
 /** 이 문서를 불러온 주소의 쿼리 값 (미리보기가 주소를 바꿔도 그대로). */
-export const queryString = (name: string): string | null => loadedDocumentUrl().searchParams.get(name);
+export const queryString = (name: string): string | null => documentUrl.searchParams.get(name);
 
-/** 문서를 불러온 주소(내비게이션 항목). 주소창이 바뀌어도 문서의 페이지를 가린다. */
-export const documentUrl = loadedDocumentUrl();
 export const isViewPage = VIEW_PAGE.test(documentUrl.pathname);
 export const pagePostNo = isViewPage ? documentUrl.searchParams.get("no") : null;
 /** 이 문서의 갤러리 id. 미리보기가 주소를 바꿔도 그대로다. */
