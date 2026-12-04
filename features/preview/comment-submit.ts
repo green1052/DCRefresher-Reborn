@@ -122,8 +122,8 @@ export const editComment = async (preData: GalleryPreData, post: PostInfo, comme
     const rcKey = pickRcKey();
     const response = await sendWithV3((grecaptchaToken) => modifyComment(preData, post, {commentNo, memo, rcKey, grecaptchaToken, turnstile}), {action: "comment_submit", rcKey});
 
-    // 디시는 'false'가 아니면 성공으로 보고 목록을 다시 받는다. 실패 코드와 빈 응답까지 성공으로 넘기면 입력한 수정을 지우므로 거른다.
-    if (response.result !== "false" && response.result !== "" && !Object.hasOwn(FAIL_MESSAGES, response.result)) return {ok: true};
+    // 디시는 'false'가 아니면 성공으로 보고 목록을 다시 받는다. 실패 코드, 빈 응답, HTML까지 성공으로 넘기면 입력한 수정을 지우므로 거른다.
+    if (isCommentPosted(response)) return {ok: true};
     if (response.message === "captcha") return {ok: false, captcha: "page"};
     return {ok: false, captcha: false, message: (response.result === "false" ? resultMessage(response) : undefined) || "댓글을 수정하지 못했습니다."};
 };

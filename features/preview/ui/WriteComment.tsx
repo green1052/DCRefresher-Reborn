@@ -122,11 +122,11 @@ export const WriteComment = () => {
         }
         const target = usePreviewStore.getState().comments?.find((comment) => comment.no === editing);
         if (!target || !element) return;
+        // 글자콘을 켜 두었으면 원문으로 되돌린 뒤 받아 둔다 - 입력칸에는 5자씩 끊은 글이 들어 있다.
+        if (txtcon) exitTxtcon();
         // 다른 댓글으로 갈아타면 처음 저장한 글을 지킨다.
         if (textBeforeEdit.current === null) textBeforeEdit.current = element.value;
         element.value = target.modify_text ?? "";
-        beforeTxtcon.current = null;
-        setTxtcon(false);
         setDccon(NO_DCCON);
         element.focus();
     }, [editing]);
