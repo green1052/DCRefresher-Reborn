@@ -7,7 +7,7 @@ import {WithTooltip} from "@/components/WithTooltip";
 import {defaultValue} from "@/core/module/settings";
 import type {LabeledSetting, SettingSchema} from "@/core/module/types";
 import type {SettingValue} from "@/core/storage/types";
-import {pressedKey} from "@/utils/dom";
+import {hasModifier, pressedKey} from "@/utils/dom";
 import {cn} from "cn";
 
 import {RefresherSelect} from "../shared/RefresherSelect";
@@ -123,6 +123,8 @@ const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
                 onBlur={stop}
                 onKeyDown={(ev) => {
                     if (!listening) return;
+                    // 수정키 조합(Ctrl+D 등)과 Shift는 받지 않고 계속 듣는다 - 미리보기는 단독 키만 눌린 것으로 본다.
+                    if (hasModifier(ev)) return;
                     // Tab은 막지 않고 녹음을 끝낸다. 막으면 키보드로 이 칸을 빠져나갈 수 없다.
                     if (ev.key !== "Tab") ev.preventDefault();
 
