@@ -12,8 +12,7 @@ import {enablesOf, isModuleEnabled} from "@/core/module/settings";
 import {BOARD_PAGE, CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "@/core/pages";
 import {MODULES_KEY} from "@/core/storage/items";
 
-import loaders from "@/features";
-import metas from "@/features/metas";
+import loaders, {metas} from "@/features";
 
 import {initBlocksStore} from "@/stores/blocks";
 import {initMemosStore} from "@/stores/memos";

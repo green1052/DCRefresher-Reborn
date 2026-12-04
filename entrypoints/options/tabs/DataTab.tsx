@@ -1,5 +1,6 @@
 import {CloudDownload, CloudUpload, Download, RefreshCw, Trash2, Undo2, Upload} from "lucide-preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import {type WxtStorageItem} from "wxt/utils/storage";
 
 import {ConfirmDialog, DialogActions, DialogDescription, DialogHeader, DialogTitle, ModalDialog} from "@/components/dialogs";
 import {ToggleGroup} from "@/components/ToggleGroup";
@@ -7,7 +8,6 @@ import {type CloudBackupStatus, readCloudBackupStatus} from "@/core/backup";
 import {backupStorage, dbMetaStorage} from "@/core/storage/items";
 
 import {formatTime} from "../shared/format";
-import {useStorageItem} from "../shared/hooks";
 import {ImportDialog} from "../shared/ImportDialog";
 import {Section} from "../shared/widgets";
 import {type RestoreMode, useDataActions} from "./useDataActions";
@@ -15,6 +15,25 @@ import {type RestoreMode, useDataActions} from "./useDataActions";
 const RESTORE_DESCRIPTIONS: Record<RestoreMode, string> = {
     replace: "현재 설정과 차단/메모 목록을 고른 백업으로 통째로 교체합니다. 백업에 없는 항목은 지워집니다.",
     merge: "현재 설정과 목록은 그대로 두고, 백업에만 있는 차단, 메모와 설정을 더합니다. 겹치면 현재 것을 남깁니다."
+};
+
+/** 저장소 항목 하나의 값. 배경, 다른 탭에서 바뀌어도 따라가고, 읽기 전에는 fallback이다. */
+const useStorageItem = <T,>(item: WxtStorageItem<T, {}>): T => {
+    const [value, setValue] = useState(item.fallback);
+
+    useEffect(() => {
+        // 읽기보다 변경 알림이 먼저 오면 늦게 온 읽기 결과가 새 값을 덮지 않게 한다.
+        let watched = false;
+        item.getValue().then((next) => {
+            if (!watched) setValue(next);
+        }, console.error);
+        return item.watch((next) => {
+            watched = true;
+            setValue(next);
+        });
+    }, [item]);
+
+    return value;
 };
 
 export function DataTab() {

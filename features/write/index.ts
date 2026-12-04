@@ -4,8 +4,18 @@ import type {ModuleSettings} from "@/core/module/types";
 import {WRITE_PAGE} from "@/core/pages";
 
 import {type ImageOptions, UPLOAD_OPTIONS_KEY} from "./images";
-import {AUTO, EDITOR, LEAVE, POSTED, SUBJECT, SUBMIT} from "./markup";
 import meta from "./meta";
+
+/** 나가기 방지가 찾는 글쓰기 페이지 마크업. 못 찾으면 조용히 빗나간다. */
+const SUBMIT = "button.write";
+const EDITOR = ".note-editable";
+const SUBJECT = "input#subject";
+// 디시가 에디터에 넣는 자동 짤방, 작성 가이드 (contenteditable=false라 사용자 글이 안에 들어가지 않는다).
+const AUTO = "#auto_zzal_img_div, .wrt_guide_preview_inn";
+// 디시 '글 작성을 취소하시겠습니까?' 레이어의 확인 버튼.
+const LEAVE = "#leave_confirm_box .btn_blue";
+// 디시가 등록에 성공해야 Y로 바꾸는 표시.
+const POSTED = "#clickbutton";
 
 /** hookUploads 넣기를 이미 요청했다. 넣은 스크립트는 모듈을 껐다 켜도 페이지에 남는다. */
 let hookRequested = false;

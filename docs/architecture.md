@@ -4,7 +4,7 @@
 
 ```
 entrypoints/
-  background/           배경 스크립트. page.ts는 탭의 페이지(MAIN world)에서 실행
+  background.ts          배경 스크립트. 모듈·단축키, 페이지(MAIN world) 다리, IP DB 갱신, 자동 백업
   content.tsx           콘텐츠 스크립트 (IIFE 단일 파일)
   options/              옵션 페이지
   popup/                팝업
@@ -18,8 +18,8 @@ features/<id>/          기능 모듈 하나
   page.css              디시 페이지 CSS (선택, 자동 주입)
   overlay.tsx/.css      오버레이 호스트와 shadow 안 CSS (선택, 자동)
   ui/                   화면 컴포넌트 (선택)
-modules/                WXT 로컬 모듈 (모듈 api, 설정 타입, 단축키, 기능별 페이지 CSS).
-                        도우미는 lib/에 둔다 (WXT가 아래 파일을 모두 모듈로 불러옴)
+modules/build.ts         WXT 로컬 모듈 (모듈 api, 설정 타입, 단축키, 페이지 스크립트, 기능별 페이지 CSS).
+                         아래에 파일을 더하면 WXT가 모두 모듈로 불러온다
 core/                   모듈 시스템, 저장소 키, HTTP, 차단 판정, 파싱, 백업, DB
 stores/                 여러 화면이 같이 쓰는 zustand 스토어
 utils/                  라이브러리로 대신할 수 없는 도우미
@@ -27,7 +27,7 @@ components/              공용 컴포넌트(다이얼로그, 툴팁 등 — 부
 scripts/                IP DB 빌드 스크립트
 ```
 
-`features/index.ts`가 `./*/index.ts`를, `features/meta.ts`가 `meta.ts`, `labels.ts`, `icons.ts`를 glob으로 모으므로 새 폴더를 등록하지 않습니다. HTTP, DOM 코드가 옵션, 팝업 번들에 딸려 가지 않도록 콘텐츠 스크립트만 `features/index.ts`를 쓰고 옵션, 팝업, `stores/modules.ts`는 `features/meta.ts`를 씁니다.
+`features/index.ts`가 `./*/index.ts`(lazy)와 `metas`(`./*/meta.ts`, eager)를, `features/meta.ts`가 `meta.ts`, `labels.ts`, `icons.ts`를 glob으로 모으므로 새 폴더를 등록하지 않습니다. HTTP, DOM 코드가 옵션, 팝업 번들에 딸려 가지 않도록 콘텐츠 스크립트만 `features/index.ts`를 쓰고 옵션, 팝업, `stores/modules.ts`는 `features/meta.ts`를 씁니다.
 
 ## 콘텐츠 스크립트
 

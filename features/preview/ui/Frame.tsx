@@ -1,8 +1,8 @@
-import {Archive, ArrowUp, CircleAlert, Eye, MessageSquare, RotateCw} from "lucide-preact";
+import {Archive, ArrowUp, CircleAlert, Clock, ExternalLink, Eye, MessageSquare, RotateCw} from "lucide-preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Fragment } from "preact";
 
-import {TooltipButton} from "@/components/WithTooltip";
+import {TooltipButton, WithTooltip} from "@/components/WithTooltip";
 import {focusedElement} from "@/components/useReturnFocus";
 import {BLOCKED_TEXT} from "@/core/block";
 import {useContentModuleSettings, useRunningModuleSettings} from "@/core/module/useModuleSettings";
@@ -13,17 +13,14 @@ import {hasModifier, isTyping} from "@/utils/event";
 import {cn} from "cn";
 
 import {adjacentPreData} from "../rows";
-import {TimeStamp} from "./TimeStamp";
+import {TimeStamp, useTick} from "./TimeStamp";
 import {UserCard} from "./UserCard";
 import {CommentList, CommentOrder, CommentSummary, threadParents} from "./CommentList";
 import {clickContents, markMedia, markPressable, pressContents} from "./contentsClick";
-import {CountDown} from "./CountDown";
-import {ErrorBlock} from "./ErrorBlock";
 import {AdminPanel} from "./Popups";
-import {postTitle, usePreviewStore} from "./previewStore";
+import {type ErrorState, parseDate, postTitle, usePreviewStore} from "./previewStore";
 import {PreviewDialogRoot} from "./PreviewDialogRoot";
 import {usePreviewMedia} from "./usePreviewMedia";
-import {useScrollLock} from "./useScrollLock";
 import {useWheelGesture} from "./useWheelGesture";
 import {Votes} from "./Votes";
 import {WriteComment} from "./WriteComment";
@@ -74,6 +71,109 @@ const SkipHint = ({dir}: { dir: number }) => (
         </p>
     </div>
 );
+
+const Remaining = ({expire}: { expire: Date }) => {
+    // 1시간 미만이면 초까지 보여 주므로 1초마다 다시 그린다.
+    useTick(1000);
+
+    const diff = expire.getTime() - Date.now();
+    const h = Math.floor(diff / 3_600_000);
+    const m = Math.floor((diff % 3_600_000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+
+    return (
+        <WithTooltip tip="자동 삭제까지 남은 시간" trigger={<span className="badge bg-amber-500/15 text-amber-700 dark:text-amber-400"/>}>
+            <Clock/>
+            {diff <= 0 ? "만료됨" : h > 0 ? `${h}시간 ${m}분` : `${m}분 ${s}초`}
+        </WithTooltip>
+    );
+};
+
+/** 자동 삭제까지 남은 시간. 만료 시각이 있는 글에서만 Remaining을 그린다. 대부분의 글엔 없으니 1초 타이머를 돌리지 않는다. */
+const CountDown = () => {
+    const expire = usePreviewStore((s) => s.post?.expire);
+    const date = expire ? parseDate(expire) : undefined;
+    return date && !Number.isNaN(date.getTime()) ? <Remaining expire={date}/> : null;
+};
+
+/** 글을 받지 못했을 때 본문 자리에 두는 안내. */
+const ErrorBlock = ({error}: { error: ErrorState }) => {
+    const preData = usePreviewStore((s) => s.preData);
+    const {detail, status, adult, secret} = error;
+    // 성인 인증, 비밀글 비밀번호는 원문 페이지에서만 된다. 원문에서 푼 뒤 다시 시도하면 미리보기로 볼 수 있다.
+    const original = adult || secret;
+    // 삭제된 글은 다시 받아도 같다.
+    const deleted = status === 404;
+    const limited = status === 403 || status === 429;
+
+    let text: string;
+    // 원문 열기 버튼. 원문에서만 풀 수 있는 글과, 원문에서 확인하라고 안내하는 읽지 못한 글(로그인이 필요한 글, 옮긴 글 등)에 둔다.
+    let showOriginal = original;
+    if (adult) text = "성인 인증이 필요한 글입니다. 원문에서 확인해 주세요.";
+    else if (secret) text = "비밀글입니다. 원문에서 비밀번호를 입력해 주세요.";
+    else if (deleted) text = "게시글이 삭제되었거나 존재하지 않습니다.";
+    else if (limited) text = "요청이 많아 디시인사이드가 잠시 접속을 막았습니다. 잠시 기다린 뒤 다시 시도해 주세요.";
+    else if (status && status >= 500) text = "디시인사이드 서버가 불안정합니다. 잠시 후 다시 시도해 주세요.";
+    else if (/fetch|network|timed out|시간 초과/i.test(detail)) text = "디시인사이드에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+    else {
+        text = "게시글을 읽지 못했습니다. 다시 시도하거나 원문에서 확인해 주세요.";
+        showOriginal = true;
+    }
+
+    return (
+        <div className={cn(
+            "alert my-4 w-full",
+            original ? "alert-warning alert-soft" : "alert-error alert-soft"
+        )}>
+            <CircleAlert/>
+            <div data-slot="alert-description">
+                {text}
+                <div className="mt-2 flex gap-2">
+                    {showOriginal && (
+                        <a className="btn btn-sm" href={preData?.link ?? location.href} target="_blank" rel="noreferrer">
+                            <ExternalLink className="size-4"/>
+                            원문 열기
+                        </a>
+                    )}
+                    {!deleted && (
+                        <button
+                            type="button"
+                            className={cn("btn btn-sm", original ? "" : "btn-error")}
+                            // 같은 글을 다시 열면 컨트롤러가 제자리에서 다시 받는다.
+                            onClick={() => preData && usePreviewStore.getState().requestOpen(preData, usePreviewStore.getState().commentsOnly)}
+                        >
+                            다시 시도
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+/** 창이 떠 있는 동안 페이지 스크롤을 잠근다. 뒤 페이지의 inert 잠금은 PreviewDialogRoot가 한다 - 페이드아웃까지 덮는다.
+ *  키보드로 열었을 때만 연 요소로 포커스를 돌려준다 - 마우스로 연 창까지 돌리면 새로고침 모듈이 갱신을 멈춘다. */
+const useScrollLock = (active: boolean): void => {
+    useEffect(() => {
+        if (!active) return;
+
+        const focused = focusedElement();
+        const opener = focused?.matches(":focus-visible") ? focused : null;
+        const html = document.documentElement;
+        const previous = {overflow: html.style.overflow, gutter: html.style.scrollbarGutter};
+        // 스크롤바 칸까지 회수해 미리보기가 창 끝까지 차지하게 한다. 칸을 남기면 fixed 배경이 그 영역에 닿지 못해
+        // 페이지 배경색이 하얀 띠로 비치고 스크롤바도 한 칸 안쪽에 뜬다. 칸이 사라지며 뒤 페이지가 칸 폭만큼
+        // 옆으로 밀리지만 어두운 배경 아래라 보이지 않는다.
+        html.style.overflow = "hidden";
+        html.style.scrollbarGutter = "auto";
+
+        return () => {
+            html.style.overflow = previous.overflow;
+            html.style.scrollbarGutter = previous.gutter;
+            opener?.focus({preventScroll: true});
+        };
+    }, [active]);
+};
 
 /** 본문 칸 - 글마다 새로 마운트되므로 HTML이 바뀔 때만 다시 보면 된다. */
 const PostContents = () => {

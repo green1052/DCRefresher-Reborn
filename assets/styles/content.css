@@ -1,6 +1,6 @@
 @reference "./shared.css";
 
-/* ===== 디시 페이지에 주입하는 공용 스타일. 기능별 스타일은 features/<id>/page.css (modules/feature-styles.ts가 모은다) ===== */
+/* ===== 디시 페이지에 주입하는 공용 스타일. 기능별 스타일은 features/<id>/page.css (modules/build.ts가 모은다) ===== */
 
 /* 차단 흐리게 (block 모듈)와 깡계 흐리게 (userinfo 모듈). */
 .refresherBlur,
