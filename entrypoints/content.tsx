@@ -1,5 +1,7 @@
-// 오버레이 CSS (components/overlay/styles.ts). 디시 페이지에 입히는 CSS는 entrypoints/page.content.css다.
-import "@/components/overlay/styles";
+// 오버레이 CSS. 디시 페이지에 입히는 CSS는 entrypoints/page.content.css다.
+import "@/assets/styles/overlay.css";
+// 기능별 오버레이 스타일(feature-styles.ts)은 공용 스타일 다음에 와야 해서 따로 불러온다.
+import "@/components/overlay/feature-styles";
 
 import {ContentRoot} from "@/components/overlay/ContentRoot";
 import {overlayNeeded, watchOverlayDemands} from "@/components/overlay/demands";
