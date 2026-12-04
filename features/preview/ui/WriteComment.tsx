@@ -242,15 +242,17 @@ export const WriteComment = () => {
             const turnstile = await getTurnstile(st.signalId);
             if (post.commentForm.turnstile && !turnstile) return;
             const content = {text, dccons: pick.list, bigDccon: pick.big, txtcon: sendTxtcon ? txtconColors : undefined};
-            const sendOnce = (c?: string) => postComment(preData, post, user, content, sentReply, c, turnstile);
-            let outcome = await sendOnce(code);
+            let outcome = await postComment(preData, post, user, content, sentReply, code, turnstile);
             // 비회원 댓글은 서버가 그림 캡차(kcap)를 요구하기도 한다. 미리보기에서 풀고 다시 보낸다.
             while (!outcome.ok && outcome.captcha === "image") {
                 const entered = await st.openCaptcha(captchaImage(preData, "comment"));
                 if (!entered) return;
                 // 캡차를 푸는 사이 다른 글로 넘어갔으면 이 글에 보내지 않는다.
                 if (usePreviewStore.getState().signalId !== st.signalId) return;
-                outcome = await sendOnce(entered);
+                // Turnstile 토큰은 한 번만 쓰이므로 다시 받아 보낸다.
+                const fresh = await getTurnstile(st.signalId);
+                if (post.commentForm.turnstile && !fresh) return;
+                outcome = await postComment(preData, post, user, content, sentReply, entered, fresh);
             }
 
             if (outcome.ok) {

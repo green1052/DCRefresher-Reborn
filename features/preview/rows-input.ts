@@ -25,10 +25,13 @@ interface RowHandlers {
 export const bindRows = (ctx: Ctx, {open, prefetch, mini}: RowHandlers): void => {
     let pressStart = 0;
     let preventOpen = false;
+    // contextmenu가 우클릭에서 왔는지 - 메뉴 키, 터치 길게 누르기는 mousedown 없이 온다.
+    let rightPressed = false;
 
     // 우클릭 길게 누르기: mousedown에서 시각을 기록하고, mouseup에서 판정해 contextmenu에서 쓴다.
     const onMouseDown = (ev: MouseEvent) => {
         if (ev.button !== 2) return;
+        rightPressed = true;
         pressStart = Date.now();
         preventOpen = false;
 
@@ -76,8 +79,10 @@ export const bindRows = (ctx: Ctx, {open, prefetch, mini}: RowHandlers): void =>
     };
 
     const onContextMenu = (ev: MouseEvent) => {
+        const pressed = rightPressed;
+        rightPressed = false;
         // Shift+우클릭은 브라우저 메뉴로 남긴다. 맥, 리눅스는 누르는 순간 메뉴가 떠서 길게 누르기로는 열 수 없다.
-        if (ev.shiftKey) return;
+        if (ev.shiftKey || !pressed) return;
 
         const resolved = resolveTarget(ev);
         if (!resolved) return;

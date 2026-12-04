@@ -12,7 +12,7 @@ const canScroll = (el: Element, dir: number): boolean => (dir > 0 ? el.scrollTop
  * 끝에 닿으면 안내를 띄운다. hint.key가 지금 연 창(signalId)일 때만 보이고, canGo가 그 방향에 넘어갈 글이 없다고 하면(목록 처음, 끝) 띄우지 않는다.
  */
 export const useWheelGesture = (key: string, goToAdjacent: (dir: number) => void, canGo: (dir: number) => boolean, enabled: boolean) => {
-    const wheel = useRef({last: 0, armed: 0, key: "", settling: false});
+    const wheel = useRef({last: 0, armed: 0, key: "", settling: false, missed: 0});
     const [hint, setHint] = useState({dir: 0, key: ""});
 
     const skipOnWheel = (dir: number, timeStamp: number, atEdge: boolean): void => {
@@ -21,9 +21,12 @@ export const useWheelGesture = (key: string, goToAdjacent: (dir: number) => void
         if (state.key !== key) {
             state.key = key;
             state.armed = 0;
+            state.missed = 0;
         }
         const newGesture = timeStamp - state.last > WHEEL_GESTURE_GAP;
         state.last = timeStamp;
+        // 새 동작에서는 목록이 바뀌었을 수 있으니 넘어갈 글이 없던 방향을 다시 본다.
+        if (newGesture) state.missed = 0;
 
         // 넘기게 한 동작(관성 포함)이 새 글에서 이어지면 무시한다. 새 글은 맨 위에서 열려, 위로 넘기면 곧바로 끝에 닿은 것으로 잡힌다.
         if (state.settling) {
@@ -37,9 +40,15 @@ export const useWheelGesture = (key: string, goToAdjacent: (dir: number) => void
             goToAdjacent(dir);
         }
         // 끝에 닿은 방향을 기억해 두고 다음 동작을 기다린다. 넘어갈 글이 없으면 기다리지 않는다.
-        // canGo는 목록 행 전체를 훑으므로 처음 그 방향으로 무장할 때만 한 번 본다. 관성 틱마다 다시 보면 초당
+        // canGo는 목록 행 전체를 훑으므로 동작마다, 그 방향에 글이 있다고 볼 때까지 한 번만 본다. 관성 틱마다 다시 보면 초당
         // 수십 번 훑는다. 그사이 목록이 바뀌어 글이 없어져도 안내만 남을 뿐 넘어가지 않는다(goToAdjacent가 알아서 걸른다).
-        else if (atEdge) armed = state.armed === dir ? dir : canGo(dir) ? dir : 0;
+        else if (atEdge) {
+            if (state.armed === dir) armed = dir;
+            else if (state.missed !== dir) {
+                if (canGo(dir)) armed = dir;
+                else state.missed = dir;
+            }
+        }
 
         if (armed !== state.armed) setHint({dir: armed, key});
         state.armed = armed;

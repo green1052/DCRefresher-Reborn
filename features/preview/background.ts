@@ -74,6 +74,8 @@ const executeTurnstile = async ({sitekey, wait, appearance}: TurnstileConfig, ho
     const started = performance.now();
     // 확인 창은 오버레이(열린 shadow root) 안에 있다.
     const host = hostAttribute ? document.querySelector("refresher-root")?.shadowRoot?.querySelector<HTMLElement>(`[${hostAttribute}]`) : null;
+    // api.js를 부르는 동안 확인 창이 닫혔으면 그만둔다 - 창 없이 그린 위젯은 보이지 않아 토큰을 영영 기다린다.
+    if (hostAttribute && !host) return {token: "", state: "error", tokenMs: 0};
     const box = document.createElement("div");
     if (host) {
         host.append(box);

@@ -76,10 +76,10 @@ export async function fetchComments(preData: GalleryPreData, postInfo: Pick<Post
     };
 
     if (skipIfUnchangedFrom !== undefined) {
-        // 1쪽만 먼저 받아 최신 댓글 번호가 그대로면 나머지 쪽은 받지 않는다.
+        // 1쪽만 먼저 받아 최신 댓글 번호가 그대로면 나머지 쪽은 받지 않는다. 1쪽이 비었으면(전부 지워졌으면) 나머지도 받는다.
         const first = await fetchPage(1);
         const newest = first.comments.reduce((max, comment) => Math.max(max, Number(comment.no) || 0), 0);
-        if (newest <= (Number(skipIfUnchangedFrom) || 0)) return undefined;
+        if (first.comments.length > 0 && newest <= (Number(skipIfUnchangedFrom) || 0)) return undefined;
         const rest = await Promise.all(Array.from({length: Math.max(0, Math.min(10, lastPageOf(first)) - 1)}, (_, index) => fetchPage(index + 2)));
         return merge(first, rest);
     }
