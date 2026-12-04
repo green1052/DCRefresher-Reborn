@@ -61,7 +61,7 @@ const ALERT = "alert w-full";
  *  pointer-events는 인라인으로 끈다: 이 칸은 #portal의 직계 자식이라 overlay.css의 `#portal > *`(레이어 밖)가 pointer-events-none 유틸리티(@layer 안)를 이겨, 안내가 아래 클릭을 삼킨다. */
 const SkipHint = ({dir}: { dir: number }) => (
     <div style={{pointerEvents: "none"}}
-         className={cn("refresher-skip-hint fixed inset-x-0 flex h-[40%] items-center justify-center text-white motion-reduce:animate-none",
+         className={cn("fixed inset-x-0 flex h-[40%] items-center justify-center text-white motion-reduce:animate-none",
                        dir < 0
                            ? "top-0 animate-skip-hint-top bg-linear-to-b from-[rgb(12_23_53/0.7)] via-[rgb(32_42_72/0.3)] to-transparent"
                            : "bottom-0 animate-skip-hint-bottom bg-linear-to-t from-[rgb(12_23_53/0.7)] via-[rgb(32_42_72/0.3)] to-transparent")}>

@@ -187,7 +187,6 @@ export const createCommentsPull = (ctx: Ctx, signal: () => AbortSignal | undefin
     return {
         pullComments,
         refreshComments,
-        scheduleReapplyBlocks,
         isPulling: (): boolean => pulling > 0,
         forgetShown: (): void => {
             shown = null;

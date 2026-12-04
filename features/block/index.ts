@@ -174,7 +174,7 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
     });
 
     // 선택자마다 판정. 새로 그려지는 요소는 필터가, 이미 그려진 요소는 recheck가 같은 표로 돈다.
-    const checks: [selector: string, check: (element: HTMLElement, again?: boolean) => void][] = [[".ub-writer", checkWriter], [".written_dccon", checkDccon]];
+    const checks: [selector: string, check: (element: HTMLElement) => void][] = [[".ub-writer", checkWriter], [".written_dccon", checkDccon]];
     if (isViewPage) checks.push([".cmt_list", foldLater]);
     for (const [selector, check] of checks) ctx.addFilter(selector, check);
     if (isViewPage) {
@@ -192,7 +192,7 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
             for (const element of document.querySelectorAll<HTMLElement>(selector)) {
                 // 항목이 더해지기만 했으면 이미 가린 요소는 가려진 채로 넘어간다. 접기(.cmt_list)는 보이는 댓글이 달라졌으니 다시 묶는다.
                 if (skipHidden && selector !== ".cmt_list" && element.closest(HIDDEN_ROW_SELECTOR)) continue;
-                check(element, true);
+                check(element);
             }
         }
         if (isViewPage && document.readyState !== "loading") checkText();

@@ -25,7 +25,7 @@ export const Mini = () => {
     if (!mini) return null;
 
     return (
-        <div className={cn("refresher-mini-preview fixed flex max-w-[calc(100vw-20px)] flex-col overflow-hidden rounded-xl bg-base-100 p-3 text-base-content shadow-lg ring-1 ring-base-content/10",
+        <div className={cn("fixed flex max-w-[calc(100vw-20px)] flex-col overflow-hidden rounded-xl bg-base-100 p-3 text-base-content shadow-lg ring-1 ring-base-content/10",
                            mini.interactive && "pointer-events-auto")}
              onPointerEnter={mini.interactive ? () => hoverMini(true) : undefined} onPointerLeave={mini.interactive ? () => hoverMini(false) : undefined}
              style={{left: `${mini.x}px`, top: `${mini.y}px`, width: `${MINI_WIDTH}px`, maxHeight: `min(${MINI_HEIGHT}px, calc(100vh - 20px))`}}>

@@ -46,7 +46,7 @@ export const ImageViewer = ({images, index}: { images: ViewerImage[]; index: num
         <dialog
             ref={dialog}
             // .modal(가운데 그리드)을 유틸리티로 덮어 세로 스크롤 창으로 쓴다. items-start: 긴 이미지가 세로 가운데에 걸려 윗부분으로 못 스크롤하는 일이 없게 한다(이미지의 m-auto가 가운데를 맞춘다).
-            className="modal refresher-viewer fixed inset-0 flex items-start overflow-y-auto px-18 py-14 outline-none"
+            className="modal fixed inset-0 flex items-start overflow-y-auto px-18 py-14 outline-none"
             data-slot="dialog-overlay"
             data-viewer
             onCancel={(ev) => {

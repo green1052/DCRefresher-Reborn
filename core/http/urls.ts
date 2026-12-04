@@ -87,11 +87,8 @@ export interface WriterFilter {
 }
 
 /** 문서를 불러온 주소 - pushState로 주소창이 바뀌어도 문서가 보여 주는 페이지는 그대로다. */
-const loadedDocumentUrl = (): URL => {
-    // vitest가 performance를 통째로 바꿀 수 있고, Node 평가 시엔 location이 없어 선택 호출로 한다.
-    const name = performance.getEntriesByType?.("navigation")[0]?.name ?? "";
-    return URL.parse(name) ?? new URL(globalThis.location?.href ?? "https://gall.dcinside.com/");
-};
+const loadedDocumentUrl = (): URL =>
+    URL.parse(performance.getEntriesByType("navigation")[0]?.name ?? "") ?? new URL(location.href);
 
 /** 주소의 작성자 거르기. 기본은 문서를 불러온 주소다 (미리보기가 글 주소를 쌓아도). */
 export const writerFilter = (href = loadedDocumentUrl().href): WriterFilter | null => {
