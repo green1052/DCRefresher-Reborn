@@ -1,17 +1,14 @@
+import {BLURRED_ROW_SELECTOR} from "@/core/block";
 import {http} from "@/core/http/client";
-import {isViewPage, listUrl, mergeParamURL, pageGallery, queryString, writerFilter} from "@/core/http/urls";
-import {LIST_SELECTOR, notifyListReplaced, PAGING_SELECTOR, writerSelector} from "@/core/list";
+import {isViewPage, listUrl, mergeParamURL, pageGallery, pagePostNo, queryString, rowPostNo, writerFilter} from "@/core/http/urls";
+import {checkboxFiller, highlightSearchResults, LIST_SELECTOR, notifyListReplaced, PAGING_SELECTOR, writerSelector} from "@/core/list";
 import {defineModule} from "@/core/module/define";
 import {getModuleApi} from "@/core/module/registry";
 import {ownPreviewEntry} from "@/core/preview/history";
 import {useUiStore} from "@/stores/ui";
 import {hasModifier, isTyping, smoothScroll, whenDomReady} from "@/utils/dom";
-import {sha256} from "@/utils/misc";
-
-import {clearNewPost, isWholeFirstPage, replaceList, syncPaging} from "./list";
-import {LIST_TABLE} from "./markup";
+import {hash53, sha256} from "@/utils/misc";
 import meta, {type Ctx} from "./meta";
-import {createUnseenCounter} from "./title";
 
 /** 목록 요청 하나의 제한 (머리 제한 15초 + 본문 수신 시간). */
 const LIST_TIMEOUT = 30_000;
@@ -426,3 +423,309 @@ export default defineModule(meta, {
         }
     }
 });
+
+
+/** 받아온 목록 응답에서 찾는 디시 마크업. 바뀌면 조용히 빗나간다. */
+
+/** 목록 표의 여는 태그 앞부분. 응답에서 이 뒤의 첫 tbody를 목록으로 자른다. */
+const LIST_TABLE = "<table class=\"gall_list";
+
+/** 공지 행의 아이콘. 공지는 새 글, 맨 위 글로 세지 않는다. */
+const NOTICE_ICON = "em[class*=icon_notice]";
+
+/** 조회수, 추천수, 댓글 수 칸. 폴링마다 위쪽 행 여럿에서 바뀐다. */
+const COUNT_CELLS = ".gall_count, .gall_recommend, .reply_num";
+
+/** 행의 원래 HTML에서 수 칸(COUNT_CELLS)의 여는 태그와 그 뒤 글자. 글자를 비워 수만 바뀐 행을 가린다. */
+const COUNT_TEXT = /(class="(?:gall_count|gall_recommend|reply_num)"[^>]*>)[^<]*/g;
+
+
+// 받아온 목록을 지금 목록 자리에 넣는 일. 요청, 주기와 상관없이 DOM만 다룬다.
+
+const clearNewPost = (row: HTMLElement): void => {
+    row.classList.remove("refresherNewPost");
+    row.style.removeProperty("animation-delay");
+};
+
+/** 새 글 판정용 행 키. 번호 없는 행(설문, AD, 다른 갤러리 공지)은 번호 칸 글자로 구분한다. */
+const rowKey = (row: HTMLElement): string => rowPostNo(row) ?? row.querySelector(".gall_num")?.textContent ?? "";
+
+/** 수 칸을 비운 행 HTML의 해시. 틀이 같으면 갈아끼우지 않고 수만 고친다. */
+const rowFrames = new WeakMap<Element, number>();
+const frameOf = (html: string): number => hash53(html.replace(COUNT_TEXT, "$1"));
+
+const syncCounts = (target: Element, source: Element): void => {
+    const sources = source.querySelectorAll(COUNT_CELLS);
+    for (const [index, cell] of target.querySelectorAll(COUNT_CELLS).entries()) {
+        const text = sources[index]?.textContent ?? "";
+        // 같으면 두어 DOM 변경(필터 감시)을 만들지 않는다.
+        if (cell.textContent !== text) cell.textContent = text;
+    }
+};
+
+/** 새 목록에 빠진 글 행을 붉게 제자리에 남긴다. 새 글 n개가 들어오면 맨 아래 n개는 밀려난 것이니 남기지 않는다. */
+const keepDeletedRows = (oldRows: HTMLTableRowElement[], newKeys: Set<string>, newList: HTMLElement, newPostCount: number, first: Element | null): void => {
+    const newRows = new Map(Array.from(newList.querySelectorAll<HTMLTableRowElement>(":scope > tr"), (row) => [rowKey(row), row]));
+    // 받은 행 수. 한 페이지가 안 차는 갤러리는 목록이 길어지므로, 옛 행 수가 아니라 남긴 행 수만큼만 뺀다.
+    const received = newList.children.length;
+
+    // 옛 목록에서 바로 아래에 있던 행 앞에 끼운다. 위 행 뒤에 끼우면 공지 아래 글이 새 글보다 위에 붙박인다.
+    let next = first;
+    for (let index = oldRows.length - 1; index >= 0; index--) {
+        const row = oldRows[index]!;
+        const no = rowPostNo(row);
+        // 번호 없는 행(설문, AD)과 공지는 늘 새로 받는다. 공지에서 내린 글은 지워진 것이 아니다.
+        if (!no || row.querySelector(NOTICE_ICON) || newKeys.has(no) || index >= oldRows.length - newPostCount) {
+            next = newRows.get(rowKey(row)) ?? next;
+            continue;
+        }
+
+        // 떼었다 붙인 요소는 애니메이션이 다시 돈다. 새 글 등장 효과를 떼어 새로고침마다 다시 나타나지 않게 한다.
+        clearNewPost(row);
+        row.classList.add("refresherDeleted");
+        const copy = row.cloneNode(true) as HTMLTableRowElement;
+        const frame = rowFrames.get(row);
+        if (frame !== undefined) rowFrames.set(copy, frame);
+        newList.insertBefore(copy, next);
+        next = copy;
+    }
+
+    while (newList.children.length > Math.max(oldRows.length, received)) newList.lastElementChild?.remove();
+};
+
+/** 새 목록이 옛 목록의 한 자리에 count개 끼어들고 아래가 그만큼 잘렸으면 그 자리와 개수, 아니면 null. */
+const insertionOf = (oldKeys: string[], newKeys: string[]): { at: number; count: number } | null => {
+    let at = 0;
+    while (at < oldKeys.length && at < newKeys.length && oldKeys[at] === newKeys[at]) at++;
+    const count = at === oldKeys.length || at === newKeys.length ? Math.max(newKeys.length - oldKeys.length, 0) : newKeys.indexOf(oldKeys[at]!, at + 1) - at;
+    if (count < 0) return null;
+    for (let index = at + count; index < newKeys.length; index++) {
+        if (newKeys[index] !== oldKeys[index - count]) return null;
+    }
+    return {at, count};
+};
+
+/** 페이징 박스를 받아온 것으로 맞춘다. 같을 땐 건드리지 않아야 누르던 페이지 링크가 교체로 사라지지 않는다. */
+const syncPaging = (dom: Document): void => {
+    const paging = dom.querySelector<HTMLElement>(PAGING_SELECTOR);
+    const currentPaging = document.querySelector<HTMLElement>(PAGING_SELECTOR);
+    if (paging && currentPaging && paging.innerHTML !== currentPaging.innerHTML) currentPaging.innerHTML = paging.innerHTML;
+};
+
+interface ReplaceOptions {
+    /** 주소를 바꾼 로드(페이지 넘김, 뒤로 가기)다. 다른 목록이라 새 글 효과, 삭제된 글 보존을 하지 않는다. */
+    navigated: boolean;
+    /** 검색 결과 목록이면 검색어 (강조할 값). */
+    search: string | undefined;
+    /** 검색 종류 (s_type). */
+    searchType: string | null;
+    fadeIn: boolean;
+    /** 빠진 글을 삭제된 글로 남긴다 (미리보기의 archiveArticle). */
+    keepDeleted: boolean;
+}
+
+/** 새 글이 들어오고 빠진 글이 지워진 글인, 거르기 없는 1페이지인지. 작성자 거르기는 다음 쪽을 이어 붙인다. */
+const isWholeFirstPage = (url: string): boolean => {
+    const params = new URL(url).searchParams;
+    return (params.get("page") ?? "1") === "1" && !params.has("exception_mode") && !params.has("search_head") && !writerFilter(url);
+};
+
+/** 제목·작성자로 같은 행인지 본다. 수 칸 개수도 같아야 syncCounts가 밀리지 않는다. */
+const sameRow = (a: Element, b: Element): boolean => {
+    const title = (row: Element) => row.querySelector(".gall_tit > a")?.textContent;
+    const writer = (row: Element) => {
+        const cell = row.querySelector<HTMLElement>(".ub-writer");
+        return cell && `${cell.dataset.nick}|${cell.dataset.uid}|${cell.dataset.ip}`;
+    };
+    const counts = (row: Element) => row.querySelectorAll(COUNT_CELLS).length;
+    return title(a) === title(b) && writer(a) === writer(b) && counts(a) === counts(b);
+};
+
+/** 받아온 목록을 지금 목록 자리에 넣고 새 글 행(added)과 행을 고쳤는지(changed)를 돌려준다. */
+const replaceList = (oldList: HTMLElement, newList: HTMLElement, {navigated, search, searchType, fadeIn, keepDeleted}: ReplaceOptions): { added: HTMLTableRowElement[]; changed: boolean } => {
+    const oldRows = Array.from(oldList.querySelectorAll<HTMLTableRowElement>(":scope > tr"));
+    const oldKeys = oldRows.map(rowKey);
+    const oldCacheSet = new Set(oldKeys);
+
+    const newRows = Array.from(newList.querySelectorAll<HTMLTableRowElement>(":scope > tr"));
+    const newKeys = newRows.map(rowKey);
+    const newPostList: HTMLTableRowElement[] = [];
+    // 남아 있던 마지막 글보다 아래의 새 행은 지워진 글이 올라온 것이니 새 글이 아니다.
+    const lastKept = newKeys.findLastIndex((key) => oldCacheSet.has(key));
+
+    const commentSearch = searchType === "search_comment";
+    const fillCheckbox = checkboxFiller(oldList, commentSearch);
+
+    for (const [index, element] of newRows.entries()) {
+        const no = newKeys[index]!;
+        rowFrames.set(element, frameOf(element.outerHTML));
+        fillCheckbox(element);
+        // 받아온 목록의 썸네일은 즉시 받기라, 글 보기 아래 목록(디시는 lazy)을 갈아끼우면 화면 밖 썸네일까지 한꺼번에 받는다.
+        for (const img of element.querySelectorAll("img")) img.loading = "lazy";
+
+        if (isViewPage && no === pagePostNo) {
+            element.classList.add("crt");
+            const gallNum = element.querySelector<HTMLElement>(".gall_num");
+            if (gallNum) gallNum.innerHTML = "<span class=\"sp_img crt_icon\"> </span>";
+            continue;
+        }
+
+        if (!oldCacheSet.has(no) && (lastKept === -1 || index < lastKept)) newPostList.push(element);
+    }
+
+    // 받아온 HTML엔 검색어 강조가 없으니 페이지 전환뿐 아니라 받아온 목록마다 칠한다.
+    if (search !== undefined) highlightSearchResults(newList, search, commentSearch);
+
+    if (!navigated && fadeIn) {
+        for (const [index, element] of newPostList.entries()) {
+            element.classList.add("refresherNewPost");
+            // 새 행이 많아도 마지막 행이 한참 뒤에 나타나지 않게 지연에 상한을 둔다.
+            element.style.animationDelay = `${Math.min(newPostList.length - index, 10) * 50}ms`;
+        }
+    }
+
+    // 같은 목록을 다시 받을 때만 한다. 페이지를 넘겼거나 검색 결과면 빠진 글이 지워진 것이 아니다.
+    if (keepDeleted && !navigated && search === undefined) {
+        keepDeletedRows(oldRows, new Set(newKeys), newList, newPostList.length, newRows[lastKept + 1] ?? null);
+    }
+
+    // 순서가 같거나 한 자리에 새 글이 끼어든 것뿐이면 제자리에서 고친다 (hover·리스너 유지). 검색 결과는 통째로 바꾼다.
+    const rows = keepDeleted ? Array.from(newList.querySelectorAll<HTMLTableRowElement>(":scope > tr")) : newRows;
+    const shift = !navigated && search === undefined ? insertionOf(oldKeys, rows.map(rowKey)) : null;
+    if (shift) {
+        const {at, count} = shift;
+        const removed = oldRows.slice(rows.length - count);
+        for (const row of removed) row.remove();
+        const anchor = at < rows.length - count ? oldRows[at]! : null;
+        for (const row of rows.slice(at, at + count)) oldList.insertBefore(row, anchor);
+        let changed = count > 0 || removed.length > 0;
+        for (const [index, row] of rows.entries()) {
+            if (index >= at && index < at + count) continue;
+            const old = oldRows[index < at ? index : index - count]!;
+            // 페이지가 처음 그린 행은 틀이 없다(다른 모듈이 이미 고쳐 원래 HTML을 모른다). 제목, 작성자가 같으면 받아온 행의 틀을 물려준다.
+            if (!rowFrames.has(old) && sameRow(old, row)) rowFrames.set(old, rowFrames.get(row) ?? -1);
+            if (rowFrames.get(old) === rowFrames.get(row)) {
+                // 남긴 행은 원래 행과 틀이 같아 그대로 둔다. 지웠던 글이 다시 받아지면 붉은 표시를 받아온 행에 맞춰 뗀다.
+                old.classList.toggle("refresherDeleted", row.classList.contains("refresherDeleted"));
+                syncCounts(old, row);
+                continue;
+            }
+            old.replaceWith(row);
+            changed = true;
+        }
+        return {added: newPostList, changed};
+    }
+
+    oldList.replaceWith(newList);
+    return {added: newPostList, changed: true};
+};
+
+
+/** 탭 제목 앞의 새 글 수 "(3) ". */
+const TITLE_COUNT = /^\(\d+\) /;
+
+/** 수를 붙였다는 문서 표시. 파이어폭스 재주입 시 새 인스턴스가 옛 인스턴스의 수를 뗄 수 있게 문서에 둔다. */
+const COUNTED_ATTRIBUTE = "data-refresher-title-count";
+
+/** 탭 제목 앞에 새 글 수를 붙인다. 0이면 붙여 둔 수를 뗀다. 미리보기가 제목을 바꿔도 앞에 붙은 수만 갈아 쓴다. */
+const setTitleCount = (count: number): void => {
+    const root = document.documentElement;
+    const titleCounted = root.hasAttribute(COUNTED_ATTRIBUTE);
+    if (count === 0 && !titleCounted) return;
+    const title = titleCounted ? document.title.replace(TITLE_COUNT, "") : document.title;
+    root.toggleAttribute(COUNTED_ATTRIBUTE, count > 0);
+    const next = count > 0 ? `(${count}) ${title}` : title;
+    if (next !== document.title) document.title = next;
+};
+
+/** '여기까지 읽음' 구분선을 그을 행. 탭을 떠날 때 맨 위에 있던 글이다. */
+const READ_MARK_CLASS = "refresherReadMark";
+
+/** 목록 맨 위의 보이는 글(공지, 설문, AD 빼고) 번호. */
+const topPostNo = (): string | undefined => {
+    for (const row of document.querySelectorAll<HTMLElement>(`${LIST_SELECTOR} > tr`)) {
+        const no = rowPostNo(row);
+        if (no && !row.querySelector(NOTICE_ICON) && row.checkVisibility()) return no;
+    }
+    return undefined;
+};
+
+/** 사용자가 이 탭을 보고 있는지. 다른 창을 보는 동안(창은 보이지만 포커스가 없다)도 안 보는 것으로 친다. */
+const isWatching = (): boolean => !document.hidden && document.hasFocus();
+
+/** 떠나 있는 동안 들어온 새 글을 세어 제목에 붙이고, 돌아오면 지우고 읽음 선을 긋는다. 가린 글은 세지 않는다. */
+const createUnseenCounter = (ctx: Ctx) => {
+    let unseen = 0;
+    // 탭을 떠나 있는지와 떠날 때 맨 위에 있던 글 번호. 창을 옮긴 뒤 탭을 숨기면 두 번 떠나므로 처음 것만 둔다.
+    let away = false;
+    let leftAt: string | undefined;
+    // 숨은 탭에서 돌아온 뒤 첫 로드에 선을 그을 때 쓸 leftAt. 숨은 탭은 돌아온 뒤에야 글이 오는데 그때는 세지 않는다.
+    let hiddenAway = false;
+    let returnedFrom: string | undefined;
+    // 구분선을 그은 글 번호.
+    let readMark: string | undefined;
+
+    /** 구분선을 readMark 행에 맞춘다. 목록을 갈아끼우면 행이 바뀌므로 다시 부른다. 같은 상태면 class를 건드리지 않는다. */
+    const showMark = (): void => {
+        for (const row of document.querySelectorAll<HTMLElement>(`${LIST_SELECTOR} > tr`)) {
+            row.classList.toggle(READ_MARK_CLASS, readMark !== undefined && rowPostNo(row) === readMark);
+        }
+    };
+
+    /** 목록을 받을 때마다 새로 들어온 행으로 부른다. 받은 목록이 그대로였거나 페이지를 넘겼으면 빈 배열이다. */
+    const count = (rows: HTMLElement[]): void => {
+        const mark = returnedFrom;
+        returnedFrom = undefined;
+        if (rows.length === 0) return;
+        window.setTimeout(() => {
+            // 선도 떠난 동안 센 수로 긋는지 정하므로 둘 중 하나만 켜져 있어도 센다.
+            if (ctx.signal.aborted || (!ctx.settings.titleCount && !ctx.settings.readMark)) return;
+            const added = rows.filter((row) => row.isConnected && row.checkVisibility() && !row.closest(BLURRED_ROW_SELECTOR)).length;
+            if (!isWatching()) {
+                unseen += added;
+                if (ctx.settings.titleCount) setTitleCount(unseen);
+            } else if (ctx.settings.readMark && mark !== undefined && added > 0) {
+                readMark = mark;
+                showMark();
+            }
+        });
+    };
+
+    const clearTitle = (): void => setTitleCount(0);
+
+    const clearMark = (): void => {
+        readMark = undefined;
+        returnedFrom = undefined;
+        showMark();
+    };
+
+    const onFocusChange = (): void => {
+        if (!isWatching()) {
+            if (!away) leftAt = topPostNo();
+            away = true;
+            hiddenAway ||= document.hidden;
+            return;
+        }
+
+        // 돌아오면 focus와 visibilitychange가 함께 온다(페이지 안 iframe으로 포커스가 옮겨도 blur가 온다). 떠났다 돌아온 첫 번만 선을 고친다.
+        if (away) readMark = ctx.settings.readMark && unseen > 0 ? leftAt : undefined;
+        if (hiddenAway) returnedFrom = leftAt;
+        away = false;
+        hiddenAway = false;
+        unseen = 0;
+        setTitleCount(0);
+        showMark();
+    };
+    window.addEventListener("focus", onFocusChange, {signal: ctx.signal});
+    window.addEventListener("blur", onFocusChange, {signal: ctx.signal});
+    document.addEventListener("visibilitychange", onFocusChange, {signal: ctx.signal});
+    // 문서 상태를 바꾼 것이므로 onRevoke(모듈을 끈 때)에만 되돌린다. stopAll에서 되돌리면 새 인스턴스의 수와 구분할 표시가 필요해진다.
+    ctx.onRevoke(() => {
+        clearTitle();
+        clearMark();
+    });
+
+    return {count, clearTitle, clearMark, showMark};
+};
+
+
