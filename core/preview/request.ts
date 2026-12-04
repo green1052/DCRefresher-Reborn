@@ -1,17 +1,19 @@
-/** 게시글, 댓글 받기와 추천. 나머지 디시 요청은 각 파일(manage, submit, txtcon, dccon)로 나뉘어 있고 여기서 다시 내보낸다. */
-import {ajax, http} from "@/core/http/client";
-import {galleryPath, urls} from "@/core/http/urls";
+import {ajax, formBody, http} from "@/core/http/client";
+import {csrfBody} from "@/core/http/cookie";
+import {galleryPath, galltypeOf, managerAjaxUrl, urls} from "@/core/http/urls";
+import type {CommentRcKey} from "@/core/messaging/protocol";
 import {isRecord} from "@/utils/misc";
-
+import {decodeD} from "./dcinside-js";
+import {fcmToken} from "./fcm";
 import {parsePostInfo} from "./parser";
-import {dcBody, resultMessage, submitResult} from "./response";
-import type {CommentListResponse, DcinsideComment, GalleryPreData, PostInfo} from "./types";
+import {dcBody, resultMessage, submitResult, type SubmitResult} from "./response";
+import type {BlockDay, BlockReason, CommentListResponse, DcinsideComment, DcinsideDccon, GalleryPreData, PostInfo} from "./types";
 
-export {type BlockOptions, type ManageResult, adminDeleteComments, blockCommenters, blockUser, bump, captchaImage, deletePost, setNotice, setRecommend, userDeleteComment} from "./manage";
-export {submitComment} from "./submit";
 export {TXTCON_BACKGROUNDS, TXTCON_COLORS, normalizeTxtcon, submitTxtcon} from "./txtcon";
 export {addDcconPackage, dcconPackages, fetchDcconList, fetchDcconPackage, getDcconPackage} from "./dccon";
 export {type SubmitResult, resultMessage} from "./response";
+
+/** 게시글, 댓글 받기와 추천. 나머지 디시 요청은 각 파일(manage, submit, txtcon, dccon)로 나뉘어 있고 여기서 다시 내보낸다. */
 
 export const viewUrl = (link: string, gallery: string, id: string): string => `${urls.base}${galleryPath(link)}board/view/?id=${gallery}&no=${id}`;
 
@@ -130,3 +132,208 @@ export const vote = async (preData: GalleryPreData, postInfo: PostInfo, mode: "U
         ? {success: true, counts: response.message, fixedCounts: response.detail}
         : {success: false, message: resultMessage(response)};
 };
+
+
+/** 관리 요청 결과. 디시 관리 API는 {"result": "success" | "fail", "msg": "..."}를 돌려준다. */
+export interface ManageResult {
+    success: boolean;
+    /** 디시가 준 안내 문구 (없을 수 있음). */
+    message?: string;
+}
+
+// 성공이라고 밝힌 응답만 성공으로 본다. 세션이 끊겨 온 HTML이나 "정상적인 접근이 아닙니다." 같은 응답에 성공 알림을 띄우지 않게.
+const isSuccess = (result: unknown): boolean => result === "success" || result === "true" || result === true;
+
+type ManageAction = "update_bump" | "delete_list" | "delete_comment" | "update_avoid_list" | "set_notice" | "set_recommend";
+
+/**
+ * 관리 요청. 관리 API 접두사는 갤러리 종류를 따른다 (일반, 마이너 minor_, 미니 mini_, 인물 person_).
+ * 필드는 공통 필드(ci_t, _GALLTYPE_) 뒤에 준 순서대로 붙는다. 배열은 같은 이름으로 여러 번 붙인다 (jQuery가 보내는 nos[]=1&nos[]=2).
+ */
+const manage = async (target: Pick<GalleryPreData, "link">, action: ManageAction, fields: Record<string, string | string[]>): Promise<ManageResult> => {
+    const body = await dcBody(target.link, {});
+    for (const [key, value] of Object.entries(fields)) for (const item of [value].flat()) body.append(key, item);
+
+    const url = managerAjaxUrl(target.link, action);
+    const text = (await ajax.post(url, {body}).text()).trim();
+
+    try {
+        const parsed: unknown = JSON.parse(text);
+        if (isRecord(parsed)) {
+            const {result, msg} = parsed;
+            return {success: isSuccess(result), message: typeof msg === "string" && msg ? msg : undefined};
+        }
+    } catch {
+        // 아래 텍스트 분기로.
+    }
+
+    // JSON 객체가 아니면 "false||메시지" 같은 텍스트다. 맨 'true', 'false'도 JSON.parse가 원시값으로 읽어 여기로 온다.
+    const response = submitResult(text);
+    return {success: isSuccess(response.result), message: resultMessage(response)};
+};
+
+/** 끌올. */
+export const bump = (preData: GalleryPreData): Promise<ManageResult> => manage(preData, "update_bump", {id: preData.gallery, "nos[]": preData.id});
+
+/** 게시글 삭제. manage 모듈의 Ctrl+클릭은 목록 행에서 얻은 갤러리, 글 번호, 주소만 있어 GalleryPreData 전체를 받지 않는다. */
+export const deletePost = (target: Pick<GalleryPreData, "gallery" | "id" | "link">): Promise<ManageResult> =>
+    manage(target, "delete_list", {id: target.gallery, "nos[]": target.id});
+
+export interface BlockOptions {
+    avoidHour: BlockDay;
+    avoidReason: BlockReason;
+    avoidReasonTxt: string;
+    /** 선택한 글도 삭제. */
+    delChk: boolean;
+    /** 식별 코드 차단 시 IP 동시 차단. */
+    userTypeChk: boolean;
+}
+
+/**
+ * 차단 요청. nos는 차단할 글(parent 빈 값) 또는 댓글(parent에 글 번호) 번호다.
+ * 디시 댓글 차단 창(avoid_pop_cmt)은 avoid_submit에 글 번호와 댓글인지를 넘긴다.
+ */
+const avoid = (preData: GalleryPreData, nos: string | string[], parent: string, options: BlockOptions): Promise<ManageResult> => manage(preData, "update_avoid_list", {
+    id: preData.gallery,
+    "nos[]": nos,
+    parent,
+    avoid_hour: options.avoidHour,
+    avoid_reason: options.avoidReason,
+    avoid_reason_txt: options.avoidReasonTxt,
+    del_chk: options.delChk ? "1" : "0",
+    avoid_type_chk: options.userTypeChk ? "1" : "0"
+});
+
+/** 유저 차단 (관리 팝업/프리셋). */
+export const blockUser = (preData: GalleryPreData, options: BlockOptions): Promise<ManageResult> => avoid(preData, preData.id, "", options);
+
+/** 고른 댓글 작성자를 차단한다 (디시 댓글 목록의 차단 버튼). delChk면 그 댓글도 지운다. */
+export const blockCommenters = (preData: GalleryPreData, commentIds: string[], options: BlockOptions): Promise<ManageResult> =>
+    avoid(preData, commentIds, preData.id, options);
+
+/** 공지 등록/해제. */
+export const setNotice = (preData: GalleryPreData, notice: boolean): Promise<ManageResult> =>
+    manage(preData, "set_notice", {mode: notice ? "SET" : "REL", id: preData.gallery, no: preData.id});
+
+/** 개념글 등록/해제. */
+export const setRecommend = (preData: GalleryPreData, recommend: boolean): Promise<ManageResult> =>
+    manage(preData, "set_recommend", {mode: recommend ? "SET" : "REL", id: preData.gallery, "nos[]": preData.id});
+
+export const captchaImage = (preData: GalleryPreData, type: "comment" | "recommend"): string =>
+    `${urls.base}kcaptcha/image_v3/?gall_id=${preData.gallery}&kcaptcha_type=${type}&time=${Date.now()}&_GALLTYPE_=${galltypeOf(preData.link)}`;
+
+/** 관리자 댓글 삭제. 여러 개를 한 번에 지운다 (디시 del_comment_manager). */
+export const adminDeleteComments = (preData: GalleryPreData, commentIds: string[]): Promise<ManageResult> =>
+    manage(preData, "delete_comment", {id: preData.gallery, pno: preData.id, "cmt_nos[]": commentIds});
+
+/**
+ * 유저 댓글 삭제. 댓글 목록, 작성과 같이 글의 댓글 갤러리(comment_id)로 보낸다. no는 디시처럼 글 번호 그대로다.
+ * 디시 comment.js처럼 reCAPTCHA 키 쌍(rc_key)을 보내고, 'false||captcha||v3'의 재전송에는 그 쌍으로 받은 토큰을 붙인다.
+ * 응답은 JSON이 아닌 'true' 또는 'false||메시지' 텍스트다.
+ */
+export const userDeleteComment = async (
+    preData: GalleryPreData,
+    postInfo: Pick<PostInfo, "commentId" | "v_cur_t" | "commentDeleteFields">,
+    commentId: string,
+    password: string,
+    rcKey: CommentRcKey,
+    grecaptchaToken?: string
+): Promise<SubmitResult> => {
+    const body = await dcBody(preData.link, {
+        id: postInfo.commentId ?? preData.gallery,
+        no: preData.id,
+        re_no: commentId,
+        mode: "del",
+        re_password: password || undefined,
+        // 비밀번호 삭제 폼만 보낸다 (디시 comment.js의 비밀번호 확인 버튼).
+        v_cur_t: (password && postInfo.v_cur_t) || undefined,
+        "g-recaptcha-response": "",
+        "g-recaptcha-token": grecaptchaToken || undefined,
+        rc_key: rcKey,
+        c_k_v: "dzc"
+    });
+    // 디시 comment.js의 비밀번호 삭제는 #_cmt_del_form_의 숨은 값도 함께 보낸다. 회원 삭제는 보내지 않는다.
+    if (password) for (const [name, value] of postInfo.commentDeleteFields ?? []) body.append(name, value);
+
+    return submitResult(await ajax.post(urls.comment_remove, {body}).text());
+};
+
+
+/** 댓글/디시콘 작성. 첫 전송은 디시처럼 grecaptchaToken 없이 보낸다. */
+export const submitComment = async (
+    preData: GalleryPreData,
+    postInfo: PostInfo,
+    {user, memo, commentNo, replyNo, bigDccon, captcha, rcKey, grecaptchaToken, turnstile}: {
+        user: { name: string; pw?: string };
+        memo: string | DcinsideDccon[];
+        commentNo: string | null;
+        replyNo: string | null;
+        bigDccon: boolean;
+        captcha?: string;
+        rcKey?: CommentRcKey;
+        grecaptchaToken?: string;
+        /** 디시 ts_cmt_fields처럼 끝에 붙이는 Turnstile 칸. */
+        turnstile?: Record<string, string>;
+    }
+): Promise<SubmitResult> => {
+    const form = postInfo.commentForm;
+
+    const code = (() => {
+        try {
+            if (!form.dValue) return null;
+
+            const decoded = decodeD(form.dValue);
+            if (!decoded) return null;
+
+            // dValue로 계산한 값으로 service_code 끝 10자리를 갈아 끼운다.
+            const fi = parseInt(decoded.slice(0, 1));
+            const values = decoded.replace(/^./, String(fi > 5 ? fi - 5 : fi + 4)).split(",").map(Number);
+            // 디시가 형식을 바꿔 숫자가 아니면 NaN이 "NaN", "\0"으로 섞여 들어가 던지지 않고 틀린 코드가 된다.
+            if (Number.isNaN(fi) || values.some(Number.isNaN)) return null;
+            const computed = values.map((value, index) => String.fromCharCode((2 * (value - index - 1)) / (13 - index - 1))).join("");
+
+            // computed에 $ 문자가 섞이면 교체 문자열 문법으로 읽히므로 함수로 넘긴다.
+            return form.serviceCode.replace(/(.{10})$/, () => computed);
+        } catch {
+            return null;
+        }
+    })();
+    // service_code를 못 만든 채 보내면 서버가 모호한 오류만 주므로 보내지 않고 알린다.
+    if (!code) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 작성해 주세요."};
+
+    // 글이 정한 comment_id/no를 쓴다. 없으면 이 글이다.
+    const gallery = postInfo.commentId ?? preData.gallery;
+    const no = postInfo.commentNo ?? preData.id;
+    // 같은 이름 폼 필드는 아래 값으로 바뀐다. 디시콘 댓글만 CSRF 토큰도 보낸다.
+    const params = await (typeof memo === "string" ? formBody : csrfBody)({
+        t_vch2: "",
+        t_vch2_chk: "",
+        ...Object.fromEntries(form.fields.filter(([name]) => !["service_code", "gallery_no", "clickbutton"].includes(name))),
+        service_code: code,
+        c_gall_id: gallery,
+        c_gall_no: no,
+        id: gallery,
+        no,
+        c_no: commentNo || undefined,
+        reply_no: replyNo || undefined,
+        name: user.name,
+        password: user.pw || undefined,
+        use_gall_nick: "N",
+        code: captcha || undefined,
+        "g-recaptcha-response": "",
+        "g-recaptcha-token": grecaptchaToken || undefined,
+        bigdccon: bigDccon && "1",
+        ...(typeof memo === "string"
+            ? {memo, rc_key: rcKey}
+            : {
+                input_type: "comment",
+                double_con_chk: memo.length > 1 && "1",
+                package_idx: memo.map((dccon) => dccon.package_idx).join(","),
+                detail_idx: memo.map((dccon) => dccon.detail_idx).join(",")
+            }),
+        ...turnstile
+    });
+
+    return submitResult(await ajax.post(typeof memo === "string" ? urls.comments_submit : urls.dccon_comments_submit, {body: params, headers: {fcmToken: await fcmToken()}}).text());
+};
+
