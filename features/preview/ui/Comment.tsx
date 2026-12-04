@@ -133,6 +133,13 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                             <X/>
                         </button>
                     )}
+                    {/* 디시가 수정한 댓글에 시각 앞에 "수정됨"과 세로 줄을 단다. 지운 댓글에는 달지 않는다. */}
+                    {!isDeleted && comment.is_modified && (
+                        <>
+                            <span className="whitespace-nowrap text-xs text-base-content/60">수정됨</span>
+                            <span aria-hidden className="h-3 w-px bg-base-content/20"/>
+                        </>
+                    )}
                     <TimeStamp date={String(comment.reg_date ?? comment.date_time ?? "")}/>
                 </div>
             </div>

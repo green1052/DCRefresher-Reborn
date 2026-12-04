@@ -169,6 +169,8 @@ export interface DcinsideComment {
     /** "N"이면 답글을 막은 댓글. */
     reply_w?: "Y" | "N";
     my_cmt?: "Y" | "N";
+    /** 수정한 적 있는 댓글. 디시(comment.js cmtModifiedHtml)는 참 같은 값이면 시각 앞에 "수정됨"을 단다. */
+    is_modified?: boolean | string | number;
     date_time: string;
     reg_date?: string;
 }
