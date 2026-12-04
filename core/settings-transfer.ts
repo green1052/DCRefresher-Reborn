@@ -56,6 +56,16 @@ export const writeSettings = async (data: Record<string, unknown>, mode: "replac
     if (Object.keys(data).length > 0 && Object.keys(next).length === 0) throw new Error("쓸 수 있는 설정이 없습니다.");
     const removed = mode === "replace" ? Object.keys(previous).filter((key) => !(key in next)) : [];
 
+    // 되돌릴 값을 먼저 남기고 지운다 - 쓰기 중에 탭이 닫히면 되돌릴 값 없이 데이터만 비워진다. refresher:backup:* 키라 자동 백업을 깨우지 않는다.
+    // 남기지 못해도 쓰기는 하되 실패로 알리지 않는다. 쓰기가 실패하면 되돌려 놓은 상태라 남은 되돌림 값은 무해하다.
+    const createdAt = Date.now();
+    let undoSaved = false;
+    try {
+        await backupStorage.undo().setValue({data: previous, createdAt});
+        undoSaved = true;
+    } catch (e) {
+        console.error(e);
+    }
     try {
         await browser.storage.local.remove(removed);
         await browser.storage.local.set(next);
@@ -71,15 +81,7 @@ export const writeSettings = async (data: Record<string, unknown>, mode: "replac
         }
         throw e;
     }
-    // refresher:backup:* 키라 자동 백업을 깨우지 않는다. 남기지 못해도 쓰기는 이미 끝났으므로 실패로 알리지 않는다.
-    const createdAt = Date.now();
-    try {
-        await backupStorage.undo().setValue({data: previous, createdAt});
-        return createdAt;
-    } catch (e) {
-        console.error(e);
-    }
-    return undefined;
+    return undoSaved ? createdAt : undefined;
 });
 
 /** 백업을 지금 데이터에 합친다. 겹치면 지금 것이 이기고, 목록은 백업에만 있는 항목을 뒤에 붙인다. */
