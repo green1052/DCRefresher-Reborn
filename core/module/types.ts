@@ -1,5 +1,3 @@
-import type {LucideIcon} from "lucide-preact";
-
 /** 설정 묶음. 같은 group의 설정을 옵션 화면에서 한 칸으로 모은다. */
 export interface SettingGroup {
     name: string;
@@ -67,15 +65,6 @@ type ToggleKeyOf<M extends AnyModuleMeta> = NonNullable<M["toggles"]>[number];
 
 type CommandKeyOf<M extends AnyModuleMeta> = keyof NonNullable<M["commands"]> & string;
 
-/** 아이콘 모음. meta.ts는 배경 번들에도 들어가 preact 아이콘을 두지 않는다. */
-export type IconsOf<M extends AnyModuleMeta> = { module: LucideIcon } &
-    ([ToggleKeyOf<M>] extends [never] ? { toggles?: never } : { toggles: Record<ToggleKeyOf<M>, LucideIcon> });
-
-export interface AnyModuleIcons {
-    module: LucideIcon;
-    toggles?: Partial<Record<string, LucideIcon>>;
-}
-
 /** 표시 글 모음. meta.ts는 배경 번들에도 들어가 글을 두지 않는다. */
 export type LabelsOf<M extends AnyModuleMeta> = { name: string; description: string } &
     ({} extends SchemaOf<M> ? { settings?: never } : { settings: Record<keyof SchemaOf<M>, SettingLabel> }) &
@@ -90,13 +79,12 @@ export interface AnyModuleLabels {
     commands?: Partial<Record<string, string>>;
 }
 
-/** 메타에 표시 문구와 아이콘을 합친 것 (features/meta.ts). */
+/** 메타에 표시 문구를 합친 것 (features/meta.ts). */
 export interface ModuleInfo extends Omit<AnyModuleMeta, "settings"> {
     name: string;
     description: string;
     settings?: Record<string, LabeledSetting>;
     labels: AnyModuleLabels;
-    icons: AnyModuleIcons;
 }
 
 /** 팝업 '현재 페이지' 토글의 동작. desc가 함수면 열 때마다 계산한다. */

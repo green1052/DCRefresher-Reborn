@@ -1,7 +1,7 @@
 import type {AnyModuleImpl, AnyModuleMeta, DefinedModule, ModuleImpl, ModuleMeta, SettingsSchema} from "./types";
 
 /**
- * 모듈 메타(features/<id>/meta.ts). 설정 스키마, 토글 id(T), 명령 이름(C)을 리터럴로 남겨 defineModule의 ctx.settings는 키마다, pageToggles·shortcuts·icons.ts는 이름마다 정확한 타입을 갖게 한다.
+ * 모듈 메타(features/<id>/meta.ts). 설정 스키마, 토글 id(T), 명령 이름(C)을 리터럴로 남겨 defineModule의 ctx.settings는 키마다, pageToggles·shortcuts는 이름마다 정확한 타입을 갖게 한다.
  * 옵션, 팝업은 features/meta.ts의 glob으로 이것만 모은다.
  */
 export const defineModuleMeta = <const Id extends string, const S extends SettingsSchema = {}, const T extends string = never, const C extends string = never>(

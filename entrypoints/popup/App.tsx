@@ -1,4 +1,4 @@
-import {Ban, type LucideIcon, NotebookPen, Puzzle, Settings} from "lucide-preact";
+import {Ban, NotebookPen, Settings} from "lucide-preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type ComponentChild as ReactNode } from "preact";
 
@@ -36,9 +36,6 @@ const openOptions = async (): Promise<void> => {
     window.close();
 };
 
-/** 토글 아이콘(컴포넌트)은 메시지로 보낼 수 없어 팝업이 모듈 아이콘(features/<id>/icons.ts의 toggles)에서 찾는다. */
-const toggleIcon = ({module, id}: PageAction): LucideIcon =>
-    features.find((feature) => feature.id === module)?.icons.toggles?.[id] ?? Puzzle;
 
 /** 토글 이름. 콘텐츠 번들에 두지 않으려고 팝업이 모듈 표시 문구(features/<id>/labels.ts의 toggles)에서 찾는다. */
 const toggleLabel = ({module, id}: PageAction): string =>
@@ -51,17 +48,13 @@ const SectionTitle = ({children, aside}: { children: ReactNode; aside?: ReactNod
     </div>
 );
 
-const ToggleRow = ({icon: Icon, label, desc, checked, onChange}: {
-    icon: LucideIcon;
+const ToggleRow = ({label, desc, checked, onChange}: {
     label: string;
     desc: string;
     checked: boolean;
     onChange: () => void;
 }) => (
     <label className="flex cursor-pointer items-center gap-2.5">
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-selector transition-colors ${checked ? "bg-primary/15 text-primary" : "bg-base-200 text-base-content/70"}`}>
-            <Icon size={15}/>
-        </span>
         <span className="min-w-0 grow">
             <span className="block text-sm leading-tight font-medium">{label}</span>
             <span className="block text-xs leading-tight text-base-content/60">{desc}</span>
@@ -129,7 +122,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
                 <div className="card card-border">
                     <div className="card-body gap-3 p-3">
                         {state.toggles.map((toggle) => (
-                            <ToggleRow key={`${toggle.module}:${toggle.id}`} icon={toggleIcon(toggle)} label={toggleLabel(toggle)} desc={toggle.desc}
+                            <ToggleRow key={`${toggle.module}:${toggle.id}`} label={toggleLabel(toggle)} desc={toggle.desc}
                                        checked={toggle.on} onChange={() => act({module: toggle.module, id: toggle.id})}/>
                         ))}
                     </div>
@@ -151,7 +144,6 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
             <div className="grid grid-cols-2 gap-2">
                 {features.map((feature) => {
                     const enabled = enables[feature.id] === true;
-                    const Icon = feature.icons.module;
 
                     return (
                         <button key={feature.id} type="button"
@@ -161,7 +153,6 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
                                     setFailed(false);
                                     onToggled();
                                 }, () => setFailed(true))}>
-                            <Icon size={16}/>
                             <span className="grow truncate text-left">{feature.name}</span>
                             <span className={`size-1.5 shrink-0 rounded-full ${enabled ? "bg-primary" : "bg-base-content/30"}`}/>
                         </button>

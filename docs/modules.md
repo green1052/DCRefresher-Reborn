@@ -4,10 +4,10 @@
 
 | 하려는 것 | 고치는 곳 |
 |---|---|
-| 새 모듈 | `features/<id>/meta.ts`, `labels.ts`, `icons.ts`, `index.ts` |
+| 새 모듈 | `features/<id>/meta.ts`, `labels.ts`, `index.ts` |
 | 설정 | `meta.ts`의 `settings`, `labels.ts`의 `settings`. 페이지는 `ctx.settings`, 오버레이는 `useContentModuleSettings(id)`(옵션, 팝업과 같이 쓰면 `useModuleSettings(id)`). 바뀔 때 할 일은 setup의 `ctx.onSettingsChanged`. 옵션, 팝업 화면에도 반영하려면 `extensionPageVars(settings)`로 CSS 변수를 돌려줍니다 |
 | 단축키 | `meta.ts`의 `commands`, `labels.ts`의 `commands`, `index.ts`의 `shortcuts` |
-| 팝업 '현재 페이지' 토글 | `meta.ts`의 `toggles`, `labels.ts`, `icons.ts`의 `toggles`, `index.ts`의 `pageToggles` |
+| 팝업 '현재 페이지' 토글 | `meta.ts`의 `toggles`, `labels.ts`, `index.ts`의 `pageToggles` |
 | 디시 페이지 CSS | `features/<id>/page.css` |
 | 페이지(MAIN world) 스크립트 | `features/<id>/page.ts`. `defineUnlistedScript`로 내보내면 `modules/build.ts`가 `<id>-page.js`로 등록한다. 배경이 `runFileInPage`로 넣는다 |
 | 오버레이 UI | `features/<id>/overlay.tsx`의 default를 `components/overlay/ContentRoot.tsx`가 모아 그린다. `needOverlayWhen(store, (state) => ...)`로 띄울 조건을 등록하고 CSS는 `overlay.css` |
@@ -16,7 +16,7 @@
 
 ### 새 모듈 만들기 (차례대로)
 
-1. `features/<id>/`에 `meta.ts`, `labels.ts`, `icons.ts`, `index.ts`를 만듭니다. glob이 모으므로 등록하지 않습니다.
+1. `features/<id>/`에 `meta.ts`, `labels.ts`, `index.ts`를 만듭니다. glob이 모으므로 등록하지 않습니다.
 2. `bunx wxt prepare` - `modules/build.ts`가 모듈 id와 설정 타입을 다시 만듭니다(건너뛰면 `ctx.settings` 타입이 비음). `page.css`를 새로 만들었으면 `bun run dev`를 다시 띄웁니다([UI](ui.md#오버레이와-css)).
 3. 루트 `README.md` 모듈 표에 줄을 더하고 [위키](https://github.com/green1052/DCRefresher-Reborn/wiki)에 모듈 페이지를 만들어 `Home.md`, `_Sidebar.md`에 넣습니다(문구는 `labels.ts`와 맞춤).
 
@@ -37,8 +37,6 @@ export default defineModuleMeta({
 
 // labels.ts - 옵션, 팝업, 단축키 설정에 보이는 글. 설정, 토글, 명령마다 하나씩
 export default {name: "예시 모듈", settings: {bodyFontSize: {name: "글자 폰트 크기", desc: "..."}}} satisfies LabelsOf<typeof meta>;
-// icons.ts - lucide 아이콘. 토글이 있으면 {module: Ban, toggles: {reveal: Eye}}
-export default {module: Gauge} satisfies IconsOf<typeof meta>;
 
 // index.ts - 콘텐츠 스크립트만 불러온다. setup 맨 앞에서 onRevoke를 등록한다
 export default defineModule(meta, {
@@ -88,7 +86,7 @@ export default defineModule(meta, {
 
 - **commands** (meta.ts): `{명령 이름: {key?}}`, 설명은 labels.ts의 `commands`. `modules/build.ts`가 모아 manifest에 넣습니다. 크롬은 기본 키 있는 명령을 4개까지만 받고 dev 빌드가 한 자리를 쓰므로 모듈 기본 키는 합쳐 3개까지(넘으면 빌드가 실패).
 - **shortcuts** (index.ts): `{명령 이름: (api) => ...}`. `commands`마다 하나씩(빠지면 타입 오류)이고 setup이 끝난 모듈에만 전달됩니다.
-- **pageToggles**: 팝업 "현재 페이지" 토글. 토글 id는 `meta.ts`의 `toggles`, 이름, 아이콘은 `labels.ts`, `icons.ts`의 `toggles`, 동작은 `index.ts`의 `{토글 id: {desc, isOn, toggle}}`.
+- **pageToggles**: 팝업 "현재 페이지" 토글. 토글 id는 `meta.ts`의 `toggles`, 이름은 `labels.ts`, 동작은 `index.ts`의 `{토글 id: {desc, isOn, toggle}}`.
 
 ## 모듈 간 api
 
@@ -100,4 +98,4 @@ export default defineModule(meta, {
 
 - `listen()`: 배경이 뜰 때마다 동기 실행. 깨울 이벤트 리스너를 여기서 겁니다. 메시지 이름은 배경 전체에서 한 번만 겁니다. 설치, 업데이트 때 할 일은 `browser.runtime.onInstalled`에 겁니다(`features/preview/background.ts`).
 - `apply({enabled, settings})`: 모듈 on/off, 설정 변경, 설치, 브라우저 시작 때 실행(Firefox는 배경이 뜰 때마다). 리스너만 거는 모듈은 두지 않습니다(`features/write/background.ts`). 탭이 요청한 일을 MAIN world에서 할 때는 `runInPage`, import가 필요하면 `features/<id>/page.ts`에 `defineUnlistedScript`로 두고 `runFileInPage(sender, "/<id>-page.js")`로 넣습니다.
-- 배경 번들에 preact가 들어가면 안 됩니다. `background.ts`는 `index.ts`, `icons.ts`, `labels.ts`를 불러오지 않고 같이 쓰는 값은 `meta.ts`에 둡니다(`features/imagesearch`의 엔진 목록). 배경, 옵션, 팝업, 콘텐츠가 같이 불러오는 파일(`core/`, `stores/`)은 모듈 최상위에서 던지면 안 됩니다.
+- 배경 번들에 preact가 들어가면 안 됩니다. `background.ts`는 `index.ts`, `labels.ts`를 불러오지 않고 같이 쓰는 값은 `meta.ts`에 둡니다(`features/imagesearch`의 엔진 목록). 배경, 옵션, 팝업, 콘텐츠가 같이 불러오는 파일(`core/`, `stores/`)은 모듈 최상위에서 던지면 안 됩니다.

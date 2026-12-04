@@ -12,7 +12,6 @@ entrypoints/
 features/<id>/           기능 모듈 하나
   meta.ts                id, 설정 스키마, 단축키, 토글 id (모든 번들이 읽는다)
   labels.ts              이름, 설명, 설정 문구
-  icons.ts               lucide 아이콘
   index.ts               페이지에서 하는 일 (없는 모듈은 두지 않는다)
   background.ts          배경에서 하는 일 (선택)
   page.css               디시 페이지 CSS (선택, 자동 주입)
@@ -27,7 +26,7 @@ components/              공용 컴포넌트(다이얼로그, 툴팁 등 — 부
 scripts/                 IP DB 빌드 스크립트
 ```
 
-`features/index.ts`가 `./*/index.ts`(lazy)와 `metas`(`./*/meta.ts`, eager)를, `features/meta.ts`가 `meta.ts`, `labels.ts`, `icons.ts`를 glob으로 모으므로 새 폴더는 등록하지 않습니다. 옵션, 팝업 번들에 HTTP, DOM 코드가 딸려 가지 않도록 콘텐츠 스크립트만 `features/index.ts`를 쓰고 옵션, 팝업, `stores/modules.ts`는 `features/meta.ts`를 씁니다.
+`features/index.ts`가 `./*/index.ts`(lazy)와 `metas`(`./*/meta.ts`, eager)를, `features/meta.ts`가 `meta.ts`, `labels.ts`를 glob으로 모으므로 새 폴더는 등록하지 않습니다. 옵션, 팝업 번들에 HTTP, DOM 코드가 딸려 가지 않도록 콘텐츠 스크립트만 `features/index.ts`를 쓰고 옵션, 팝업, `stores/modules.ts`는 `features/meta.ts`를 씁니다.
 
 ## 콘텐츠 스크립트
 
