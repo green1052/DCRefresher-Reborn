@@ -57,8 +57,7 @@ const deliver = (uid: string, activity: GallogActivity): void => {
 };
 
 /**
- * 갤로그에서 새로 받은 글/댓글 수를 알린다 (캐시에서 꺼낸 값은 알리지 않는다). 글댓비(userinfo)가 미리보기, 버블이 받은 값도 저장한다.
- * 해제 함수를 돌려준다.
+ * 갤로그에서 새로 받은 글/댓글 수만 알린다(캐시값은 알리지 않는다). 글댓비(userinfo)가 미리보기, 버블이 받은 값도 저장한다.
  */
 export const onGallogActivity = (listener: ActivityListener): (() => void) => {
     listeners.add(listener);

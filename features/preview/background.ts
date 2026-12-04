@@ -14,8 +14,8 @@ const GRECAPTCHA_TIMEOUT = 15_000;
 const TURNSTILE_TIMEOUT = 30_000;
 
 /**
- * 탭의 페이지 컨텍스트에서 실행된다(직렬화되므로 바깥 변수를 쓰지 않는다).
- * api.js는 이때 처음 불러온다. 미리 넣으면 원래 comment.js의 typeof grecaptcha 검사 결과가 바뀌어 v2 체크박스가 뜬다.
+ * 직렬화되어 페이지 컨텍스트에서 실행된다(바깥 변수를 쓰지 않는다).
+ * api.js는 여기서 처음 불러온다. 미리 넣으면 디시 comment.js의 typeof grecaptcha 검사가 바뀌어 v2 체크박스가 뜬다.
  */
 const executeGrecaptcha = async (siteKey: string, action: string): Promise<string> => {
     type Grecaptcha = {
@@ -49,9 +49,9 @@ const executeGrecaptcha = async (siteKey: string, action: string): Promise<strin
 };
 
 /**
- * 탭의 페이지 컨텍스트에서 Turnstile 위젯을 그려 토큰을 받는다 (디시 comment.js의 ts_cmt_load, ts_cmt_wait). 직렬화되므로 바깥 변수를 쓰지 않는다.
- * host(미리보기 확인 창의 자리)가 없으면 투명하게 그리고, 확인을 눌러야 하면(interactive) 기다리지 않고 돌아온다. 아니면 디시처럼 wait까지만 기다린다.
- * host가 있으면 그 안에 보이게 그리고 누르거나 창이 닫힐 때(cancelEvent)까지 기다린다. 토큰은 한 번만 쓰이므로 받을 때마다 새로 그리고 지운다.
+ * 페이지 컨텍스트에서 Turnstile 위젯을 그려 토큰을 받는다 (디시 comment.js의 ts_cmt_load, ts_cmt_wait). 직렬화되므로 바깥 변수를 쓰지 않는다.
+ * host(확인 창의 자리)가 없으면 투명하게 그리며, 확인이 필요하면(interactive) 바로 돌아오고 아니면 wait까지만 기다린다. 있으면 그 안에 보이게 그리고 누르거나 창이 닫힐 때(cancelEvent)까지 기다린다.
+ * 토큰은 한 번만 쓰이므로 받을 때마다 새로 그리고 지운다.
  */
 const executeTurnstile = async ({sitekey, wait, appearance}: TurnstileConfig, hostAttribute: string | null, cancelEvent: string): Promise<TurnstileResult> => {
     type Turnstile = {

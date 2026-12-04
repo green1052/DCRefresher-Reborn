@@ -57,9 +57,8 @@ const Separator = () => <div className="divider m-0"/>;
 /* ui/alert의 모양을 그대로 옮긴 것(ErrorBlock과 같음). */
 const ALERT = "alert w-full";
 
-/** 스크롤 끝에서 한 번 더 굴리면 넘어간다는 안내(v5 모양) - 누르거나 굴리는 것은 막지 않는다.
- *  pointer-events는 인라인으로 끈다: 이 칸은 #portal의 직계 자식이라 overlay.css의 `#portal > *`(레이어 밖)가
- *  pointer-events-none 유틸리티(@layer 안)를 이겨, 안내가 화면을 덮은 채 아래 클릭을 삼킨다. */
+/** 스크롤 끝에서 한 번 더 굴리면 넘어간다는 안내 - 누르거나 굴리는 것은 막지 않는다.
+ *  pointer-events는 인라인으로 끈다: 이 칸은 #portal의 직계 자식이라 overlay.css의 `#portal > *`(레이어 밖)가 pointer-events-none 유틸리티(@layer 안)를 이겨, 안내가 아래 클릭을 삼킨다. */
 const SkipHint = ({dir}: { dir: number }) => (
     <div style={{pointerEvents: "none"}}
          className={cn("refresher-skip-hint fixed inset-x-0 flex h-[40%] items-center justify-center text-white motion-reduce:animate-none",

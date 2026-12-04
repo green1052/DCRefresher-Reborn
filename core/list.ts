@@ -7,8 +7,7 @@ export const LIST_SELECTOR = ".gall_list:not([id]) tbody";
 export const PAGING_SELECTOR = ".left_content article:has(.gall_listwrap) .bottom_paging_box";
 
 /**
- * 작성자 칸(.ub-writer)이 든 행. 글 목록 행, 글 보기 머리, 댓글은 .ub-content이고,
- * 댓글 검색 결과의 댓글 행은 ub-content가 아니라 .search_comment다.
+ * 작성자 칸(.ub-writer)이 든 행. 글 목록 행, 글 보기 머리, 댓글은 .ub-content, 댓글 검색 결과의 댓글 행은 .search_comment다.
  */
 export const WRITER_ROW_SELECTOR = ".ub-content, .search_comment";
 
@@ -52,9 +51,8 @@ export const notifyListReplaced = (gallery: string): void => {
 };
 
 /**
- * 관리자 목록 행의 체크박스 칸을 만드는 함수를 돌려준다.
- * 실제 마크업과 같도록 기존 행의 칸을 복제해 글 번호만 바꾼다. 그런 행이 없으면 디시의 행 템플릿(갤러리 종류별 *_td-tmpl)을,
- * 그것도 없으면 빈 칸을 쓴다. 번호 없는 행(설문/AD)은 열만 맞추는 빈 칸이다.
+ * 관리자 목록 행의 체크박스 칸을 만드는 함수. 실제 마크업과 같도록 기존 행의 칸을 복제해 글 번호만 바꾸고, 없으면 디시 행 템플릿(*_td-tmpl), 그것도 없으면 빈 칸을 쓴다.
+ * 번호 없는 행(설문/AD)은 열만 맞추는 빈 칸이다.
  */
 const checkboxCellFactory = (oldRows: HTMLTableRowElement[]): ((no: string | undefined) => HTMLTableCellElement) => {
     const sampleRow = oldRows.find((row) => row.dataset.no && row.querySelector(":scope > td .article_chkbox"));

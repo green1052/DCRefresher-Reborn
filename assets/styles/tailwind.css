@@ -176,12 +176,11 @@
 
 /* 창(dialogs.tsx)은 daisyUI .modal(가운데 그리드, 열림/닫힘 전환)에 얹는다. daisyUI는 ::backdrop를 숨기고 열린 .modal 요소 자체에 40% 검정을 치므로 요소 배경을 덮어쓴다. */
 dialog.modal {
-    /* 이전 dialog-overlay: bg-black/10. blur는 data-blur 속성으로 켠다(dialogs.tsx가 preview.popupBlur 설정을 넣는다). */
+    /* blur는 data-blur 속성으로 켠다(dialogs.tsx가 preview.popupBlur 설정을 넣는다). */
     background: rgb(0 0 0 / 10%);
 }
 
-/* 이미지 크게 보기(ImageViewer)는 더 어두운 배경을 쓴다(이전 Backdrop bg-black/85).
-   daisyUI는 ::backdrop를 숨기고 열린 .modal 요소 자체에 40% 검정을 칠므로 요소 배경을 덮어쓴다. */
+/* 이미지 크게 보기(ImageViewer)는 더 어두운 배경을 쓴다. */
 dialog.modal[data-viewer] {
     background: rgb(0 0 0 / 90%);
 }

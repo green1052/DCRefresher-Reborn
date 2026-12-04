@@ -34,8 +34,8 @@ const relative = (date: Date): string => {
 };
 
 /**
- * TimeStamp들이 같이 쓰는 시계. 댓글마다 타이머를 두면 댓글 수백 개가 저마다 다시 그려진다.
- * 구독자가 있을 때만 5초마다 알리고 숨긴 탭에선 건너뛴다. useSyncExternalStore라 글자가 바뀐 것만 다시 그려진다.
+ * TimeStamp들이 같이 쓰는 시계 - 댓글마다 타이머를 두면 댓글 수백 개가 저마다 다시 그려진다.
+ * useSyncExternalStore라 글자가 바뀐 것만 다시 그려진다.
  */
 const clockListeners = new Set<() => void>();
 let clockTimer = 0;

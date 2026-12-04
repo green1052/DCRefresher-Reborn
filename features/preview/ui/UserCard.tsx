@@ -17,7 +17,7 @@ import {previewGallery, usePreviewStore} from "./previewStore";
 /**
  * 작성자 표시. 우클릭하거나 닉네임을 누르면(키보드 포함) 유저 버블을 연다.
  * fetchRatio: 글댓비가 캐시에 없으면 갤로그에서 받는다. 댓글마다 받으면 요청이 너무 많아 글쓴이에게만 켠다.
- * op: 글쓴이가 단 댓글. v5처럼 작성자 칸을 파랗게 칠한다. 닉네임만 칩 색으로, 배지(아이디, IP, 글댓비, 갱차, 메모)는 설정한 색 그대로 둔다.
+ * op: 글쓴이가 단 댓글 - 작성자 칸을 파랗게 칠한다. 닉네임만 칩 색으로, 배지는 설정한 색 그대로 둔다.
  */
 export const UserCard = ({user, fetchRatio, op}: { user: User; fetchRatio?: boolean; op?: boolean }) => {
     // 배지 순서, 표시 조건, 색은 페이지와 같게 userinfo 설정을 따른다. 모듈이 꺼져 있으면 기본값이고 색이 없다.

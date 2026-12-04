@@ -154,7 +154,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
 /** 댓글 본문 - 글자콘 크기 재기, 깨진 움짤 변환, 디시콘 정보 창 열기를 함께 단다. */
 const CommentBody = ({html, isDccon, isDeleted}: { html: string; isDccon: boolean; isDeleted?: boolean }) => {
     const body = useRef<HTMLDivElement>(null);
-    // 디시콘 본문에 다는 효과들 - html이 바뀌면 내용을 새로 넣으므로 다시 단다. 글자콘 크기는 그려진 뒤 화면 근처에 오면 재고(fitTxtconNearView), 깨진 디시콘 mp4는 디시처럼 gif로 바꾸고, 정보 창을 키보드로도 연다.
+    // html이 바뀌면 내용을 새로 넣으므로 다시 단다 - 글자콘 크기는 화면 근처에 오면 재고(fitTxtconNearView), 깨진 디시콘 mp4는 gif로 바꾸고, 정보 창을 키보드로도 연다.
     useLayoutEffect(() => {
         if (!isDccon) return;
         const box = body.current;

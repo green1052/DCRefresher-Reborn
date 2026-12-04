@@ -44,9 +44,8 @@ export const PreviewDialogRoot = ({fading, blur, onWheel, scroller, children, af
         return () => window.removeEventListener("keydown", onKey, {capture: true});
     }, []);
 
-    // 비모달이지만 연 동안 뒤 페이지를 inert로 잠가 키보드 포커스가 뒤 페이지로 샜다가 길을 잃지 않게 한다. 언마운트될 때 푼다.
-    // 오버레이가 그려진 shadow host(태그 refresher-root, entrypoints/content.tsx)와
-    // 스텔스 이미지 보이기 버튼처럼 미리보기 위에 남을 조작부(stealth/index.ts의 data-refresher-ui)는 잠그면 안 된다.
+    // 비모달이지만 연 동안 뒤 페이지를 inert로 잠가 키보드 포커스가 샜다가 길을 잃지 않게 한다. 언마운트될 때 푼다.
+    // 오버레이가 그려진 shadow host(태그 refresher-root, entrypoints/content.tsx)와 미리보기 위에 남을 조작부(stealth/index.ts의 data-refresher-ui)는 잠그면 안 된다.
     useEffect(() => {
         const locked: Element[] = [];
         for (const element of document.body.children) {

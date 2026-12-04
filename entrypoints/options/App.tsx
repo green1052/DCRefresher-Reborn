@@ -19,7 +19,7 @@ import {useOptionsStore} from "./optionsStore";
 import {ShortcutTab} from "./tabs/ShortcutTab";
 
 // 디시콘 비는 드물게 열리므로 옵션 페이지를 열 때 같이 불러오지 않는다.
-// preact에는 lazy/Suspense가 없어 불러오는 동안 null을 그리는 얇은 대체물을 쓴다(기존 fallback도 없었다).
+// preact에는 lazy/Suspense가 없어 불러오는 동안 null을 그리는 얇은 대체물을 쓴다.
 let DcconRainComponent: ComponentType | undefined;
 const DcconRain = () => {
     // 함수 컴포넌트를 그대로 넘기면 갱신 함수로 실행해 버리니 값으로 감싼다.

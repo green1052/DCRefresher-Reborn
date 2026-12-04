@@ -15,9 +15,7 @@ export const isModuleEnabled = (def: Pick<ModuleDefinition, "id" | "defaultEnabl
 export const defaultValue = (schema: SettingSchema): SettingValue => (schema.type === "order" ? [...schema.default] : schema.default);
 
 /**
- * 저장값을 스키마에 맞춘다. 타입이 틀리면 기본값을 쓰고, range는 슬라이더처럼 step 단위로 맞춰 min~max로 자른다
- * (가져온 설정의 소수 등을 바로잡는다).
- * order는 스키마에 없거나 겹친 항목을 빼고, 새로 생긴 항목을 덧붙인다.
+ * 저장값을 스키마에 맞춘다. 타입이 틀리면 기본값, range는 step 단위로 맞춰 min~max로 자르고(가져온 설정의 소수 등을 바로잡는다), order는 없거나 겹친 항목을 빼고 새 항목을 덧붙인다.
  */
 export const normalizeSetting = (schema: SettingSchema, value: unknown): SettingValue => {
     switch (schema.type) {
