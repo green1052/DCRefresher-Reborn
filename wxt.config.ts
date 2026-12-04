@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import {defineConfig} from "wxt";
+import {ViteMinifyPlugin} from "vite-plugin-minify";
 
 import {CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "./core/pages";
 
@@ -9,7 +10,8 @@ export default defineConfig({
     vite: () => ({
         plugins: [
             // Tailwind 최적화는 대상이 고정이라 끄고 Vite 압축(lightningcss)이 cssTarget에 맞추게 한다.
-            tailwindcss({optimize: false})
+            tailwindcss({optimize: false}),
+            ViteMinifyPlugin()
         ],
         build: {
             cssTarget: ["chrome140", "firefox144"],
@@ -21,6 +23,14 @@ export default defineConfig({
         // 제네릭 타입 인자를 export로 잘못 읽어 경고만 내니 직접 import한다 - dirs는 기본값과 합쳐지므로 비운다.
         "config:resolved": (wxt) => {
             if (wxt.config.imports) wxt.config.imports.dirs = [];
+        },
+        "vite:build:extendConfig": (_entrypoints, viteConfig) => {
+            const output = viteConfig.build?.rollupOptions?.output;
+            if (!output || Array.isArray(output)) return;
+            if (typeof output.chunkFileNames === "string") output.chunkFileNames = output.chunkFileNames.replace("-[hash]", "");
+            if (typeof output.assetFileNames === "string") output.assetFileNames = output.assetFileNames.replace("-[hash]", "");
+            const {entryFileNames} = output;
+            if (typeof entryFileNames === "function") output.entryFileNames = (chunk) => entryFileNames(chunk).replace("-[hash]", "");
         }
     },
     zip: {
