@@ -146,4 +146,59 @@ describe("cloud backup (browser.storage.sync)", () => {
         expect((await readCloudBackup("auto"))?.data).toEqual({});
         expect(await backupStorage.auto().getValue()).toBe(true);
     });
+
+    describe("a run that fails on a quota", () => {
+        /** Make the next storage.sync.set() fail the way the browser does when its quota is exceeded. */
+        const rejectNextSyncWrite = () => {
+            vi.spyOn(console, "error").mockImplementation(() => undefined);
+            return vi.spyOn(fakeBrowser.storage.sync, "set").mockRejectedValueOnce(new Error("QUOTA_BYTES quota exceeded"));
+        };
+
+        test("a rejected write leaves the previous backup intact and readable, and the failure is recorded", async () => {
+            await fakeBrowser.storage.local.set({"refresher:modules": {block: true}});
+            await runBackup("manual");
+            const previous: Record<string, unknown> = await fakeBrowser.storage.sync.get(null);
+            await fakeBrowser.storage.local.set({"refresher:modules": {block: false}});
+            const set = rejectNextSyncWrite();
+
+            await expect(runBackup("manual")).rejects.toThrow("QUOTA_BYTES");
+
+            // Every chunk and the meta go in that one call, so a rejected call leaves none of the new backup behind.
+            expect(set).toHaveBeenCalledTimes(1);
+            expect(await fakeBrowser.storage.sync.get(null)).toEqual(previous);
+            expect(await readCloudBackup("manual")).toMatchObject({data: {"refresher:modules": {block: true}}});
+            expect(await backupStorage.error().getValue()).toBe("저장 공간이 부족합니다.");
+        });
+
+        test("the next successful run replaces the backup with the new data and clears the recorded failure", async () => {
+            await fakeBrowser.storage.local.set({"refresher:modules": {block: true}});
+            await runBackup("manual");
+            await fakeBrowser.storage.local.set({"refresher:modules": {block: false}});
+            rejectNextSyncWrite();
+            await expect(runBackup("manual")).rejects.toThrow("QUOTA_BYTES");
+
+            await runBackup("manual");
+
+            expect((await readCloudBackup("manual"))?.data).toEqual({"refresher:modules": {block: false}});
+            expect(await backupStorage.error().getValue()).toBe("");
+            expect((await fakeBrowser.storage.sync.getKeys()).toSorted()).toEqual(["backup", "backup:0"]);
+        });
+
+        test("a failed cleanup of leftover chunks after the write doesn't fail the backup, and the next run removes them", async () => {
+            await fakeBrowser.storage.local.set({"refresher:block:NICK": bigList(1000)});
+            await runBackup("manual");
+            await fakeBrowser.storage.local.set({"refresher:block:NICK": bigList(5)});
+            vi.spyOn(console, "warn").mockImplementation(() => undefined);
+            vi.spyOn(fakeBrowser.storage.sync, "remove").mockRejectedValueOnce(new Error("MAX_WRITE_OPERATIONS_PER_MINUTE quota exceeded"));
+
+            await runBackup("manual");
+
+            expect((await readCloudBackup("manual"))?.data).toEqual({"refresher:block:NICK": withoutIds(bigList(5))});
+            expect(await backupStorage.error().getValue()).toBe("");
+            expect(await fakeBrowser.storage.sync.getKeys()).toContain("backup:1");
+
+            await runBackup("manual");
+            expect((await fakeBrowser.storage.sync.getKeys()).toSorted()).toEqual(["backup", "backup:0"]);
+        });
+    });
 });
