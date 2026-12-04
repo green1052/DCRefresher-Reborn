@@ -44,8 +44,8 @@ const toFontFamily = (value: string): string => {
     return fonts.join(", ");
 };
 
-/** customFonts 설정값 → font-family (빈칸이면 기본 폰트). 디시 페이지(index.ts)와 옵션, 팝업(extensionPageVars)이 같이 쓴다. */
-export const fontFamilyOf = (customFonts: string): string => toFontFamily(customFonts.trim() || DEFAULT_FONTS);
+/** customFonts 설정값 → font-family. 비어 있으면(끄기) undefined. 디시 페이지(index.ts)와 옵션, 팝업(extensionPageVars)이 같이 쓴다. */
+export const fontFamilyOf = (customFonts: string): string | undefined => (customFonts.trim() ? toFontFamily(customFonts) : undefined);
 
 export const settings = {
     activePixel: {
@@ -62,7 +62,6 @@ export const settings = {
     ...(Object.fromEntries(HIDE_KEYS.map((key) => [key, {type: "check", default: false}])) as
         Record<(typeof HIDE_KEYS)[number], Extract<SettingSchema, { type: "check" }>>),
     pushToRight: {type: "check", default: false},
-    changeFont: {type: "check", default: true},
     customFonts: {type: "text", default: DEFAULT_FONTS},
     changeDCFont: {type: "check", default: true},
     bodyFontSize: {type: "range", default: 13, min: 5, max: 30, step: 1, unit: "px"}
@@ -75,5 +74,8 @@ export default defineModuleMeta({
     settings,
 
     // 옵션, 팝업도 같은 폰트로 (assets/styles/tailwind.css의 --font-sans가 --refresher-font를 쓴다).
-    extensionPageVars: ({changeFont, customFonts}): Record<`--${string}`, string> => (changeFont ? {"--refresher-font": fontFamilyOf(customFonts)} : {})
+    extensionPageVars: ({customFonts}): Record<`--${string}`, string> => {
+        const font = fontFamilyOf(customFonts);
+        return font ? {"--refresher-font": font} : {};
+    }
 });

@@ -2,7 +2,7 @@ import {useLayoutEffect} from "preact/hooks";
 import {storage} from "wxt/utils/storage";
 import {create} from "@/utils/store";
 
-import {enablesOf, isModuleEnabled, migrateFontsSettings, normalizeSetting, readModuleStorage, settingsOf} from "@/core/module/settings";
+import {enablesOf, isModuleEnabled, normalizeSetting, readModuleStorage, settingsOf} from "@/core/module/settings";
 import type {AnyModuleMeta} from "@/core/module/types";
 import {LIST_LOCKS, MODULES_KEY, moduleDataKey, moduleKeyModule, moduleSettingsKey, moduleSettingsStorage, modulesStorage} from "@/core/storage/items";
 import {canonical, storageSync} from "@/core/storage/sync";
@@ -80,14 +80,11 @@ export const ExtensionPageVars = (): null => {
 /**
  * 없어진 모듈, 설정의 값과 없어진 모듈의 캐시를 저장소에서 지운다. 남겨 두면 설정은 백업, 내보내기에 계속 실려 다니고, 캐시는 공간만 차지한다.
  * 지울 게 있을 때만 쓰고, 설정 쓰기와 같은 enqueue 줄에 세워 옵션에서 바꾼 값을 덮지 않는다.
- * 없어진 fonts 모듈의 값은 지우기 전에 layout으로 옮긴다.
  */
 const pruneStaleSettings = async (): Promise<void> => {
     const ids = new Set(features.map((feature) => feature.id));
 
     await enqueue(async () => {
-        await migrateFontsSettings();
-
         const withSchema = features.filter((feature) => feature.settings);
         // on/off와 설정을 한 번에 읽는다. get(null)은 수백 KB짜리 IP DB까지 읽으니 나머지는 키 이름만 읽는다.
         const [{enables, settings}, keys] = await Promise.all([readModuleStorage(withSchema.map((feature) => feature.id)), browser.storage.local.getKeys()]);

@@ -96,7 +96,7 @@
 }
 
 @theme inline {
-    /* 레이아웃 수정 모듈의 폰트 교체가 켜져 있으면 html에 --refresher-font가 들어온다. */
+    /* 레이아웃 수정 모듈의 폰트 이름이 비어 있지 않으면 html에 --refresher-font가 들어온다. */
     --font-sans: var(--refresher-font, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif);
     --color-link: var(--link);
     --color-ring: var(--ring);

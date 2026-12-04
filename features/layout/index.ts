@@ -11,7 +11,7 @@ const ROOT_CLASS = "refresherLayout";
 const HIDE_STYLE_ID = "refresher-layout-hide";
 const HIDE_SET = new Set<string>([...HIDE_KEYS, "pushToRight"]);
 const FONT_STYLE_ID = "refresher-fonts";
-const FONT_KEYS = new Set<keyof Ctx["settings"]>(["changeFont", "customFonts", "changeDCFont", "bodyFontSize"]);
+const FONT_KEYS = new Set<keyof Ctx["settings"]>(["customFonts", "changeDCFont", "bodyFontSize"]);
 
 // changeDCFont가 켜졌을 때 폰트를 바꿀 디시 요소. :root 접두사로 명시도를 올려 디시 규칙을 이긴다.
 const DC_FONT_TARGETS = ["body", "button", "input", "textarea", "select", ".gall_list", ".view_content_wrap", ".view_comment div", ".btn_cmt_open", ".btn_cmt_close"]
@@ -45,8 +45,7 @@ const applyHide = (ctx: Ctx): (() => void) => {
     return removeHideStyle;
 };
 
-const fontCss = (ctx: Ctx): string => {
-    const fonts = fontFamilyOf(ctx.settings.customFonts);
+const fontCss = (ctx: Ctx, fonts: string): string => {
     const size = ctx.settings.bodyFontSize;
 
     // 확장 UI(shadow DOM)엔 선택자가 닿지 않으므로 상속되는 커스텀 속성으로 넘긴다 (assets/styles/tailwind.css, features/preview/overlay.css).
@@ -59,8 +58,11 @@ const fontCss = (ctx: Ctx): string => {
     return css.join("\n");
 };
 
-/** changeFont가 꺼져 있으면 쓰지 않는다. 쓴 <style>을 떼는 정리 함수를 돌려준다. */
-const applyFont = (ctx: Ctx): (() => void) | undefined => (ctx.settings.changeFont ? writeStyle(FONT_STYLE_ID, fontCss(ctx)) : undefined);
+/** 폰트 이름이 비어 있으면(끄기) 쓰지 않는다. 쓴 <style>을 떼는 정리 함수를 돌려준다. */
+const applyFont = (ctx: Ctx): (() => void) | undefined => {
+    const fonts = fontFamilyOf(ctx.settings.customFonts);
+    return fonts ? writeStyle(FONT_STYLE_ID, fontCss(ctx, fonts)) : undefined;
+};
 
 export default defineModule(meta, {
     setup(ctx) {
