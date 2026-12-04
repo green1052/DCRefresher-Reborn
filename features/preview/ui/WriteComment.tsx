@@ -232,8 +232,9 @@ export const WriteComment = () => {
 
     const mode = reply.replyNo ? "답글" : txtcon ? "글자콘" : dccons.length > 0 ? "디시콘" : "댓글";
 
+    // focus는 버블하지 않으니 focusin으로 받는다.
     return (
-        <div ref={box} className="pt-3 pr-14 pb-6 pl-8" onFocus={touchForm}>
+        <div ref={box} className="pt-3 pr-14 pb-6 pl-8" onFocusIn={touchForm}>
             {nonmember && showInputs && (
                 <div className="mb-2 flex gap-2">
                     <input
