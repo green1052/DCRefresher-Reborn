@@ -5,8 +5,9 @@ import {updateDatabase} from "@/core/database";
 import {IP_FORMAT} from "@/core/ipdb";
 import {LIST_REPLACED_EVENT, onMessage, sendMessage} from "@/core/messaging/protocol";
 import {type BackgroundModule, hasTab, runInPage, startBackgroundModules} from "@/core/module/background";
+import {migrateFontsSettings} from "@/core/module/settings";
 import {CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "@/core/pages";
-import {BLOCK_TYPES, backupStorage, blockListKey, dbMetaStorage} from "@/core/storage/items";
+import {BLOCK_TYPES, backupStorage, blockListKey, dbMetaStorage, LIST_LOCKS} from "@/core/storage/items";
 import {friendlyMessage} from "@/utils/error";
 import {isRecord} from "@/utils/misc";
 
@@ -178,6 +179,8 @@ export default defineBackground({type: "module", main: () => {
         // 파이어폭스는 설치, 업데이트 때도 배경이 새로 떠 위에서 이미 맞췄다.
         if (import.meta.env.BROWSER !== "firefox") await applyBackgroundModules();
         await fillMissingBlockIds();
+        // fonts 모듈이 layout으로 합쳐지기 전의 on/off, 설정을 옮긴다. 콘텐츠 스크립트가 감시로 바로 받는다.
+        void navigator.locks.request(LIST_LOCKS.moduleSettings, migrateFontsSettings).catch(console.error);
 
         // 개발 빌드는 DB가 없을 때만 받는다.
         if (import.meta.env.PROD || !(await dbMetaStorage().getValue()).version) {

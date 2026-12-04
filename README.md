@@ -42,8 +42,7 @@ Chromium 140, Firefox 144 이상. 툴바 아이콘의 팝업에서 모듈을 켜
 | [글 목록 새로고침](https://github.com/green1052/DCRefresher-Reborn/wiki/refresh) | 목록을 자동으로 새로고침하고 새 글을 표시합니다 |
 | [콘텐츠 차단](https://github.com/green1052/DCRefresher-Reborn/wiki/block) | 유저, 글, 댓글, 디시콘을 숨기거나 흐리게 합니다 |
 | [유저 정보](https://github.com/green1052/DCRefresher-Reborn/wiki/userinfo) | 작성자 옆에 아이디, IP 정보, 메모, 배지를 붙입니다 |
-| [레이아웃 수정](https://github.com/green1052/DCRefresher-Reborn/wiki/layout) | 좁은 화면용 컴팩트 모드와 페이지 요소 숨기기 |
-| [폰트 교체](https://github.com/green1052/DCRefresher-Reborn/wiki/fonts) | 페이지와 미리보기의 폰트, 글자 크기를 바꿉니다 |
+| [레이아웃 수정](https://github.com/green1052/DCRefresher-Reborn/wiki/layout) | 좁은 화면용 컴팩트 모드, 페이지 요소 숨기기, 폰트 교체 |
 | [이미지 검색](https://github.com/green1052/DCRefresher-Reborn/wiki/imagesearch) | 디시 이미지를 우클릭해 검색 엔진에서 찾습니다 |
 | [스텔스 모드](https://github.com/green1052/DCRefresher-Reborn/wiki/stealth) | 페이지의 이미지와 동영상을 가립니다 (기본 꺼짐) |
 | [검색](https://github.com/green1052/DCRefresher-Reborn/wiki/search) | 검색 결과를 이어 붙이고 아이디, IP로 글을 찾습니다 (기본 꺼짐) |

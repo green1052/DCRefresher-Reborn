@@ -2,11 +2,19 @@ import {defineModule} from "@/core/module/define";
 import {isViewPage, queryString} from "@/core/http/urls";
 import {writeStyle} from "@/utils/dom";
 
-import meta, {type Ctx, HIDE_KEYS, HIDE_OPTIONS} from "./meta";
+import meta, {type Ctx, HIDE_KEYS, HIDE_OPTIONS, fontFamilyOf} from "./meta";
 
 const COMPACT_KEYS = new Set<keyof Ctx["settings"]>(["forceCompact", "useCompactModeOnView"]);
 const PUSH_CLASS = "refresherPushToRight";
 const HIDE_STYLE_ID = "refresher-layout-hide";
+const HIDE_SET = new Set<string>([...HIDE_KEYS, "pushToRight"]);
+const FONT_STYLE_ID = "refresher-fonts";
+const FONT_KEYS = new Set<keyof Ctx["settings"]>(["changeFont", "customFonts", "changeDCFont", "bodyFontSize"]);
+
+// changeDCFont가 켜졌을 때 폰트를 바꿀 디시 요소. :root 접두사로 명시도를 올려 디시 규칙을 이긴다.
+const DC_FONT_TARGETS = ["body", "button", "input", "textarea", "select", ".gall_list", ".view_content_wrap", ".view_comment div", ".btn_cmt_open", ".btn_cmt_close"]
+    .map((selector) => `:root ${selector}`)
+    .join(", ");
 
 // 디시콘 샵은 본문 영역이 .right_content라서 컴팩트 규칙이 사이드바로 판단해 숨긴다.
 const isDcconShop = location.hostname === "dccon.dcinside.com";
@@ -35,12 +43,31 @@ const applyHide = (ctx: Ctx): (() => void) => {
     return removeHideStyle;
 };
 
+const fontCss = (ctx: Ctx): string => {
+    const fonts = fontFamilyOf(ctx.settings.customFonts);
+    const size = ctx.settings.bodyFontSize;
+
+    // 확장 UI(shadow DOM)엔 선택자가 닿지 않으므로 상속되는 커스텀 속성으로 넘긴다 (assets/styles/tailwind.css, features/preview/overlay.css).
+    const css = [`:root { --refresher-font: ${fonts}; --refresher-preview-font-size: ${size + 2}px; }`];
+
+    if (ctx.settings.changeDCFont) {
+        css.push(`${DC_FONT_TARGETS} { font-family: ${fonts}; }`, `:root .write_div { font-size: ${size}px; }`);
+    }
+
+    return css.join("\n");
+};
+
+/** changeFont가 꺼져 있으면 쓰지 않는다. 쓴 <style>을 떼는 정리 함수를 돌려준다. */
+const applyFont = (ctx: Ctx): (() => void) | undefined => (ctx.settings.changeFont ? writeStyle(FONT_STYLE_ID, fontCss(ctx)) : undefined);
+
 export default defineModule(meta, {
     setup(ctx) {
         let removeHideStyle: (() => void) | undefined;
+        let removeFontStyle: (() => void) | undefined;
         ctx.onRevoke(() => {
             // 폭 감시는 모듈을 멈출 때 ctx.signal로 이미 풀렸다 (watchWidth).
             removeHideStyle?.();
+            removeFontStyle?.();
 
             document.documentElement.classList.remove("refresherCompact", PUSH_CLASS);
         });
@@ -58,10 +85,15 @@ export default defineModule(meta, {
 
         watchWidth();
         removeHideStyle = applyHide(ctx);
+        removeFontStyle = applyFont(ctx);
         ctx.onSettingsChanged((keys) => {
             if (keys.has("activePixel")) watchWidth();
             if (!keys.isDisjointFrom(COMPACT_KEYS)) compact();
-            if ([...keys].some((key) => key !== "activePixel" && !COMPACT_KEYS.has(key))) removeHideStyle = applyHide(ctx);
+            if ([...keys].some((key) => HIDE_SET.has(key))) removeHideStyle = applyHide(ctx);
+            if (!keys.isDisjointFrom(FONT_KEYS)) {
+                removeFontStyle?.();
+                removeFontStyle = applyFont(ctx);
+            }
         });
     }
 });

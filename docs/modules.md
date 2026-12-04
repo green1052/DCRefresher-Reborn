@@ -22,12 +22,12 @@
 
 ## 모듈 정의
 
-옵션, 팝업 정보는 `meta.ts`의 `defineModuleMeta`, 페이지에서 하는 일은 `index.ts`의 `defineModule(meta, {setup, ...})`로 default 내보냅니다. 설정만 있으면 `index.ts`를 두지 않습니다(`features/fonts`).
+옵션, 팝업 정보는 `meta.ts`의 `defineModuleMeta`, 페이지에서 하는 일은 `index.ts`의 `defineModule(meta, {setup, ...})`로 default 내보냅니다. 설정만 있으면 `index.ts`를 두지 않습니다.
 
 ```ts
 // meta.ts - 모든 번들이 불러오므로 가벼운 것만. UI(lucide, preact)는 불러오지 않는다
 export default defineModuleMeta({
-    id: "fonts",               // 저장소 키. 바꾸면 사용자 설정이 끊긴다
+    id: "example",             // 저장소 키. 바꾸면 사용자 설정이 끊긴다
     // urls: [BOARD_PAGE],     // 이 주소에서만 실행. 없으면 모든 디시 페이지
     // defaultEnable: false,   // 저장된 on/off가 없을 때 꺼 둠
     settings: {
@@ -36,7 +36,7 @@ export default defineModuleMeta({
 });
 
 // labels.ts - 옵션, 팝업, 단축키 설정에 보이는 글. 설정, 토글, 명령마다 하나씩
-export default {name: "폰트 교체", settings: {bodyFontSize: {name: "글자 폰트 크기", desc: "..."}}} satisfies LabelsOf<typeof meta>;
+export default {name: "예시 모듈", settings: {bodyFontSize: {name: "글자 폰트 크기", desc: "..."}}} satisfies LabelsOf<typeof meta>;
 // icons.ts - lucide 아이콘. 토글이 있으면 {module: Ban, toggles: {reveal: Eye}}
 export default {module: Gauge} satisfies IconsOf<typeof meta>;
 
@@ -66,7 +66,7 @@ export default defineModule(meta, {
 
 오버레이 컴포넌트는 `useContentModuleSettings("모듈 id")`로 직접 읽고, 옵션, 팝업과 같이 쓰는 컴포넌트는 `useModuleSettings`로 읽으며 undefined 기본값을 정합니다(`components/dialogs.tsx`). 두 훅 모두 꺼진 모듈 설정도 주므로 이 페이지에서 돌 때만 따르는 UI는 `useRunningModuleSettings("모듈 id")`, 컴포넌트 밖에서는 `runningModuleSettings(id)`를 씁니다.
 
-`addFilter`의 `fn`은 같은 요소에 여러 번 불립니다([필터](architecture.md#필터)). 도우미 함수가 ctx를 받을 때는 `meta.ts`에 스키마 상수를 빼 `export type Ctx = ModuleContext<typeof settings>`를 내보냅니다(`features/fonts`).
+`addFilter`의 `fn`은 같은 요소에 여러 번 불립니다([필터](architecture.md#필터)). 도우미 함수가 ctx를 받을 때는 `meta.ts`에 스키마 상수를 빼 `export type Ctx = ModuleContext<typeof settings>`를 내보냅니다(`features/layout`).
 
 ## 설정 스키마
 
