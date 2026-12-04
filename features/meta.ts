@@ -1,6 +1,6 @@
 import type {AnyModuleLabels, AnyModuleMeta, ModuleInfo} from "@/core/module/types";
 
-/** 모듈 목록 (옵션, 팝업용). meta.ts만 모아 setup 코드가 번들에 들어가지 않게 하고, labels는 여기서 합친다. */
+/** 모듈 목록 (옵션, 팝업용). */
 const modules = import.meta.glob<AnyModuleMeta>("./*/meta.ts", {eager: true, import: "default"});
 const labels = import.meta.glob<AnyModuleLabels>("./*/labels.ts", {eager: true, import: "default"});
 

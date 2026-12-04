@@ -20,7 +20,6 @@ const LOW_ACTIVITY_GROUP: SettingGroup = {name: "깡계", desc: "글댓합이 �
 
 const BADGE_COLOR_GROUP: SettingGroup = {name: "배지 색", desc: "유저 정보 배지의 글자 색입니다. IP는 국가별로 칠하고, VPN이면 국가보다 우선합니다."};
 
-/** 옵션, 팝업이 보이는 글 (features/meta.ts가 모은다). meta.ts와 따로 두어 배경, 콘텐츠 번들에 들어가지 않게 한다. */
 export default {
     name: "유저 정보",
     description: "유저의 IP, 아이디 정보, 메모를 표시합니다.",

@@ -4,7 +4,6 @@ import type meta from "./meta";
 
 const BACKGROUND_GROUP: SettingGroup = {name: "숨은 탭", desc: "다른 탭을 보는 동안의 새로고침입니다."};
 
-/** 옵션, 팝업이 보이는 글 (features/meta.ts가 모은다). meta.ts와 따로 두어 배경, 콘텐츠 번들에 들어가지 않게 한다. */
 export default {
     name: "글 목록 새로고침",
     description: "글 목록을 자동으로 새로고침합니다.",

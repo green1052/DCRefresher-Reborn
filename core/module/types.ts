@@ -65,7 +65,7 @@ type ToggleKeyOf<M extends AnyModuleMeta> = NonNullable<M["toggles"]>[number];
 
 type CommandKeyOf<M extends AnyModuleMeta> = keyof NonNullable<M["commands"]> & string;
 
-/** 표시 글 모음. meta.ts는 배경 번들에도 들어가 글을 두지 않는다. */
+/** 표시 글 모음. */
 export type LabelsOf<M extends AnyModuleMeta> = { name: string; description: string } &
     ({} extends SchemaOf<M> ? { settings?: never } : { settings: Record<keyof SchemaOf<M>, SettingLabel> }) &
     ([ToggleKeyOf<M>] extends [never] ? { toggles?: never } : { toggles: Record<ToggleKeyOf<M>, string> }) &
@@ -99,7 +99,7 @@ interface PageToggle<Api = unknown> extends PageToggleImpl<Api> {
     id: string;
 }
 
-/** 모듈 정보. 옵션, 팝업은 meta.ts만 불러 설정 코드가 번들에 딸려 가지 않게 한다. */
+/** 모듈 정보 (features/meta.ts가 모은 것). */
 export interface ModuleMeta<S extends SettingsSchema = SettingsSchema, T extends string = string, C extends string = string> {
     /** storage 키로 쓰이는 아스키 id. */
     id: string;

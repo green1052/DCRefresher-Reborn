@@ -6,7 +6,6 @@ const BLUR_GROUP: SettingGroup = {name: "흐리게 처리", desc: "차단된 내
 
 const DUPLICATE_GROUP: SettingGroup = {name: "같은 댓글 접기", desc: "같은 내용의 댓글이 여러 번 달리면 첫 댓글만 남기고 접습니다. 미리보기에도 적용됩니다."};
 
-/** 옵션, 팝업이 보이는 글 (features/meta.ts가 모은다). meta.ts와 따로 두어 배경, 콘텐츠 번들에 들어가지 않게 한다. */
 export default {
     name: "콘텐츠 차단",
     description: "보고 싶지 않은 유저, 글, 댓글을 숨기거나 흐리게 합니다.",
