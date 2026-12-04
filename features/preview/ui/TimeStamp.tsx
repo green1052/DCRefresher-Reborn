@@ -6,8 +6,8 @@ import {PlainButton} from "@/components/PlainButton";
 
 import {parseDate} from "./previewStore";
 
-/** 절대 시각 포매터. toLocaleString()은 부를 때마다 포매터를 새로 만들어, 댓글 수백 개를 다시 그릴 때 느리다. */
-const ABSOLUTE = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"});
+/** 절대 시각 포매터. toLocaleString()은 부를 때마다 포매터를 새로 만들어, 댓글 수백 개를 다시 그릴 때 느리다. 브라우저 언어가 아니라 옵션 화면처럼 ko-KR으로 쓴다(상대 시각은 한국어). */
+const ABSOLUTE = new Intl.DateTimeFormat("ko-KR", {year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"});
 const absoluteOf = (date: Date): string => (Number.isNaN(date.getTime()) ? "" : ABSOLUTE.format(date));
 
 /** 상대 시각 단위 (큰 것부터). 5초마다 댓글 수백 개가 다시 재므로 호출마다 만들지 않는다. */
