@@ -24,3 +24,6 @@ jobs:
 
             -   name: Type check
                 run: bun run compile
+
+            -   name: Unit tests
+                run: bun run test
