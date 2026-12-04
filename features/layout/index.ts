@@ -6,6 +6,8 @@ import meta, {type Ctx, HIDE_KEYS, HIDE_OPTIONS, fontFamilyOf} from "./meta";
 
 const COMPACT_KEYS = new Set<keyof Ctx["settings"]>(["forceCompact", "useCompactModeOnView"]);
 const PUSH_CLASS = "refresherPushToRight";
+/** <html>에 단다 - page.css의 모듈 규칙(스크롤바)이 모듈이 켜졌을 때만 적용되게 한다. */
+const ROOT_CLASS = "refresherLayout";
 const HIDE_STYLE_ID = "refresher-layout-hide";
 const HIDE_SET = new Set<string>([...HIDE_KEYS, "pushToRight"]);
 const FONT_STYLE_ID = "refresher-fonts";
@@ -69,7 +71,7 @@ export default defineModule(meta, {
             removeHideStyle?.();
             removeFontStyle?.();
 
-            document.documentElement.classList.remove("refresherCompact", PUSH_CLASS);
+            document.documentElement.classList.remove("refresherCompact", PUSH_CLASS, ROOT_CLASS);
         });
 
         // 창 폭 감시. 기준이 바뀌면 새로 건다.
@@ -86,6 +88,7 @@ export default defineModule(meta, {
         watchWidth();
         removeHideStyle = applyHide(ctx);
         removeFontStyle = applyFont(ctx);
+        document.documentElement.classList.add(ROOT_CLASS);
         ctx.onSettingsChanged((keys) => {
             if (keys.has("activePixel")) watchWidth();
             if (!keys.isDisjointFrom(COMPACT_KEYS)) compact();
