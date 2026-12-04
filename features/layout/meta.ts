@@ -21,7 +21,7 @@ export const HIDE_OPTIONS = {
 
 export const HIDE_KEYS = objectKeys(HIDE_OPTIONS);
 
-const DEFAULT_FONTS = "Noto Sans CJK KR, NanumGothic";
+const DEFAULT_FONTS = "Pretendard";
 
 /** CSS 일반 글꼴군 - 따옴표로 감싸면 키워드가 아니라 그 이름의 폰트로 해석된다. */
 const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "math", "emoji", "fangsong", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded"]);
