@@ -36,7 +36,7 @@ const nameKeyword = (nick: string): string => encodeURIComponent(nick).replace(/
 /** 그 작성자의 글을 찾는 주소. nick이 있으면 글쓴이 검색으로, filter가 null이면 거르지 않는다. */
 const writerSearchUrl = (filter: WriterFilter | null, nick?: string): string => {
     const url = new URL(listUrl(location.href));
-    for (const key of ["page", "s_type", "s_keyword", "search_pos", "search_head", "exception_mode"]) url.searchParams.delete(key);
+    for (const key of ["page", "s_type", "s_keyword", "search_pos", "search_head", "exception_mode", ...Object.values(WRITER_PARAMS)]) url.searchParams.delete(key);
     const base = filter ? withFilter(url.href, filter) : url.href;
     // 검색어는 searchParams가 다시 인코딩하면 디시와 다른 글자가 되어 결과가 비니 디시 인코딩 그대로 맨 뒤에 붙인다.
     return nick ? `${base}&s_type=search_name&s_keyword=${nameKeyword(nick)}` : base;
@@ -215,6 +215,9 @@ export default defineModule(meta, {
 
             const target = Number(document.querySelector<HTMLInputElement>("#list_num")?.value) || 50;
             const own = Array.from(list.querySelectorAll<HTMLElement>(":scope > tr")).filter(counted);
+            // 제목·제목+내용 검색 결과는 디시가 표 밖(#kakao_seach_list)에 그려 표가 비어 있다. 이을 행이 없으면 다음 검색 구간을 받지 않는다.
+            // shortcut: 제목 검색 결과는 잇지 않는다, 디시가 결과를 표 안에 다시 그리면 이 가드를 뗀다.
+            if (searching && own.length === 0) return;
             let count = own.length;
             if (count >= target) return;
 
