@@ -1,6 +1,5 @@
 import type {ModuleSettings} from "@/core/module/types";
 import type {BlockEntry, BlockType, DetectMode} from "@/core/storage/types";
-import {useBlocksStore} from "@/stores/blocks";
 import {objectEntries} from "@/utils/misc";
 
 interface Compiled {
@@ -52,8 +51,12 @@ const matches = (entry: BlockEntry, mode: DetectMode, content: string, type: Blo
     return compiled !== null && (whole ? compiled.anchored : compiled.regex).test(content);
 };
 
-type BlockLists = Pick<ReturnType<typeof useBlocksStore.getState>, "entries" | "defaults">;
-type BlockValues = Partial<Record<BlockType, string | null | undefined>>;
+/** 차단 목록과 기본 판정 방식(stores/blocks 상태의 일부). core는 스토어를 모르니 호출자가 넘긴다. */
+export interface BlockLists {
+    entries: Record<BlockType, BlockEntry[]>;
+    defaults: Record<BlockType, DetectMode>;
+}
+export type BlockValues = Partial<Record<BlockType, string | null | undefined>>;
 
 interface Index {
     /** 만들 때의 기본 모드. 바뀌면 모드 없는 항목이 일치 항목인지가 달라져 다시 만든다. */
@@ -143,12 +146,12 @@ export const isBlockedHidden = (element: Element): boolean => {
 };
 
 /** 내용이 차단 대상인지. */
-export const isBlocked = (type: BlockType, content: string, gallery?: string): boolean =>
-    content !== "" && scan(useBlocksStore.getState(), type, content, gallery);
+export const isBlocked = (lists: BlockLists, type: BlockType, content: string, gallery?: string): boolean =>
+    content !== "" && scan(lists, type, content, gallery);
 
 /** 값 중 하나라도 차단 대상인지. 걸린 유형 하나로 충분하니 뒤 유형은 보지 않는다. */
-export const isAnyBlocked = (values: BlockValues, gallery?: string): boolean =>
-    objectEntries(values).some(([type, value]) => (value ? isBlocked(type, value, gallery) : false));
+export const isAnyBlocked = (lists: BlockLists, values: BlockValues, gallery?: string): boolean =>
+    objectEntries(values).some(([type, value]) => (value ? isBlocked(lists, type, value, gallery) : false));
 
 /** 확장이 흐리게 가린 행 (차단 블러, userinfo의 깡계 흐림). 흐린 행은 보이므로 checkVisibility로 가릴 수 없다. */
 export const BLURRED_ROW_SELECTOR = ".refresherBlur, .refresherLowActivityBlur";
@@ -179,7 +182,7 @@ export const groupDuplicates = <T>(items: T[], textOf: (item: T) => string, {cou
 };
 
 /** 값에 걸린 차단 항목들. 컴포넌트는 구독한 목록을 넘겨 다시 그리게 한다. */
-export const blockingEntries = (values: BlockValues, gallery?: string, lists: BlockLists = useBlocksStore.getState()): { type: BlockType; entry: BlockEntry }[] =>
+export const blockingEntries = (lists: BlockLists, values: BlockValues, gallery?: string): { type: BlockType; entry: BlockEntry }[] =>
     objectEntries(values).flatMap(([type, value]) =>
         value ? blockingIn(lists, type, value, gallery).map((entry) => ({type, entry})) : []
     );

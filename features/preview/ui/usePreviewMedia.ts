@@ -59,7 +59,7 @@ const markBlockedDccons = (root: HTMLElement, gallery: string | undefined, block
 
     for (const dccon of root.querySelectorAll<HTMLElement>(".written_dccon")) {
         const code = dcconCode(dccon);
-        if (mode && code && isBlocked("DCCON", code, gallery)) dccon.dataset.blocked = mode;
+        if (mode && code && isBlocked(useBlocksStore.getState(), "DCCON", code, gallery)) dccon.dataset.blocked = mode;
         else delete dccon.dataset.blocked;
     }
 };

@@ -4,6 +4,7 @@ import {runningModuleSettings} from "@/core/module/registry";
 import {getEntry, postKey, setEntry} from "@/core/preview/cache";
 import {fetchPost} from "@/core/preview/request";
 import type {GalleryPreData, PostInfo} from "@/core/preview/types";
+import {useBlocksStore} from "@/stores/blocks";
 import {sanitizeHtml} from "@/utils/sanitize";
 
 import type {Ctx} from "./meta";
@@ -12,7 +13,7 @@ import type {Ctx} from "./meta";
 export const textBlockOf = (preData: GalleryPreData, postInfo: PostInfo): PostInfo["textBlocked"] => {
     const block = runningModuleSettings("block");
     // 본문 HTML을 풀면 디시 스크립트 글자가 섞이므로 .write_div의 글자(writeText)로 검사한다.
-    return block && postInfo.writeText !== undefined && isBlocked("TEXT", postInfo.writeText, preData.gallery) ? blockMode(block) : undefined;
+    return block && postInfo.writeText !== undefined && isBlocked(useBlocksStore.getState(), "TEXT", postInfo.writeText, preData.gallery) ? blockMode(block) : undefined;
 };
 
 /** 받은 지 1분 안의 캐시 본문과 그 나이(ms). 댓글 보존, 추천이 항목을 다시 저장해 수명을 늘리므로 받은 시각으로 본다. */

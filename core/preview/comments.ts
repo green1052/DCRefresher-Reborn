@@ -1,8 +1,8 @@
 import QuickLRU from "quick-lru";
 
-import {blockMode, duplicateOf, groupDuplicates, isAnyBlocked, isBlocked} from "@/core/block";
+import {blockMode, duplicateOf, groupDuplicates, isAnyBlocked, isBlocked, type BlockLists} from "@/core/block";
+import {lowActivityOf, type Ratios} from "@/core/gallog";
 import type {ModuleSettings} from "@/core/module/types";
-import {lowActivityOf, type Ratios} from "@/stores/ui";
 import {htmlToText, sanitizeHtml} from "@/utils/sanitize";
 
 import {restoreArchive} from "./cache";
@@ -95,7 +95,7 @@ const markLowActivity = (list: ProcessedComment[], ratios: Ratios | null): Proce
 
 /** 정화 → 차단 → 깡계 → 묶기. 같은 원본으로 다시 부르니 복사본을 가공한다. */
 export const processComments = async (
-    source: DcinsideComment[], preData: GalleryPreData, block: ModuleSettings["block"] | undefined, ratios: Ratios | null = null
+    source: DcinsideComment[], preData: GalleryPreData, block: ModuleSettings["block"] | undefined, lists: BlockLists, ratios: Ratios | null = null
 ): Promise<ProcessedComment[]> => {
     const list: ProcessedComment[] = source.map((comment) => ({...comment, memo: comment.memo ?? ""}));
     // 큰 목록만 나눠 양보한다 - 작은 목록은 기다림이 느려진다. scheduler.yield는 크롬 129, 파이어폭스 142부터다.
@@ -122,7 +122,7 @@ export const processComments = async (
         const dcconNos = Array.from(comment.memo.matchAll(GALLOG_DCCON), (match) => match[1] ?? "");
 
         const blocked =
-            isAnyBlocked(
+            isAnyBlocked(lists,
                 {
                     NICK: comment.name || null,
                     ID: comment.user_id || null,
@@ -130,7 +130,7 @@ export const processComments = async (
                     COMMENT: plain || null
                 },
                 preData.gallery
-            ) || dcconNos.some((no) => isBlocked("DCCON", no, preData.gallery));
+            ) || dcconNos.some((no) => isBlocked(lists, "DCCON", no, preData.gallery));
 
         if (blocked) comment.blocked = blockMode(block);
         if (chunked && i % 50 === 49) await scheduler.yield();

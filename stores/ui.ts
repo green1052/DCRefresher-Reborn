@@ -1,9 +1,8 @@
 import {create} from "@/utils/store";
 
 import {needOverlayWhen} from "@/components/overlay/demands";
-import type {GallogActivity, RatioInfo} from "@/core/gallog";
+import type {Ratios} from "@/core/gallog";
 import {pageGallery} from "@/core/http/urls";
-import type {ModuleSettings} from "@/core/module/types";
 import type {MemoType} from "@/core/storage/types";
 import {eventTarget} from "@/utils/dom";
 
@@ -42,31 +41,11 @@ export interface MemoTargetState {
  */
 export const selectedGallery = (gallery: string | undefined): string | null => gallery ?? pageGallery;
 
-/** 깡계인지: 글댓합이 기준(alarm) 이하다. 기준이 0이면 끈 것이다. 페이지(userinfo)와 미리보기가 같은 판정을 쓴다. */
-export const isLowActivity = (ratio: GallogActivity, alarm: number): boolean => alarm > 0 && ratio.article + ratio.comment <= alarm;
-
 /**
  * 글댓비가 1시간 안에 받은 값인지. 지난 값은 미리보기, 버블이 새로 조회하고, userinfo는 그 유저의 새 글이 올라오면 다시 조회한다.
  * 목록 배지는 지난 값도 그대로 보인다. 1시간 뒤 지우면 새 글이 드문 갤러리에선 배지가 거의 남지 않는다.
  */
 export const isFresh = <T extends { date: number }>(info?: T): info is T => info !== undefined && Date.now() - info.date <= 3600_000;
-
-/** 미리보기도 쓰는 userinfo의 글댓비 캐시와 깡계 설정. action은 깡계 처리(태그, 흐리게, 숨기기)다. */
-export interface Ratios {
-    cache: Record<string, RatioInfo>;
-    alarm: number;
-    action: ModuleSettings["userinfo"]["lowActivityAction"];
-}
-
-/**
- * 이 아이디의 글, 댓글을 깡계로 가리는 방식 (흐리게, 숨기기). 가리지 않으면 undefined다. 미리보기 댓글이 쓴다.
- * 페이지(userinfo)처럼 글댓비를 받아 둔 유저만 판정한다. hasOwn은 아이디가 constructor 같은 프로토타입 키일 때 캐시로 잘못 잡히지 않게 한다.
- */
-export const lowActivityOf = (ratios: Ratios | null, uid: string | undefined): "blur" | "hide" | undefined => {
-    if (!ratios || !uid || (ratios.action !== "blur" && ratios.action !== "hide") || !Object.hasOwn(ratios.cache, uid)) return;
-    const ratio = ratios.cache[uid];
-    return ratio && isLowActivity(ratio, ratios.alarm) ? ratios.action : undefined;
-};
 
 interface UiState {
     /** 오버레이가 아직 받지 않은 토스트. 마지막이 가장 최근 것이다. 띄우고 닫는 것은 ToastHost가 맡는다. */

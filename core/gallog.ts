@@ -3,6 +3,7 @@ import QuickLRU from "quick-lru";
 import {ajax} from "@/core/http/client";
 import {csrfBody} from "@/core/http/cookie";
 import {sendMessage} from "@/core/messaging/protocol";
+import type {ModuleSettings} from "@/core/module/types";
 
 const GALLOG_API = "https://gall.dcinside.com/api/gallog_user_layer/gallog_content_reple";
 
@@ -26,6 +27,24 @@ const MAX_RATIOS = 500;
 
 export const trimRatios = (all: Record<string, RatioInfo>): Record<string, RatioInfo> =>
     Object.fromEntries(Object.entries(all).sort(([, a], [, b]) => b.date - a.date).slice(0, MAX_RATIOS));
+
+/** 깡계인지: 글댓합이 기준(alarm) 이하다. 기준이 0이면 끈 것이다. 페이지(userinfo)와 미리보기가 같은 판정을 쓴다. */
+export const isLowActivity = (ratio: GallogActivity, alarm: number): boolean => alarm > 0 && ratio.article + ratio.comment <= alarm;
+
+/** 미리보기도 쓰는 userinfo의 글댓비 캐시와 깡계 설정. action은 깡계 처리(태그, 흐리게, 숨기기)다. */
+export interface Ratios {
+    cache: Record<string, RatioInfo>;
+    alarm: number;
+    action: ModuleSettings["userinfo"]["lowActivityAction"];
+}
+
+/** 이 아이디의 글, 댓글을 깡계로 가리는 방식 (흐리게, 숨기기). 가리지 않으면 undefined다. 미리보기 댓글이 쓴다.
+ * 페이지(userinfo)처럼 글댓비를 받아 둔 유저만 판정한다. hasOwn은 아이디가 constructor 같은 프로토타입 키일 때 캐시로 잘못 잡히지 않게 한다. */
+export const lowActivityOf = (ratios: Ratios | null, uid: string | undefined): "blur" | "hide" | undefined => {
+    if (!ratios || !uid || (ratios.action !== "blur" && ratios.action !== "hide") || !Object.hasOwn(ratios.cache, uid)) return;
+    const ratio = ratios.cache[uid];
+    return ratio && isLowActivity(ratio, ratios.alarm) ? ratios.action : undefined;
+};
 
 /** 갤로그의 글/댓글 수 ("글,댓글" 텍스트 응답). */
 const fetchGallogActivity = async (uid: string): Promise<GallogActivity | undefined> => {

@@ -6,11 +6,12 @@ import {PlainButton} from "@/components/PlainButton";
 import {useGallogActivity} from "@/components/overlay/gallogActivity";
 import {type BadgeKey, badgeViewOf, DEFAULT_BADGE_VIEW, showsUid} from "@/core/badges";
 import {banReasonsOf, databaseVersion, ipInfoOf, onDatabaseChange, passesIpFilter} from "@/core/database";
+import {isLowActivity} from "@/core/gallog";
 import {runningModuleSettings} from "@/core/module/registry";
 import {useRunningModuleSettings} from "@/core/module/useModuleSettings";
 import type {User} from "@/core/preview/types";
 import {useUserMemo} from "@/stores/memos";
-import {isFresh, isLowActivity, useUiStore} from "@/stores/ui";
+import {isFresh, useUiStore} from "@/stores/ui";
 
 import {previewGallery, usePreviewStore} from "./previewStore";
 

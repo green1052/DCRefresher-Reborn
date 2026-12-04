@@ -192,7 +192,7 @@ const useBubbleData = (selected: SelectedUser) => {
     const defaults = useBlocksStore((s) => s.defaults);
     // 창이 다시 그려져도(스크롤 위치 보정 등) 차단 규칙은 같은 대상이면 다시 만들지 않는다.
     const rules = useMemo(
-        () => blockingEntries(selected.dccon ? {DCCON: selected.dccon} : {NICK: selected.nick, ID: selected.uid, IP: selected.ip}, gallery ?? undefined, {entries, defaults}),
+        () => blockingEntries({entries, defaults}, selected.dccon ? {DCCON: selected.dccon} : {NICK: selected.nick, ID: selected.uid, IP: selected.ip}, gallery ?? undefined),
         [selected.dccon, selected.nick, selected.uid, selected.ip, gallery, entries, defaults]
     );
     // DB를 읽을 때마다 오르는 번호를 구독해 다시 그린다 (0이면 아직 읽지 않아 IP, 밴을 찾지 않는다).

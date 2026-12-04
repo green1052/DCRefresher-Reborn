@@ -87,7 +87,7 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
         const row = element.closest<HTMLElement>(WRITER_ROW_SELECTOR);
         const {nick, uid, ip} = element.dataset;
 
-        const blocked = isAnyBlocked(
+        const blocked = isAnyBlocked(useBlocksStore.getState(),
             {
                 NICK: read("NICK", () => nick),
                 ID: read("ID", () => uid),
@@ -106,7 +106,7 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
 
     const checkDccon = (element: HTMLElement): void => {
         const code = dcconCode(element);
-        if (!code || !isBlocked("DCCON", code, gallery)) return;
+        if (!code || !isBlocked(useBlocksStore.getState(), "DCCON", code, gallery)) return;
 
         // 행이나 댓글 칸이 없는 본문 디시콘은 그 디시콘만 가린다.
         const target = element.closest<HTMLElement>(".ub-content") ?? element.closest<HTMLElement>(".comment_dccon");
@@ -121,7 +121,7 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
         if (!writeDiv) return;
         // 글 보기 머리(작성자, 제목, 말머리)가 차단됐으면 본문도 가린다. 머리 필터는 본문이 그려지기 전에 돌아 여기서 본다.
         const headBlocked = document.querySelector(".gallview_head:is(.refresherBlocked, .refresherBlur)") !== null;
-        if (!headBlocked && !isBlocked("TEXT", writeDiv.textContent?.trim() ?? "", gallery)) return;
+        if (!headBlocked && !isBlocked(useBlocksStore.getState(), "TEXT", writeDiv.textContent?.trim() ?? "", gallery)) return;
 
         // 확장이 업데이트되어 다시 주입되면 앞 인스턴스가 넣은 안내가 남아 있다. 안내가 둘 쌓이지 않게 먼저 뗀다.
         for (const element of document.querySelectorAll(".refresherTextNotice")) element.remove();

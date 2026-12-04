@@ -4,7 +4,7 @@ import {storage} from "wxt/utils/storage";
 import {badgeViewOf, type BadgeView, DEFAULT_BADGE_VIEW, showsUid} from "@/core/badges";
 import {banReasonsOf, initDatabase, ipInfoOf, onDatabaseChange, passesIpFilter} from "@/core/database";
 import {defineModule} from "@/core/module/define";
-import {type GallogActivity, getGallogActivityUnlessBusy, onGallogActivity, type RatioData, type RatioInfo, trimRatios} from "@/core/gallog";
+import {type GallogActivity, getGallogActivityUnlessBusy, isLowActivity, onGallogActivity, type RatioData, type RatioInfo, trimRatios} from "@/core/gallog";
 import {ROWS_HIDDEN_EVENT} from "@/core/block";
 import {FILTER_SKIP_ATTR} from "@/core/filtering";
 import {pageGallery} from "@/core/http/urls";
@@ -13,7 +13,7 @@ import {moduleDataKey} from "@/core/storage/items";
 import {watchStorage} from "@/core/storage/sync";
 import {onBfcacheRestore} from "@/utils/dom";
 import {findMemo, useMemosStore} from "@/stores/memos";
-import {isFresh, isLowActivity, openWriterBubble, useUiStore} from "@/stores/ui";
+import {isFresh, openWriterBubble, useUiStore} from "@/stores/ui";
 import {objectFromEntries, objectKeys} from "@/utils/misc";
 
 import meta, {BADGE_COLORS, type BadgeColor, type Ctx} from "./meta";

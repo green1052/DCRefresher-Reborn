@@ -1,13 +1,14 @@
 import {shallow} from "zustand/vanilla/shallow";
 
 import {duplicateOf} from "@/core/block";
+import {lowActivityOf} from "@/core/gallog";
 import {runningModuleSettings, moduleSettingsStore, runningModulesStore} from "@/core/module/registry";
 import {prepareComments, processComments, sameComments} from "@/core/preview/comments";
 import {setEntry} from "@/core/preview/cache";
 import {fetchComments} from "@/core/preview/request";
 import type {CommentListResponse, DcinsideComment, GalleryPreData, PostInfo} from "@/core/preview/types";
 import {useBlocksStore} from "@/stores/blocks";
-import {lowActivityOf, useUiStore} from "@/stores/ui";
+import {useUiStore} from "@/stores/ui";
 import {isAbortError} from "@/utils/error";
 import type {ModuleSettings} from "@/core/module/types";
 import type {ProcessedComment} from "@/core/preview/comments";
@@ -45,7 +46,7 @@ export const createCommentsPull = (ctx: Ctx, signal: () => AbortSignal | undefin
     /** 지금 설정으로 가공하되 그린 것과 같은 댓글은 그 객체를 그대로 써 전부 다시 그리지 않는다. */
     const processKeepingUnchanged = async (process: typeof processComments, source: DcinsideComment[], preData: GalleryPreData): Promise<ProcessedComment[]> => {
         const before = new Map(store.getState().comments?.map((comment) => [comment.no, comment]));
-        const processed = await process(source, preData, runningModuleSettings("block"), useUiStore.getState().ratios);
+        const processed = await process(source, preData, runningModuleSettings("block"), useBlocksStore.getState(), useUiStore.getState().ratios);
         return processed.map((comment) => {
             const old = before.get(comment.no);
             return old && shallow(old, comment) ? old : comment;
