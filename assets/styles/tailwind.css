@@ -191,6 +191,11 @@ dialog.modal[data-viewer] {
     }
 }
 
+/* 창 상자가 grid gap-6이라 daisyUI .modal-action의 margin-top이 겹쳐 내용과 단추 사이가 48px이 된다. 상자의 바로 아래 단추 줄만 뺀다(폼 안쪽 줄은 그대로). */
+dialog.modal .modal-box > .modal-action {
+    margin-top: 0;
+}
+
 /* ===== 룩 보정 - daisyUI 문서(Customize)가 제안하는 @utility로 daisyUI 컴포넌트를 확장한다. ===== */
 
 /* 인풋 포커스: 진한 색 아웃라인 대신 옛 룩 - 회색 3px 링 + 테두리만 진해지게. daisyUI는 --input-color 하나로 idle 테두리와 포커스를 같이 굴러서 속성을 덮어야 한다.
