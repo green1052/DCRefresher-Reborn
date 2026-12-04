@@ -108,7 +108,7 @@ export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true,
                 }}
             >
                 <div
-                    className={cn("modal-box relative grid gap-6 bg-base-100 text-sm ring-1 ring-base-content/10 outline-none", className)}
+                    className={cn("modal-box relative grid gap-6 bg-base-100 text-start text-sm ring-1 ring-base-content/10 outline-none", className)}
                     // Chromium의 모달 Tab 순환은 창 요소를 거치는 빈 돌점에서 포커스가 shadow 밖(body)으로 샌다 - 가장자리에서 직접 돈다.
                     onKeyDown={keepTabInside}
                 >
