@@ -129,17 +129,17 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                             {replying ? <Check/> : <ReplyIcon/>}
                         </button>
                     )}
-                    {canDelete && (
-                        <button type="button" className={ICON_BUTTON} disabled={deleting}
-                                onClick={() => usePreviewStore.setState({deletePrompt: {no: comment.no, kind: isAdmin || comment.user_id ? "confirm" : "password"}})}>
-                            <X/>
-                        </button>
-                    )}
                     {/* 디시는 작성 후 15분 동안만 고칠 수 있게 한다(modify_remain, 초). 더보기 메뉴 대신 펜 단추로 입력칸을 연다. */}
                     {!isDeleted && (comment.modify_remain ?? 0) > 0 && (
                         <button type="button" className={cn(ICON_BUTTON, editing && "text-link")} title="댓글 수정" aria-pressed={editing}
                                 onClick={() => usePreviewStore.setState({editing: editing ? null : comment.no, reply: NO_REPLY})}>
                             <SquarePen/>
+                        </button>
+                    )}
+                    {canDelete && (
+                        <button type="button" className={ICON_BUTTON} disabled={deleting}
+                                onClick={() => usePreviewStore.setState({deletePrompt: {no: comment.no, kind: isAdmin || comment.user_id ? "confirm" : "password"}})}>
+                            <X/>
                         </button>
                     )}
                     {/* 디시가 수정한 댓글에 시각 앞에 "수정됨"을 단다. 지운 댓글에는 달지 않는다. */}
