@@ -459,10 +459,12 @@ const blockDccon = async (selected: SelectedUser, dcconPackage?: DcconPackageMod
 
     const extra = `${response.info.title} [${response.info.package_idx}]`;
     const mode = defaultDetectMode("DCCON");
+    // 디시콘이 하나도 없는 패키지는 묶음 규칙이 아무것도 못 잡으니 그 디시콘 하나만 막는다.
+    const packageMode = response.detail.length > 0 ? dcconPackage : undefined;
 
-    if (!dcconPackage) {
+    if (!packageMode) {
         await useBlocksStore.getState().addEntry("DCCON", {content: code, isRegex: false, extra, mode});
-    } else if (dcconPackage === "bundle") {
+    } else if (packageMode === "bundle") {
         await useBlocksStore.getState().addEntry("DCCON", {content: bundledPattern(response.detail.map((detail) => detail.path)), isRegex: true, extra: `[묶음] ${extra}`, mode});
     } else {
         // 묶지 않고 하나씩 넣되 addEntries로 한 번에 쓴다. 따로 넣으면 저장소 쓰기와 모든 탭의 watch가 디시콘 수만큼 돈다.
