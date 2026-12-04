@@ -30,15 +30,16 @@ const withFilter = (href: string, filter: WriterFilter): string => {
     return url.href;
 };
 
+/** 글쓴이 검색어 - 디시 검색창(search_keyword_encode)처럼 "."을 .2E로 가리고 나머지 글자는 .XX 꼴로 보낸다. 서버가 "."을 "%"로 읽어 그냥 보내면 결과가 비는 닉네임이 있다. */
+const nameKeyword = (nick: string): string => encodeURIComponent(nick).replace(/\./g, "%2E").replace(/%/g, ".");
+
 /** 그 작성자의 글을 찾는 주소. nick이 있으면 글쓴이 검색으로, filter가 null이면 거르지 않는다. */
 const writerSearchUrl = (filter: WriterFilter | null, nick?: string): string => {
     const url = new URL(listUrl(location.href));
     for (const key of ["page", "s_type", "s_keyword", "search_pos", "search_head", "exception_mode"]) url.searchParams.delete(key);
-    if (nick) {
-        url.searchParams.set("s_type", "search_name");
-        url.searchParams.set("s_keyword", nick);
-    }
-    return filter ? withFilter(url.href, filter) : url.href;
+    const base = filter ? withFilter(url.href, filter) : url.href;
+    // 검색어는 searchParams가 다시 인코딩하면 디시와 다른 글자가 되어 결과가 비니 디시 인코딩 그대로 맨 뒤에 붙인다.
+    return nick ? `${base}&s_type=search_name&s_keyword=${nameKeyword(nick)}` : base;
 };
 
 /** 페이징 링크에도 작성자 거르기를 얹는다. 디시가 만든 링크에는 없어 다음 쪽에서 풀린다. */
@@ -103,7 +104,7 @@ const removeWriterTypes = (): void => {
     for (const item of document.querySelectorAll(`.${ADDED_TYPE}`)) item.remove();
     // 고른 종류가 빠지면 검색창 라벨을 디시 기본값으로 돌린다.
     const label = document.querySelector("#search_type_txt");
-    if (label && (label.textContent === TYPE_NAMES.uid || label.textContent === TYPE_NAMES.ip)) label.textContent = "제목";
+    if (label && (label.textContent === TYPE_NAMES.uid || label.textContent === TYPE_NAMES.ip)) label.textContent = "제목+내용";
 };
 
 
