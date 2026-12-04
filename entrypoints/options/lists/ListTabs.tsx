@@ -71,7 +71,7 @@ export const ListRow = ({head, label, info, onEdit, onRemove}: {
                                 removing.current = false;
                                 setOpener(ev.currentTarget);
                             }}>
-                        <Trash2/>
+                        <Trash2 className="size-4"/>
                     </PlainButton>
                     {/* 확인 창은 칸 안에 둔다(표 모델상 tbody의 직접 자식이 될 수 없다). 창 안의 클릭이 줄로 올라가 편집이 열리지 않게 막는다. */}
                     {opener && (
@@ -267,7 +267,7 @@ export const ListTabs = <T extends string, I>({
                                                      }}/>
                                         {/* 검색 중에도 걸러진 것만이 아니라 이 종류 전부를 지우므로 확인 문구에 전체 개수를 적는다. */}
                                         <TooltipButton tip="전체 삭제" variant="destructive" size="icon" disabled={total === 0} onClick={() => setConfirm({type})}>
-                                            <Trash2/>
+                                            <Trash2 className="size-4"/>
                                         </TooltipButton>
                                         <TooltipButton tip="추가" size="icon" onClick={() => {
                                             // 걸러진 조건에 안 맞는 새 항목이 바로 숨어 추가가 안 된 것처럼 보이지 않게 검색어와 거르기를 모두 푼다.
