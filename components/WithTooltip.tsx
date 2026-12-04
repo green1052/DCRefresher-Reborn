@@ -19,7 +19,7 @@ export const WithTooltip = ({tip, side = "top", trigger, children}: {
 
 const VARIANT = {
     default: "btn-primary",
-    destructive: "btn-error",
+    destructive: "btn-error btn-soft",
     outline: "btn-outline",
     secondary: "",
     ghost: "btn-ghost",

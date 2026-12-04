@@ -112,7 +112,7 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
                 <DialogFooter>
                     {existing && (
-                        <button type="button" className="btn btn-error" onClick={() => void remove()}>
+                        <button type="button" className="btn btn-error btn-soft" onClick={() => void remove()}>
                             삭제
                         </button>
                     )}

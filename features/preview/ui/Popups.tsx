@@ -99,7 +99,7 @@ const BlockPopup = ({comments}: { comments?: string[] }) => {
             </div>
 
             <DialogActions>
-                <button type="button" className="btn btn-error" disabled={sending} onClick={() => void submit()}>
+                <button type="button" className="btn btn-error btn-soft" disabled={sending} onClick={() => void submit()}>
                     {sending && <span className="loading loading-spinner"/>}차단
                 </button>
             </DialogActions>
@@ -247,7 +247,7 @@ export const AdminPanel = () => {
                     <button
                         type="button"
                         key={action.id}
-                        className={cn("btn justify-start", action.danger ? "btn-error" : action.active ? "btn-primary" : "")}
+                        className={cn("btn justify-start", action.danger ? "btn-error btn-soft" : action.active ? "btn-primary" : "")}
                         // 눌러도 포커스를 가져가지 않는다. 첫 클릭 뒤 스페이스로 스크롤하면 포커스된 버튼이 눌려 두 번째 확인이 된다.
                         onMouseDown={(ev) => ev.preventDefault()}
                         onClick={() => press(action)}

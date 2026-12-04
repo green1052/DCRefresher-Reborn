@@ -137,7 +137,7 @@ const ErrorBlock = ({error}: { error: ErrorState }) => {
                     {!deleted && (
                         <button
                             type="button"
-                            className={cn("btn btn-sm", original ? "" : "btn-error")}
+                            className={cn("btn btn-sm", original ? "" : "btn-error btn-soft")}
                             // 같은 글을 다시 열면 컨트롤러가 제자리에서 다시 받는다.
                             onClick={() => preData && usePreviewStore.getState().requestOpen(preData, usePreviewStore.getState().commentsOnly)}
                         >
@@ -361,7 +361,7 @@ export const Frame = () => {
                                         댓글을 불러오지 못했습니다.
                                         <div className="mt-2">
                                             {/* 안내가 곧 알림이라 실패를 토스트로 다시 알리지 않는다. */}
-                                            <button type="button" className="btn btn-sm btn-error" onClick={() => void usePreviewStore.getState().requestRefresh()}>
+                                            <button type="button" className="btn btn-sm btn-error btn-soft" onClick={() => void usePreviewStore.getState().requestRefresh()}>
                                                 다시 시도
                                             </button>
                                         </div>

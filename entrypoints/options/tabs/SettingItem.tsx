@@ -118,7 +118,7 @@ const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
     };
 
     return (
-        <button type="button" className={cn("btn min-w-18", taken ? "btn-error" : listening ? "btn-primary" : "")}
+        <button type="button" className={cn("btn min-w-18", taken ? "btn-error btn-soft" : listening ? "btn-primary" : "")}
                 onClick={() => setListening(true)}
                 onBlur={stop}
                 onKeyDown={(ev) => {

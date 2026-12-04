@@ -15,13 +15,13 @@
 
 ## 부품
 
-- UI는 pure Preact 11입니다(`jsxImportSource`가 preact/jsx-runtime). 부품 라이브러리는 daisyUI 5(Tailwind 플러그인, 순수 CSS 클래스)이고 `components/ui` 폴더 없이 쓰는 자리에서 클래스(`btn`, `input`, `toggle`, `checkbox`, `radio`, `select`, `tabs`, `badge`, `kbd`, `loading`, `card`, `table`, `join`, `tooltip`+`data-tip`, `modal`/`modal-box`, `toast`, `alert`, `skeleton`, `divider`)로 인라인합니다. 색은 daisyUI 시맨틱 토큰(`base-100/200/300`, `base-content`, `primary`, `error` 등)으로만 칠합니다.
+- UI는 pure Preact 11입니다(`jsxImportSource`가 preact/jsx-runtime). 부품 라이브러리는 daisyUI 5(Tailwind 플러그인, 순수 CSS 클래스)이고 `components/ui` 폴더 없이 쓰는 자리에서 클래스(`btn`, `input`, `toggle`, `checkbox`, `radio`, `select`, `tabs`, `badge`, `kbd`, `loading`, `card`, `table`, `join`, `tooltip`+`data-tip`, `modal`/`modal-box`, `toast`, `alert`, `skeleton`, `divider`, `collapse`)로 인라인합니다. 위험 단추는 `btn-error btn-soft`, 알림은 `alert alert-soft`입니다. 색은 daisyUI 시맨틱 토큰(`base-100/200/300`, `base-content`, `primary`, `error` 등)으로만 칠합니다.
 - 새 창은 연 직후 DOM에 있다고 기대하지 않습니다. 다이얼로그 첫 포커스는 `ModalDialog`의 `focusOnOpen`, 나중에 나타나는 입력칸은 `Popups.tsx`의 `focusOnMount`로 옮깁니다.
 - 다이얼로그는 `components/dialogs.tsx`가 daisyUI `modal`/`modal-box`를 쓴 native `<dialog>`+`showModal`로 관리합니다(top-layer, `::backdrop`, Esc, 포커스 가두기는 브라우저 + daisyUI 담당). `close()`는 `el.close()` → `useReturnFocus` 포커스 반환 → `onClose()`를 바로 부릅니다. 닫힘 전환을 기다리면 그 사이 다시 연 창을 옛 타이머가 지울 수 있어 기다리지 않습니다. 확인 창은 `ConfirmDialog`, 스스로 닫을 때는 `actionsRef.current.close()`를 씁니다.
 - native 모달의 shadow DOM 주의점: 오버레이 shadow host가 `pointer-events: none`이라 daisyUI `.modal`의 `dialog[open]` 규칙(`pointer-events: auto`)이 없으면 창 안 버튼이 죽습니다.
 - Chromium 모달 Tab 순환은 창 요소의 빈 돌점에서 포커스가 shadow 밖으로 새므로 `keepTabInside`로 가장자리를 돌립니다.
 - 모달이 살아 있는 동안은 창 밖 포커스 이동이 막히므로 삭제로 줄이 사라질 때는 줄 언마운트 시점에 포커스를 돌립니다(`ListTabs.tsx`의 `ListRow`).
-- 한 묶음에서 Tab 정지점을 하나로 묶는 단추 무리(디시콘 패키지 줄, 글자콘 색)는 `components/roving.ts`의 `rovingKeyDown`을 묶음에 걸고 단추마다 `tabIndex={선택됨 ? 0 : -1}`을 붙입니다. 접기/펼치기는 `components/useCollapse.ts`.
+- 한 묶음에서 Tab 정지점을 하나로 묶는 단추 무리(디시콘 패키지 줄, 글자콘 색)는 `components/roving.ts`의 `rovingKeyDown`을 묶음에 걸고 단추마다 `tabIndex={선택됨 ? 0 : -1}`을 붙입니다. 접기/펼치기는 daisyUI `collapse`+`collapse-open`(안쪽 `collapse-content p-0`)입니다.
 - 버블(`components/overlay/UserBubble.tsx`)은 popover 부품 없이 `overlay.portal`에 fixed div(`data-slot=popover-content`)로 그리고 바깥 누름/Esc을 스스로 처리합니다. shadow 안 요소는 window 리스너에서 호스트로 재지정되므로 `ev.composedPath()`로 판정합니다(`utils/event.ts`의 `eventTarget`). 슬라이더는 native `<input type="range">`(`SettingItem.tsx`).
 - 툴팁은 `components/WithTooltip.tsx`(daisyUI `tooltip`+`data-tip`). 수천 줄 목록에는 브라우저 기본 `title`을, 수천 번 그리는 자리(목록 줄, 댓글, 디시콘 칸)에는 속성만 흘려보내는 얇은 `PlainButton`(`components/PlainButton.tsx`, 포커스 링 내장)을 씁니다.
 - 페이지에 직접 두는 단추는 preact 없이 그립니다(`features/stealth/index.ts`). 옵션 설정 검색은 CSS Custom Highlight API(`::highlight(refresher-search)`)로 칠합니다(`<mark>` 넣지 않음).

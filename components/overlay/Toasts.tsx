@@ -1,10 +1,11 @@
+import {cn} from "cn";
 import {CircleAlert, Info, TriangleAlert, X} from "lucide-preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type ComponentChild as ReactNode } from "preact";
 
 import {type ToastData, useUiStore} from "@/stores/ui";
 
-// 필요한 최소한으로 직접 만든 토스트 - 화면에 3개까지, 시간이 지나면 저절로 닫힌다.
+// daisyUI .toast(우하단 고정) 위에 .alert-soft로 그린다 - 화면에 3개까지, 시간이 지나면 저절로 닫힌다.
 const LIMIT = 3;
 let nextId = 1;
 
@@ -15,6 +16,8 @@ interface ManagedToast {
     autoClose: number;
     action?: ToastData["action"];
 }
+
+const ALERT_CLASS: Record<ToastData["type"], string> = {info: "alert-info", warning: "alert-warning", error: "alert-error"};
 
 const TOAST_ICONS: Record<ToastData["type"], ReactNode> = {
     info: <Info className="size-4 shrink-0 text-link"/>,
@@ -76,7 +79,7 @@ export const ToastHost = () => {
         <div className="toast pointer-events-none z-60 max-w-90 flex-col-reverse items-end">
             {toasts.map((toast) => (
                 <div key={toast.id} data-slot="toast"
-                     className="pointer-events-auto flex max-w-90 items-center gap-3 rounded-xl bg-base-100 p-3 text-sm text-base-content shadow-lg ring-1 ring-base-content/10">
+                     className={cn("alert alert-soft text-base-content pointer-events-auto max-w-90 shadow-lg", ALERT_CLASS[toast.level])}>
                     {TOAST_ICONS[toast.level]}
                     <p className="flex-1">{toast.title}</p>
                     {toast.action && (

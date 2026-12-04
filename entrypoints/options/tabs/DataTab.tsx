@@ -206,7 +206,7 @@ export function DataTab() {
 
             <Section title="초기화" desc="모든 설정을 삭제합니다."
                      actions={
-                         <button type="button" className="btn btn-error" disabled={loading} onClick={() => setConfirm("reset")}>
+                         <button type="button" className="btn btn-error btn-soft" disabled={loading} onClick={() => setConfirm("reset")}>
                              <Trash2 className="size-4"/> 데이터 초기화
                          </button>
                      }/>

@@ -170,7 +170,7 @@ export const ConfirmDialog = ({title, confirmLabel = "확인", cancelLabel = "�
         <DialogTitle className="text-sm leading-snug wrap-anywhere">{title}</DialogTitle>
         <DialogFooter>
             {cancelLabel !== null && <DialogClose className="btn btn-outline">{cancelLabel}</DialogClose>}
-            <DialogClose className={cn("btn", danger ? "btn-error" : "btn-primary")} onClick={onConfirm}>{confirmLabel}</DialogClose>
+            <DialogClose className={cn("btn", danger ? "btn-error btn-soft" : "btn-primary")} onClick={onConfirm}>{confirmLabel}</DialogClose>
         </DialogFooter>
     </ModalDialog>
 );

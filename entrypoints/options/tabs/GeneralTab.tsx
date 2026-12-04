@@ -1,7 +1,7 @@
+import {cn} from "cn";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Fragment, type RefObject } from "preact";
 
-import {useCollapse} from "@/components/useCollapse";
 import {defaultValue} from "@/core/module/settings";
 import type {LabeledSetting, ModuleInfo} from "@/core/module/types";
 import features from "@/features/meta";
@@ -76,8 +76,6 @@ const ModuleCard = ({feature, shown, searching}: { feature: ModuleInfo; shown: S
     const toggle = useModulesStore((state) => state.toggle);
     const settings = Object.entries(feature.settings ?? {});
 
-    const collapse = useCollapse(enabled || searching);
-
     return (
         <section className="card card-border flex flex-col gap-6 py-6">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6">
@@ -94,16 +92,11 @@ const ModuleCard = ({feature, shown, searching}: { feature: ModuleInfo; shown: S
             </div>
 
             {shown.length > 0 && (
-                // 접혀서 패널이 빠져도 이 칸은 카드의 자식으로 남아 카드 간격만큼 아래 여백이 벌어진다. 그 간격을 여기서 지운다.
+                // 접혀 높이가 0이어도 이 칸은 카드의 자식으로 남아 카드 간격만큼 아래 여백이 벌어진다. 그 간격을 여기서 지운다.
                 <div className="-mt-6">
-                    {/* overflow-clip에 여백을 둔다. 없으면 가장자리 스위치, 입력칸의 포커스 테두리가 잘린다. */}
-                    {collapse.render && (
-                        <div
-                            ref={collapse.ref}
-                            style={collapse.style}
-                            onTransitionEnd={collapse.onTransitionEnd}
-                            className="overflow-clip transition-[height,opacity] duration-200 ease-out [overflow-clip-margin:6px] motion-reduce:transition-none"
-                        >
+                    <div className={cn("collapse", (enabled || searching) && "collapse-open")}>
+                        {/* overflow-clip에 여백을 둔다. 없으면 가장자리 스위치, 입력칸의 포커스 테두리가 잘린다. */}
+                        <div className="collapse-content p-0 [overflow-clip-margin:6px]">
                             <div className="mt-2 flex flex-col gap-3 px-6">
                                 {/* 검색으로 펼친 꺼진 모듈. 값은 바꿀 수 있지만 켜야 적용되므로 흐리게 그린다. */}
                                 {!enabled && <p className="pt-4 text-xs text-base-content/60">모듈을 켜야 적용됩니다.</p>}
@@ -112,7 +105,7 @@ const ModuleCard = ({feature, shown, searching}: { feature: ModuleInfo; shown: S
                                 </div>
                             </div>
                         </div>
-                    )}
+                    </div>
                 </div>
             )}
         </section>

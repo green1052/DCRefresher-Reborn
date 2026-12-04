@@ -259,7 +259,7 @@ const PasswordDialog = ({warning, onSubmit, onClose}: { warning?: string; onSubm
                     )}
                 </div>
                 <DialogActions>
-                    <button type="submit" className="btn btn-error" disabled={!value}>삭제</button>
+                    <button type="submit" className="btn btn-error btn-soft" disabled={!value}>삭제</button>
                 </DialogActions>
             </SubmitForm>
         </ModalDialog>

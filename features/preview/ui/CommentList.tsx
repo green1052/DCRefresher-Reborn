@@ -1,3 +1,4 @@
+import {cn} from "cn";
 import {Ban, Trash2} from "lucide-preact";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { memo } from "@/utils/memo";
@@ -5,7 +6,6 @@ import { Fragment, type TargetedMouseEvent as MouseEvent } from "preact";
 
 import {ConfirmDialog} from "@/components/dialogs";
 import {ToggleGroup} from "@/components/ToggleGroup";
-import {useCollapse} from "@/components/useCollapse";
 import type {ProcessedComment} from "@/core/preview/comments";
 import {adminDeleteComments} from "@/core/preview/request";
 import {useUiStore} from "@/stores/ui";
@@ -85,7 +85,6 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
     // 선택자가 replies를 잡으면 마운트 때의 값이 굳는다(useSyncExternalStore 주석 참고) - 스토어 값만 구독하고 답글 수는 그릴 때 계산한다.
     const isFolded = usePreviewStore((s) => s.collapsed.has(parent.no));
     const isCollapsed = replies.length > 1 && isFolded;
-    const collapse = useCollapse(!isCollapsed);
 
     const children = replies.map((child, index) => (
         <Comment key={child.no} comment={child} depth={1} replyCount={0} lastReply={index === replies.length - 1} isAdmin={isAdmin}/>
@@ -94,14 +93,10 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
     return (
         <>
             <Comment comment={parent} depth={0} replyCount={replies.length} threadOpen={!isCollapsed && replies.length > 0} isAdmin={isAdmin}/>
-            {/* 접고 펼 때 높이를 움직인다 - 답글 하나는 Collapsible 없이(그릴 때마다 높이를 재 느리다). */}
             {replies.length > 1 ? (
-                collapse.render && (
-                    <div ref={collapse.ref} style={collapse.style} onTransitionEnd={collapse.onTransitionEnd}
-                         className="overflow-clip transition-[height,opacity] duration-200 ease-out motion-reduce:transition-none">
-                        {children}
-                    </div>
-                )
+                <div className={cn("collapse", !isCollapsed && "collapse-open")}>
+                    <div className="collapse-content p-0">{children}</div>
+                </div>
             ) : children}
         </>
     );
@@ -146,11 +141,11 @@ const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: Processe
             </div>
             {picked.length > 0 && <span className="text-xs text-base-content/60">{picked.length}개 선택</span>}
             <div className="ml-auto flex gap-1">
-                <button type="button" className="btn btn-error btn-xs" disabled={picked.length === 0 || deleting} onClick={() => setConfirming(true)}>
+                <button type="button" className="btn btn-error btn-soft btn-xs" disabled={picked.length === 0 || deleting} onClick={() => setConfirming(true)}>
                     <Trash2 className="size-3"/>삭제
                 </button>
                 {/* 창을 여는 순간 고른 것을 지금 보이는 댓글로 좁힌다. 차단 창은 selectedComments를 그대로 보낸다. */}
-                <button type="button" className="btn btn-error btn-xs" disabled={picked.length === 0}
+                <button type="button" className="btn btn-error btn-soft btn-xs" disabled={picked.length === 0}
                         onClick={() => usePreviewStore.setState({selectedComments: new Set(picked), blockPopup: "comments"})}>
                     <Ban className="size-3"/>차단
                 </button>

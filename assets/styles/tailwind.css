@@ -237,25 +237,6 @@ dialog.modal[data-viewer] {
     }
 }
 
-/* btn-error: daisyUI 기본은 빨간 바탕에 흰 글씨라 지나치게 강하다. 옅은 빨간 바탕에 빨간 글씨로. */
-@utility btn-error {
-    border-color: transparent;
-    background-color: color-mix(in oklab, var(--color-error) 10%, transparent);
-    color: var(--color-error);
-
-    &:hover {
-        background-color: color-mix(in oklab, var(--color-error) 20%, transparent);
-    }
-
-    &:is(.dark *) {
-        background-color: color-mix(in oklab, var(--color-error) 20%, transparent);
-    }
-
-    &:is(.dark *):hover {
-        background-color: color-mix(in oklab, var(--color-error) 30%, transparent);
-    }
-}
-
 /* kbd: daisyUI 기본은 키캡(테두리+아래 그림자) 룩이다. muted 배경 + muted-foreground 글씨에 테두리·그림자 없이. */
 @utility kbd {
     height: 1.25rem;
