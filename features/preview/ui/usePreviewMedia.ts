@@ -23,9 +23,9 @@ const fitPolls = (root: HTMLElement): (() => void) => {
             observers.get(frame)?.disconnect();
 
             const doc = frame.contentDocument;
-            // 투표(poll/vote)는 body가 <script>로 시작해 그것을 재면 0×0으로 접히므로 첫 요소를 잰다.
-            const container = doc?.body?.querySelector<HTMLElement>(":scope > :not(script, style)");
-            if (!doc || !(container instanceof doc.defaultView!.HTMLElement)) return;
+            // 투표(poll/vote)는 body가 <script>로, 결과(poll/vote_result)는 숨은 input으로 시작해 그것을 재면 0×0으로 접히므로 높이가 있는 첫 요소를 잰다.
+            const container = doc && Array.from(doc.body.children).find((element): element is HTMLElement => element.getBoundingClientRect().height > 0);
+            if (!doc || !container) return;
 
             // 글꼴, 배율에 따라 1px만 넘쳐도 안쪽에 스크롤바가 생겨 내용을 가리므로 끈다.
             doc.documentElement.style.overflow = "hidden";
