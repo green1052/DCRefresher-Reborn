@@ -24,6 +24,8 @@ export const ImageViewer = ({images, index}: { images: ViewerImage[]; index: num
     const [longSrc, setLongSrc] = useState<string>();
     const dialog = useRef<HTMLDialogElement>(null);
     // Esc/바깥 클릭으로 닫히면 연 이미지로 포커스를 돌려준다. 컴포넌트째 언마운트되므로 cleanup이 닫는 역할을 한다.
+    // 모달인 채로 지워지면 포커스 돌림이 막히므로, cleanup이 먼저 돌도록 useReturnFocus보다 앞서 선언한다.
+    useLayoutEffect(() => () => dialog.current?.close(), []);
     useReturnFocus(dialog);
     const image = images[index];
 

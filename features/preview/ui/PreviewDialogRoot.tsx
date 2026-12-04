@@ -9,11 +9,13 @@ import {cn} from "cn";
 import {usePreviewStore} from "./previewStore";
 
 /** 미리보기 창의 뿌리 - 비모달 창, Esc 정책, 바깥 누르기 닫기, 배경, 화면 전체 스크롤 칸. 내용은 children으로 Frame이 그린다. */
-export const PreviewDialogRoot = ({fading, blur, onWheel, scroller, children, after}: {
+export const PreviewDialogRoot = ({fading, blur, onWheel, scroller, restoreFocus, children, after}: {
     fading: boolean;
     blur: boolean;
     onWheel: WheelEventHandler<HTMLElement>;
     scroller: RefObject<HTMLDivElement | null>;
+    /** 닫힐 때 inert가 풀린 뒤 포커스를 돌려줄 연 요소 (Frame의 useScrollLock). */
+    restoreFocus: RefObject<HTMLElement | null>;
     children: ReactNode;
     after?: ReactNode;
 }) => {
@@ -57,6 +59,8 @@ export const PreviewDialogRoot = ({fading, blur, onWheel, scroller, children, af
         }
         return () => {
             for (const element of locked) element.removeAttribute("inert");
+            // inert가 풀린 뒤에야 연 요소가 포커스를 받는다.
+            restoreFocus.current?.focus({preventScroll: true});
         };
     }, []);
 

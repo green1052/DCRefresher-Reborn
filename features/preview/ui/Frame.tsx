@@ -1,6 +1,6 @@
 import {Archive, ArrowUp, CircleAlert, Clock, ExternalLink, Eye, MessageSquare, RotateCw} from "lucide-preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Fragment } from "preact";
+import {Fragment, type RefObject} from "preact";
 
 import {TooltipButton, WithTooltip} from "@/components/WithTooltip";
 import {focusedElement} from "@/components/useReturnFocus";
@@ -150,13 +150,15 @@ const ErrorBlock = ({error}: { error: ErrorState }) => {
 };
 
 /** 창이 떠 있는 동안 페이지 스크롤을 잠근다. 뒤 페이지의 inert 잠금은 PreviewDialogRoot가 한다 - 페이드아웃까지 덮는다.
- *  키보드로 열었을 때만 연 요소로 포커스를 돌려준다 - 마우스로 연 창까지 돌리면 새로고침 모듈이 갱신을 멈춘다. */
-const useScrollLock = (active: boolean): void => {
+ *  키보드로 열었을 때만 연 요소를 돌려준다 - 마우스로 연 창까지 돌리면 새로고침 모듈이 갱신을 멈춘다.
+ *  연 요소는 inert가 풀린 뒤여야 포커스를 받으므로 PreviewDialogRoot(restoreFocus)가 돌려준다. */
+const useScrollLock = (active: boolean): RefObject<HTMLElement | null> => {
+    const opener = useRef<HTMLElement | null>(null);
     useEffect(() => {
         if (!active) return;
 
         const focused = focusedElement();
-        const opener = focused?.matches(":focus-visible") ? focused : null;
+        opener.current = focused?.matches(":focus-visible") ? focused : null;
         const html = document.documentElement;
         const previous = {overflow: html.style.overflow, gutter: html.style.scrollbarGutter};
         // 스크롤바 칸까지 회수해 미리보기가 창 끝까지 차지하게 한다. 칸을 남기면 fixed 배경이 그 영역에 닿지 못해
@@ -168,9 +170,9 @@ const useScrollLock = (active: boolean): void => {
         return () => {
             html.style.overflow = previous.overflow;
             html.style.scrollbarGutter = previous.gutter;
-            opener?.focus({preventScroll: true});
         };
     }, [active]);
+    return opener;
 };
 
 /** 본문 칸 - 글마다 새로 마운트되므로 HTML이 바뀔 때만 다시 보면 된다. */
@@ -229,7 +231,7 @@ export const Frame = () => {
     const scroller = useRef<HTMLDivElement>(null);
     const commentsSection = useRef<HTMLDivElement>(null);
     // 비모달이라 뒤 페이지를 inert로 잠그고, 키보드로 열었을 때만 연 요소로 포커스를 돌려준다.
-    useScrollLock(visible);
+    const opener = useScrollLock(visible);
 
     // 열거나 글을 바꾸면 스크롤 칸에 포커스를 줘 방향키, 스페이스로 바로 스크롤되게 한다.
     useEffect(() => {
@@ -282,6 +284,7 @@ export const Frame = () => {
             blur={backgroundBlur}
             onWheel={onWheel}
             scroller={scroller}
+            restoreFocus={opener}
             after={hintDir !== 0 ? <SkipHint dir={hintDir}/> : undefined}
         >
                 {/* 너비는 설정을 쓰되 90%까지, 관리 패널 폭을 비운다 - sticky 버튼을 위해 clip이다. */}

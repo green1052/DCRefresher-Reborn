@@ -59,6 +59,8 @@ export const ModalDialog = ({onClose, focusOnOpen = "first", dismissible = true,
     const dialog = useRef<HTMLDialogElement>(null);
     // 문자 선택 드래그처럼 박스 안에서 눌러 밖에서 놓으면 click이 공통 조상인 dialog에서 발생한다. 누른 곳이 배경인지도 확인한다.
     const pressedBackdrop = useRef(false);
+    // 부모가 언마운트로 창을 지울 때는 close()를 부르는 이가 없다. 모달인 채로 지워지면 포커스 돌림이 막히므로 먼저 닫는다.
+    useLayoutEffect(() => () => dialog.current?.close(), []);
     const focus = useReturnFocus(dialog);
     // 옵션 페이지에는 모듈 설정이 없어 기본(흐림)이다.
     const blur = useModuleSettings("preview")?.popupBlur ?? true;
