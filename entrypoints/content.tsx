@@ -10,9 +10,8 @@ import {releaseDatabase} from "@/core/database";
 import {documentUrl} from "@/core/http/urls";
 import {onMessage} from "@/core/messaging/protocol";
 import {loadAll, pageState, runPageToggle, runShortcut, settledPageState, stopAll} from "@/core/module/registry";
-import {enablesOf, isModuleEnabled} from "@/core/module/settings";
+import {isModuleEnabled, readEnables} from "@/core/module/settings";
 import {BOARD_PAGE, CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "@/core/pages";
-import {MODULES_KEY} from "@/core/storage/items";
 
 import loaders, {metas} from "@/features";
 
@@ -101,7 +100,7 @@ export default defineContentScript({
         const STORE_USERS = ["block", "preview", "userinfo"];
         let storesReady: Promise<void> | undefined;
         const ensureStores = (): Promise<void> => storesReady ??= (async () => {
-            const enables = enablesOf(await storage.getItem(MODULES_KEY));
+            const enables = await readEnables();
             const needed = metas.filter((meta) => STORE_USERS.includes(meta.id)).some((meta) => isModuleEnabled(meta, enables));
             if (!needed) {
                 storesReady = undefined;

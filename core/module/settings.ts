@@ -52,6 +52,9 @@ export const normalizeSetting = (schema: SettingSchema, value: unknown): Setting
 /** 저장소의 모듈 on/off 값. 없거나 모양이 다르면 빈 객체(모두 defaultEnable). */
 export const enablesOf = (stored: unknown): Record<string, unknown> => (isRecord(stored) ? stored : {});
 
+/** 저장된 모듈 on/off 기록. 설정까지 함께 읽을 때는 readModuleStorage. */
+export const readEnables = async (): Promise<Record<string, unknown>> => enablesOf(await storage.getItem(MODULES_KEY));
+
 /**
  * 저장소의 모듈 설정을 스키마에 맞춘다. 없거나 모양이 다르면 기본값.
  * 옵션 스토어, 콘텐츠 레지스트리, 배경이 같은 값을 보도록 모두 이 함수를 쓴다.

@@ -1,7 +1,6 @@
 import {addFilter} from "@/core/filtering";
 import {documentUrl} from "@/core/http/urls";
 import type {PageAction, PageState, PageToggleState} from "@/core/messaging/protocol";
-import {storage} from "wxt/utils/storage";
 import {shallow} from "zustand/vanilla/shallow";
 import {createStore} from "zustand/vanilla";
 
@@ -10,7 +9,7 @@ import {watchStorage} from "@/core/storage/sync";
 import type {SettingValue} from "@/core/storage/types";
 import {onBfcacheRestore} from "@/utils/dom";
 
-import {enablesOf, isModuleEnabled, readModuleStorage, settingsOf} from "./settings";
+import {enablesOf, isModuleEnabled, readEnables, readModuleStorage, settingsOf} from "./settings";
 import type {AnyModule, AnyModuleMeta, ModuleApis, ModuleContext, ModuleSettings} from "./types";
 
 interface ModuleInstance {
@@ -308,7 +307,7 @@ const load = async (metas: AnyModuleMeta[], loaders: ModuleLoaders, signal: Abor
         await sync(stored.enables);
     }, signal);
     // 불러오는 동안 팝업이 바꾼 on/off는 감시 전이라 놓친다. 한 번 맞춘다.
-    resync = async () => sync(enablesOf(await storage.getItem(MODULES_KEY)));
+    resync = async () => sync(await readEnables());
     signal.addEventListener("abort", () => (resync = null), {once: true});
     await resync();
 };
