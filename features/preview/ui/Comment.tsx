@@ -1,6 +1,6 @@
 import {Check, ChevronDown, Reply as ReplyIcon, X} from "lucide-preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { memo } from "@/utils/memo";
+import { memo } from "@/utils/store";
 
 import {ConfirmDialog, DialogActions, DialogHeader, DialogTitle, ModalDialog, SubmitForm} from "@/components/dialogs";
 import type {ProcessedComment} from "@/core/preview/comments";

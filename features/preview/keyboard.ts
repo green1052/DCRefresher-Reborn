@@ -2,8 +2,7 @@ import {LIST_ROW_SELECTOR} from "@/core/list";
 import {postKey} from "@/core/preview/cache";
 import type {GalleryPreData} from "@/core/preview/types";
 import {useUiStore} from "@/stores/ui";
-import {smoothScroll} from "@/utils/dom";
-import {isTyping} from "@/utils/event";
+import {isTyping, smoothScroll} from "@/utils/dom";
 
 import type {Ctx} from "./meta";
 import {buildPreData, isBlurHidden, type ListRow, listRows} from "./rows";

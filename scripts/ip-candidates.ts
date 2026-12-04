@@ -2,7 +2,7 @@
 
 import {candidateKey, type IpCandidate} from "../core/ipdb";
 import type {BanList} from "../core/storage/types";
-import {isRecord} from "../utils/record";
+import {isRecord} from "../utils/misc";
 
 /** /16마다 후보는 이만큼까지. 가장 큰 후보 말고는 대역의 1% 이상을 차지해야 남는다. */
 const MAX_CANDIDATES = 8;

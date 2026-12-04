@@ -1,7 +1,27 @@
+import {Component, createElement} from "preact";
+import type {ComponentChild, ComponentType} from "preact";
+import {useEffect, useState} from "preact/hooks";
 import {createStore} from "zustand/vanilla";
 import type {StoreApi} from "zustand/vanilla";
 
-import {useSyncExternalStore} from "./useSyncExternalStore";
+/**
+ * preact/hooks에는 없는 useSyncExternalStore. react 판과 같은 의미로 - 저장한 값과 알림에 다시 읽은 값이 다를 때만 다시 그린다.
+ * 값 비교가 있으므로 관련 없는 스토어 변경이 이 컴포넌트를 다시 그리지 않고, 선택자가 새 객체를 돌려줘도 루프에 빠지지 않는다.
+ * 렌더링 중 값은 다시 읽지 않는다 - 마운트 때의 선택자가 알림마다 계속 쓰이므로 선택자는 props를 잡으면 안 된다.
+ */
+export function useSyncExternalStore<T>(subscribe: (onStoreChange: () => void) => () => void, getSnapshot: () => T): T {
+    const [snapshot, setSnapshot] = useState(getSnapshot);
+    useEffect(() => {
+        const notify = (): void => setSnapshot((previous) => {
+            const next = getSnapshot();
+            return Object.is(previous, next) ? previous : next;
+        });
+        // 렌더링과 이펙트 사이에 스토어가 바뀌었을 수 있으니 마운트 때도 한 번 재다.
+        notify();
+        return subscribe(notify);
+    }, [subscribe]);
+    return snapshot;
+}
 
 /** zustand의 react 바인딩(useSyncExternalStore 사용)을 preact용으로 대신한 useStore. vanilla 스토어를 직접 받는다. */
 export function useStore<T>(store: StoreApi<T>): T;
@@ -26,3 +46,24 @@ export const create = <T>(initializer: (set: StoreApi<T>["setState"], get: Store
     hook.getInitialState = store.getInitialState;
     return hook;
 };
+
+const shallowDiffers = (a: Record<string, unknown>, b: Record<string, unknown>): boolean => {
+    for (const key in a) if (!(key in b)) return true;
+    for (const key in b) if (a[key] !== b[key]) return true;
+    return false;
+};
+
+/** preact 코어에는 memo가 없어 preact/compat의 구현을 가져왔다 - props가 얕게 같으면 다시 그리지 않는다. */
+export function memo<P>(component: (props: P) => ComponentChild, comparer?: (prev: P, next: P) => boolean): ComponentType<P> {
+    class Memoed extends Component<P> {
+        static override displayName = `memo(${(component as {name?: string}).name ?? "anonymous"})`;
+        override shouldComponentUpdate(nextProps: P): boolean {
+            return comparer ? !comparer(this.props, nextProps) : shallowDiffers(this.props as Record<string, unknown>, nextProps as Record<string, unknown>);
+        }
+
+        override render(): ComponentChild {
+            return createElement(component, this.props);
+        }
+    }
+    return Memoed as ComponentType<P>;
+}

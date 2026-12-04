@@ -3,7 +3,7 @@ import {create} from "@/utils/store";
 import {LIST_LOCKS, MEMO_TYPES, memoMapKey} from "@/core/storage/items";
 import {typedListSync} from "@/core/storage/sync";
 import type {MemoEntry, MemoType} from "@/core/storage/types";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 type MemoMap = Record<string, MemoEntry>;
 

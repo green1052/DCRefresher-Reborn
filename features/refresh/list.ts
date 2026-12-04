@@ -1,6 +1,6 @@
 import {isViewPage, pagePostNo, rowPostNo, writerFilter} from "@/core/http/urls";
 import {checkboxFiller, highlightSearchResults, PAGING_SELECTOR} from "@/core/list";
-import {hash53} from "@/utils/hash";
+import {hash53} from "@/utils/misc";
 
 import {COUNT_CELLS, COUNT_TEXT, NOTICE_ICON} from "./markup";
 

@@ -3,7 +3,7 @@ import QuickLRU from "quick-lru";
 import {ajax} from "@/core/http/client";
 import {urls} from "@/core/http/urls";
 import {csrfBody} from "@/core/http/cookie";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 import type {DcinsideDcconDetail, DcinsideDcconDetailList, DcinsideDcconPackage} from "./types";
 

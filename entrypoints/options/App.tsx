@@ -1,7 +1,7 @@
 import {Ban, Database, Info, Keyboard, type LucideIcon, NotebookPen, Settings} from "lucide-preact";
 import {type ComponentChild, type ComponentType} from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
+import { useSyncExternalStore } from "@/utils/store";
 
 import {Notice} from "@/components/dialogs";
 import {ToastHost} from "@/components/overlay/Toasts";

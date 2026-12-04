@@ -8,8 +8,7 @@ import {LIST_LOCKS, MODULES_KEY, moduleDataKey, moduleKeyModule, moduleSettingsK
 import {canonical, storageSync} from "@/core/storage/sync";
 import type {SettingValue} from "@/core/storage/types";
 import features from "@/features/meta";
-import {once} from "@/utils/once";
-import {isRecord} from "@/utils/record";
+import {isRecord, once} from "@/utils/misc";
 
 type Values = Record<string, SettingValue>;
 

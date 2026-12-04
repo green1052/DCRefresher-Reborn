@@ -7,8 +7,7 @@ import {WRITER_ROW_SELECTOR} from "@/core/list";
 import type {BlockType} from "@/core/storage/types";
 import {useBlocksStore} from "@/stores/blocks";
 import {openWriterBubble, useUiStore} from "@/stores/ui";
-import {textWithoutScripts, whenDomReady} from "@/utils/dom";
-import {eventTarget} from "@/utils/event";
+import {eventTarget, textWithoutScripts, whenDomReady} from "@/utils/dom";
 
 import meta, {type Ctx} from "./meta";
 

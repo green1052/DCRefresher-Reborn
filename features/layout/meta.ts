@@ -1,6 +1,6 @@
 import {defineModuleMeta} from "@/core/module/define";
 import type {ModuleContext, SettingSchema, SettingsSchema} from "@/core/module/types";
-import {objectKeys} from "@/utils/typed";
+import {objectKeys} from "@/utils/misc";
 
 /** 체크하면 숨기는 영역. 설정과 <style> 규칙을 모두 여기서 만들므로 새 항목은 여기 한 줄과 labels.ts의 이름, 설명만 추가하면 된다. */
 export const HIDE_OPTIONS = {

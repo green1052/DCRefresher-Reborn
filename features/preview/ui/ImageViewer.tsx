@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import {keepTabInside} from "@/components/dialogs";
 import {useReturnFocus} from "@/components/useReturnFocus";
 import {dcinsideHref} from "@/core/http/urls";
-import {hasModifier} from "@/utils/event";
+import {hasModifier} from "@/utils/dom";
 import {cn} from "cn";
 
 import {usePreviewStore, type ViewerImage} from "./previewStore";

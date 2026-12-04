@@ -1,6 +1,6 @@
 import {cn} from "cn";
 import { useEffect, useState } from "preact/hooks";
-import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
+import { useSyncExternalStore } from "@/utils/store";
 
 import {PlainButton} from "@/components/PlainButton";
 

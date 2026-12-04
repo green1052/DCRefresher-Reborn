@@ -10,7 +10,7 @@
 - 페이지, 오버레이는 다른 문서라 같은 규칙은 `assets/styles/shared.css`의 `@utility`로 맞춥니다(`@reference` + `@apply`). `:is()`로 감싸져 명시도가 달라지므로 명시도가 중요한 곳은 규칙을 나눠 씁니다.
 - UI는 Tailwind 클래스로 꾸미고 CSS 파일에는 클래스를 못 다는 디시 HTML(미리보기 본문, `.refresher-html`) 규칙만 남깁니다. Tailwind은 적힌 클래스만 만들므로 이어 붙여 만들지 않습니다. 리셋이 들어가고 `.refresher-html`만 `all: revert-layer`로 되돌립니다.
 - 테마는 daisyUI 내장 `light`(기본)과 `black`(다크 모드) 둘입니다. 테마를 새로 정의하지 않고 부품은 스톡 모양을 쓰되 치수·배치 유틸리티만 얹습니다.
-- `utils/appearance.ts`가 루트에 `data-theme`, `.dark` 클래스, `color-scheme`을 함께 답니다 - 옵션·팝업은 `followSystemAppearance`(시스템), 오버레이는 `followDcAppearance`(디시 다크모드 `#css-darkmode` 링크 감시). `dark:` 변형과 미리보기 본문 반전 규칙이 따릅니다.
+- `utils/dom.ts`가 루트에 `data-theme`, `.dark` 클래스, `color-scheme`을 함께 답니다 - 옵션·팝업은 `followSystemAppearance`(시스템), 오버레이는 `followDcAppearance`(디시 다크모드 `#css-darkmode` 링크 감시). `dark:` 변형과 미리보기 본문 반전 규칙이 따릅니다.
 - 강조색 글자는 `text-link`(`--link`, 디시 링크색)로 칠합니다. 설정값은 `<html>`의 CSS 변수로 넘깁니다(커스텀 속성은 shadow를 넘어 상속, `--refresher-preview-font-size`).
 
 ## 부품
@@ -22,10 +22,10 @@
 - Chromium 모달 Tab 순환은 창 요소의 빈 돌점에서 포커스가 shadow 밖으로 새므로 `keepTabInside`로 가장자리를 돌립니다.
 - 모달이 살아 있는 동안은 창 밖 포커스 이동이 막히므로 삭제로 줄이 사라질 때는 줄 언마운트 시점에 포커스를 돌립니다(`ListTabs.tsx`의 `ListRow`).
 - 한 묶음에서 Tab 정지점을 하나로 묶는 단추 무리(디시콘 패키지 줄, 글자콘 색)는 `components/roving.ts`의 `rovingKeyDown`을 묶음에 걸고 단추마다 `tabIndex={선택됨 ? 0 : -1}`을 붙입니다. 접기/펼치기는 daisyUI `collapse`+`collapse-open`(안쪽 `collapse-content p-0`)입니다.
-- 버블(`components/overlay/UserBubble.tsx`)은 popover 부품 없이 `overlay.portal`에 fixed div(`data-slot=popover-content`)로 그리고 바깥 누름/Esc을 스스로 처리합니다. shadow 안 요소는 window 리스너에서 호스트로 재지정되므로 `ev.composedPath()`로 판정합니다(`utils/event.ts`의 `eventTarget`). 슬라이더는 native `<input type="range">`(`SettingItem.tsx`).
+- 버블(`components/overlay/UserBubble.tsx`)은 popover 부품 없이 `overlay.portal`에 fixed div(`data-slot=popover-content`)로 그리고 바깥 누름/Esc을 스스로 처리합니다. shadow 안 요소는 window 리스너에서 호스트로 재지정되므로 `ev.composedPath()`로 판정합니다(`utils/dom.ts`의 `eventTarget`). 슬라이더는 native `<input type="range">`(`SettingItem.tsx`).
 - 툴팁은 `components/WithTooltip.tsx`(daisyUI `tooltip`+`data-tip`). 수천 줄 목록에는 브라우저 기본 `title`을, 수천 번 그리는 자리(목록 줄, 댓글, 디시콘 칸)에는 속성만 흘려보내는 얇은 `PlainButton`(`components/PlainButton.tsx`, 포커스 링 내장)을 씁니다.
 - 페이지에 직접 두는 단추는 preact 없이 그립니다(`features/stealth/index.ts`). 옵션 설정 검색은 CSS Custom Highlight API(`::highlight(refresher-search)`)로 칠합니다(`<mark>` 넣지 않음).
-- 단축키: `utils/event.ts`의 `isTyping`이 모달(`overlay.portal`의 오버레이 선택자 + 열린 `<dialog>`)이 떠 있으면 막고, 미리보기 창의 Esc 전달은 `PreviewDialogRoot`가 열린 모달/버블을 보고 흘려보냅니다. 배경 요소를 바꾸면 선택자도 맞춥니다.
+- 단축키: `utils/dom.ts`의 `isTyping`이 모달(`overlay.portal`의 오버레이 선택자 + 열린 `<dialog>`)이 떠 있으면 막고, 미리보기 창의 Esc 전달은 `PreviewDialogRoot`가 열린 모달/버블을 보고 흘려보냅니다. 배경 요소를 바꾸면 선택자도 맞춥니다.
 
 ## 옵션 페이지
 

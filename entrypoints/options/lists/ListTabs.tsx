@@ -8,7 +8,7 @@ import {PlainButton} from "@/components/PlainButton";
 import {TooltipButton} from "@/components/WithTooltip";
 import {focusPanel, panelOf} from "@/components/useReturnFocus";
 import {friendlyMessage, SAVE_FAILED} from "@/utils/error";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 import {ImportDialog} from "../shared/ImportDialog";
 import {EmptyList, SearchInput} from "../shared/widgets";

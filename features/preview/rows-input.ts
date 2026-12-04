@@ -1,7 +1,7 @@
 import {dcinsideHref} from "@/core/http/urls";
 import {LIST_ROW_SELECTOR} from "@/core/list";
 import type {GalleryPreData} from "@/core/preview/types";
-import {hasModifier} from "@/utils/event";
+import {hasModifier} from "@/utils/dom";
 
 import type {Ctx} from "./meta";
 import type {createMini} from "./mini";

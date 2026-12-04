@@ -7,7 +7,7 @@ import {WithTooltip} from "@/components/WithTooltip";
 import {defaultValue} from "@/core/module/settings";
 import type {LabeledSetting, SettingSchema} from "@/core/module/types";
 import type {SettingValue} from "@/core/storage/types";
-import {pressedKey} from "@/utils/event";
+import {pressedKey} from "@/utils/dom";
 import {cn} from "cn";
 
 import {RefresherSelect} from "../shared/RefresherSelect";

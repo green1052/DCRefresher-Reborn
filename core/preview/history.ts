@@ -1,6 +1,6 @@
 import {dcinsideHref} from "@/core/http/urls";
 import type {GalleryPreData} from "@/core/preview/types";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 /** 미리보기를 열기 전 위치. 닫을 때 여기로 돌아간다. */
 export interface SavedHistory {

@@ -5,7 +5,7 @@ import type {GallogActivity, RatioInfo} from "@/core/gallog";
 import {pageGallery} from "@/core/http/urls";
 import type {ModuleSettings} from "@/core/module/types";
 import type {MemoType} from "@/core/storage/types";
-import {eventTarget} from "@/utils/event";
+import {eventTarget} from "@/utils/dom";
 
 type ToastLevel = "info" | "error" | "warning";
 

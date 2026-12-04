@@ -1,5 +1,5 @@
 import {cn} from "cn";
-import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
+import { useSyncExternalStore } from "@/utils/store";
 import { Fragment, type TargetedMouseEvent as MouseEvent, type ComponentChild as ReactNode } from "preact";
 
 import {PlainButton} from "@/components/PlainButton";

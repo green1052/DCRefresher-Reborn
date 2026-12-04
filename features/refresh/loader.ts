@@ -4,7 +4,7 @@ import {LIST_SELECTOR, notifyListReplaced, writerSelector} from "@/core/list";
 import {getModuleApi} from "@/core/module/registry";
 import {useUiStore} from "@/stores/ui";
 import {smoothScroll} from "@/utils/dom";
-import {sha256} from "@/utils/hash";
+import {sha256} from "@/utils/misc";
 
 import {isWholeFirstPage, replaceList, syncPaging} from "./list";
 import {LIST_TABLE} from "./markup";

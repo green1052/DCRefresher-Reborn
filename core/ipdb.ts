@@ -1,6 +1,6 @@
 /** IP 대역(a.b) → 후보 데이터. 인코더와 디코더를 한 파일에 둔다. */
 
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 /** 저장 형식 버전. 메타에 두고 바뀌면 같은 DB 버전이어도 다시 받는다. */
 export const IP_FORMAT = 2;

@@ -8,8 +8,7 @@ import {BLOCKED_TEXT} from "@/core/block";
 import {useContentModuleSettings, useRunningModuleSettings} from "@/core/module/useModuleSettings";
 import {postKey as keyOfPost} from "@/core/preview/cache";
 import {useUiStore} from "@/stores/ui";
-import {smoothScroll} from "@/utils/dom";
-import {hasModifier, isTyping} from "@/utils/event";
+import {hasModifier, isTyping, smoothScroll} from "@/utils/dom";
 import {cn} from "cn";
 
 import {adjacentPreData} from "../rows";

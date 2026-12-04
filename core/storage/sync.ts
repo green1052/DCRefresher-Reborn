@@ -3,9 +3,7 @@ import {storage, type StorageItemKey} from "wxt/utils/storage";
 
 import {onBfcacheRestore} from "@/utils/dom";
 import {saveOrReload} from "@/utils/error";
-import {once} from "@/utils/once";
-import {isRecord} from "@/utils/record";
-import {objectKeys} from "@/utils/typed";
+import {isRecord, objectKeys, once} from "@/utils/misc";
 
 /** storage.watch를 signal이 끝날 때 푼다 - 파이어폭스 재주입이 남긴 죽은 감시를 막는다. */
 export const watchStorage = <T>(key: StorageItemKey, callback: (next: T | null, previous: T | null) => void, signal?: AbortSignal): (() => void) => {

@@ -14,7 +14,7 @@ import {watchStorage} from "@/core/storage/sync";
 import {onBfcacheRestore} from "@/utils/dom";
 import {findMemo, useMemosStore} from "@/stores/memos";
 import {isFresh, isLowActivity, openWriterBubble, useUiStore} from "@/stores/ui";
-import {objectFromEntries, objectKeys} from "@/utils/typed";
+import {objectFromEntries, objectKeys} from "@/utils/misc";
 
 import meta, {BADGE_COLORS, type BadgeColor, type Ctx} from "./meta";
 

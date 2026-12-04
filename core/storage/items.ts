@@ -1,6 +1,6 @@
 import {storage, type StorageItemKey, type WxtStorageItem} from "wxt/utils/storage";
 
-import {objectKeys} from "@/utils/typed";
+import {objectKeys} from "@/utils/misc";
 
 import type {BlockType, DatabaseMeta, DetectMode, MemoType, SettingValue} from "./types";
 

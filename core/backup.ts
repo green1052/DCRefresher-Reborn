@@ -14,8 +14,7 @@ import {
     rawKey
 } from "@/core/storage/items";
 import {friendlyMessage} from "@/utils/error";
-import {sha256} from "@/utils/hash";
-import {isRecord} from "@/utils/record";
+import {isRecord, sha256} from "@/utils/misc";
 
 export type BackupSlot = "manual" | "auto";
 

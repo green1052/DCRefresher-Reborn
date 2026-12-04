@@ -6,8 +6,8 @@ import {getModuleApi} from "@/core/module/registry";
 import type {GalleryPreData, PostInfo} from "@/core/preview/types";
 import {useUiStore} from "@/stores/ui";
 import {messageOf} from "@/utils/error";
-import {isTyping, pressedKey} from "@/utils/event";
-import {createDoublePress} from "@/utils/doublePress";
+import {isTyping, pressedKey} from "@/utils/dom";
+import {createDoublePress} from "@/utils/misc";
 import {isGalleryManager} from "@/utils/user";
 import {notifyManage} from "@/stores/notify";
 

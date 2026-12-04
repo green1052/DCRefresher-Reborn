@@ -1,6 +1,6 @@
 import {defineModuleMeta} from "@/core/module/define";
 import type {SettingSchema} from "@/core/module/types";
-import {objectKeys} from "@/utils/typed";
+import {objectKeys} from "@/utils/misc";
 
 /** 이미지 주소를 붙이면 바로 검색되는 GET 주소 (url 뒤에 encodeURIComponent(이미지 주소)). */
 export const ENGINES = {

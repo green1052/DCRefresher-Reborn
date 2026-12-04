@@ -16,8 +16,7 @@ import loaders, {metas} from "@/features";
 
 import {initBlocksStore} from "@/stores/blocks";
 import {initMemosStore} from "@/stores/memos";
-import {followDcAppearance} from "@/utils/appearance";
-import {whenDomReady} from "@/utils/dom";
+import {followDcAppearance, whenDomReady} from "@/utils/dom";
 
 import { render } from "preact";
 

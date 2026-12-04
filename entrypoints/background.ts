@@ -8,7 +8,7 @@ import {type BackgroundModule, hasTab, runInPage, startBackgroundModules} from "
 import {CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "@/core/pages";
 import {BLOCK_TYPES, backupStorage, blockListKey, dbMetaStorage} from "@/core/storage/items";
 import {friendlyMessage} from "@/utils/error";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 /** 모듈별 배경 코드(features/<id>/background.ts). 필요한 모듈만 이 파일을 둔다. */
 const backgroundModules = Object.values(import.meta.glob<{ default: BackgroundModule }>("../features/*/background.ts", {eager: true}))

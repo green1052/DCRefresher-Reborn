@@ -8,8 +8,7 @@ import {DB_KEYS, DB_META_KEY, dbMetaStorage, writeDatabase} from "@/core/storage
 import {watchStorage} from "@/core/storage/sync";
 import type {BanList, DatabaseMeta} from "@/core/storage/types";
 import {onBfcacheRestore} from "@/utils/dom";
-import {once} from "@/utils/once";
-import {isRecord} from "@/utils/record";
+import {isRecord, once} from "@/utils/misc";
 
 /** DB 파일 하나를 받는다. 서버가 1시간 캐시를 주므로 no-cache로 확인 뒤 쓴다. */
 const get = (url: string): Promise<string> => http.get(url, {retry: 0, cache: "no-cache", totalTimeout: false}).text();

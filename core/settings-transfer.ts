@@ -3,7 +3,7 @@ import {isBackupTarget, readBackupTargets} from "@/core/backup";
 import {blockKey, normalizeBlockList, normalizeDefaults} from "@/core/block-list";
 import {BLOCK_DEFAULTS_KEY, BLOCK_TYPES, backupStorage, blockListKey, isBlockListKey, LIST_LOCKS, MODULES_KEY, rawKey, settingsKeyModule} from "@/core/storage/items";
 import type {BlockEntry, BlockType, DetectMode} from "@/core/storage/types";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 const DEFAULTS_KEY = rawKey(BLOCK_DEFAULTS_KEY);
 const MODULES = rawKey(MODULES_KEY);

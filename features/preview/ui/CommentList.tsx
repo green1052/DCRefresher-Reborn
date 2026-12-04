@@ -1,7 +1,7 @@
 import {cn} from "cn";
 import {Ban, Trash2} from "lucide-preact";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { memo } from "@/utils/memo";
+import { memo } from "@/utils/store";
 import { Fragment, type TargetedMouseEvent as MouseEvent } from "preact";
 
 import {ConfirmDialog} from "@/components/dialogs";
@@ -9,7 +9,7 @@ import {ToggleGroup} from "@/components/ToggleGroup";
 import type {ProcessedComment} from "@/core/preview/comments";
 import {adminDeleteComments} from "@/core/preview/request";
 import {useUiStore} from "@/stores/ui";
-import {eventTarget, isTyping} from "@/utils/event";
+import {eventTarget, isTyping} from "@/utils/dom";
 import {isGalleryManager} from "@/utils/user";
 
 import {Comment, CommentDeletePrompt, notifyDeleted} from "./Comment";

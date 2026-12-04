@@ -1,4 +1,4 @@
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 // 디시 /_js/fcm/app.js가 쓰는 Firebase(9.22.0) 앱과, SDK가 웹 푸시 토큰을 저장하는 IndexedDB.
 const DATABASE = "firebase-messaging-database";

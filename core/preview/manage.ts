@@ -1,7 +1,7 @@
 import {ajax} from "@/core/http/client";
 import {galltypeOf, managerAjaxUrl, urls} from "@/core/http/urls";
 import type {CommentRcKey} from "@/core/messaging/protocol";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 import {dcBody, resultMessage, type SubmitResult, submitResult} from "./response";
 import type {BlockDay, BlockReason, GalleryPreData, PostInfo} from "./types";

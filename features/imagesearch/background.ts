@@ -1,6 +1,6 @@
 import {defineBackgroundModule} from "@/core/module/background";
 import {IMAGE_URL_PATTERNS} from "@/core/pages";
-import {arrayIncludes} from "@/utils/typed";
+import {arrayIncludes} from "@/utils/misc";
 
 import meta, {ENGINE_IDS, ENGINES} from "./meta";
 

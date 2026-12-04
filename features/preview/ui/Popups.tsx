@@ -8,8 +8,7 @@ import {useContentModuleSettings} from "@/core/module/useModuleSettings";
 import {BLOCK_DAYS, BLOCK_REASONS, type BlockDay, type BlockReason} from "@/core/preview/types";
 import {useUiStore} from "@/stores/ui";
 import {cn} from "cn";
-import {createDoublePress} from "@/utils/doublePress";
-import {objectEntries} from "@/utils/typed";
+import {createDoublePress, objectEntries} from "@/utils/misc";
 
 import {DcconInfoPopup} from "./DcconInfoPopup";
 import {ImageViewer} from "./ImageViewer";

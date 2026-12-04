@@ -1,7 +1,7 @@
 import type {ModuleSettings} from "@/core/module/types";
 import type {BlockEntry, BlockType, DetectMode} from "@/core/storage/types";
 import {useBlocksStore} from "@/stores/blocks";
-import {objectEntries} from "@/utils/typed";
+import {objectEntries} from "@/utils/misc";
 
 interface Compiled {
     regex: RegExp;

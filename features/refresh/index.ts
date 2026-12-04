@@ -3,8 +3,7 @@ import {LIST_SELECTOR, PAGING_SELECTOR} from "@/core/list";
 import {defineModule} from "@/core/module/define";
 import {ownPreviewEntry} from "@/core/preview/history";
 import {useUiStore} from "@/stores/ui";
-import {whenDomReady} from "@/utils/dom";
-import {hasModifier, isTyping} from "@/utils/event";
+import {hasModifier, isTyping, whenDomReady} from "@/utils/dom";
 
 import {clearNewPost} from "./list";
 import {createListLoader, MINIMUM_REFRESH_INTERVAL, type RefreshState} from "./loader";

@@ -1,7 +1,7 @@
 import {MODULES_KEY, moduleSettingsKey} from "@/core/storage/items";
 import {readItems} from "@/core/storage/sync";
 import type {SettingValue} from "@/core/storage/types";
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 import type {ModuleDefinition, SettingSchema} from "./types";
 

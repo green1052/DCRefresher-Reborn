@@ -1,4 +1,4 @@
-import {isRecord} from "@/utils/record";
+import {isRecord} from "@/utils/misc";
 
 /** 올리는 이미지를 바꾸는 방법. 모듈이 <html>의 data 속성에 JSON으로 두고, 페이지에 넣은 hookUploads가 이벤트마다 읽는다. */
 export interface ImageOptions {

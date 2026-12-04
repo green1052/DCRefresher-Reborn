@@ -1,6 +1,6 @@
 import {Ban, ExternalLink, NotebookPen, Search} from "lucide-preact";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { useSyncExternalStore } from "@/utils/useSyncExternalStore";
+import { useSyncExternalStore } from "@/utils/store";
 import { type ComponentProps } from "preact";
 import { createPortal } from "preact";
 
