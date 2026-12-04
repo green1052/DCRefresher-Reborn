@@ -15,7 +15,7 @@ import {SettingItem} from "./SettingItem";
 type SettingEntry = [key: string, schema: LabeledSetting];
 
 // 모듈 이름, 설명이 맞으면 그 모듈 전부, 아니면 맞는 설정만 - 없으면 undefined.
-export const matchSettings = (feature: Pick<ModuleInfo, "name" | "description" | "settings">, needle: string): SettingEntry[] | undefined => {
+const matchSettings = (feature: Pick<ModuleInfo, "name" | "description" | "settings">, needle: string): SettingEntry[] | undefined => {
     const settings = Object.entries(feature.settings ?? {});
     const has = (...texts: string[]) => texts.some((text) => text.toLowerCase().includes(needle));
     if (has(feature.name, feature.description)) return settings;

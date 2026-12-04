@@ -63,9 +63,9 @@ export interface ModuleContext<S extends SettingsSchema = SettingsSchema> {
 /** 메타의 설정 스키마. 설정이 없으면 {}다. */
 export type SchemaOf<M extends AnyModuleMeta> = NonNullable<M["settings"]>;
 
-export type ToggleKeyOf<M extends AnyModuleMeta> = NonNullable<M["toggles"]>[number];
+type ToggleKeyOf<M extends AnyModuleMeta> = NonNullable<M["toggles"]>[number];
 
-export type CommandKeyOf<M extends AnyModuleMeta> = keyof NonNullable<M["commands"]> & string;
+type CommandKeyOf<M extends AnyModuleMeta> = keyof NonNullable<M["commands"]> & string;
 
 /** 아이콘 모음. meta.ts는 배경 번들에도 들어가 preact 아이콘을 두지 않는다. */
 export type IconsOf<M extends AnyModuleMeta> = { module: LucideIcon } &

@@ -31,7 +31,7 @@ export function useStore<T, U>(store: StoreApi<T>, selector?: (state: T) => U): 
     return useSyncExternalStore(store.subscribe, () => select(store.getState()));
 }
 
-export interface StoreHook<T> extends StoreApi<T> {
+interface StoreHook<T> extends StoreApi<T> {
     (): T;
     <U>(selector: (state: T) => U): U;
 }

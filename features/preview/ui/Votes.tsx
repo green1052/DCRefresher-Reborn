@@ -71,8 +71,7 @@ export const Votes = ({post}: { post: PostInfo }) => {
                 <Link/>
             </button>
             {/* 링크 버튼은 <a>여야 새 탭/링크 동작이 보존된다. */}
-            <a className="btn btn-square btn-ghost" href={preData?.link ?? location.href} target="_blank" rel="noreferrer"
-               data-tip="새 탭으로 열기">
+            <a className="btn btn-square btn-ghost" href={preData?.link ?? location.href} target="_blank" rel="noreferrer">
                 <ExternalLink/>
             </a>
         </div>

@@ -34,7 +34,7 @@ export const threadParents = (comments: ProcessedComment[], order: CommentOrderV
 };
 
 /** 댓글 머리의 개수 요약. hidden은 가린 댓글 수(차단, 깡계, 접은 같은 댓글)로, 0이 아닌 것만 적고 없으면 빈 글자다. */
-export const summaryOf = (comments: ProcessedComment[]): { counts: string; hidden: string } => {
+const summaryOf = (comments: ProcessedComment[]): { counts: string; hidden: string } => {
     const blocked = comments.filter((comment) => comment.blocked && !comment.lowActivity).length;
     const lowActivity = comments.filter((comment) => comment.lowActivity).length;
     const folded = comments.filter((comment) => comment.duplicates === 0).length;
@@ -160,7 +160,7 @@ const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: Processe
 };
 
 /** 답글을 c_no로 한 번에 묶는다(부모마다 훑으면 O(n²)) - 앞 묶음을 재사용해 memo한 Thread가 건너뛰게 한다. */
-export const groupReplies = (replies: ProcessedComment[], prev?: ReadonlyMap<string, ProcessedComment[]>): Map<string, ProcessedComment[]> => {
+const groupReplies = (replies: ProcessedComment[], prev?: ReadonlyMap<string, ProcessedComment[]>): Map<string, ProcessedComment[]> => {
     const grouped = Map.groupBy(replies, (comment) => comment.c_no);
     for (const [no, group] of grouped) {
         const old = prev?.get(no);
@@ -170,7 +170,7 @@ export const groupReplies = (replies: ProcessedComment[], prev?: ReadonlyMap<str
 };
 
 /** 멘션(@닉(IP))이 가리키는 댓글 - 답글의 멘션은 누른 댓글보다 앞선 같은 작성자의 최근 댓글이다. */
-export const mentionTarget = (comments: ProcessedComment[], from: string, mention: string): ProcessedComment | undefined => {
+const mentionTarget = (comments: ProcessedComment[], from: string, mention: string): ProcessedComment | undefined => {
     const [, nick, ip] = mention.match(/^@(.+?)(?:\(([^()]*)\))?$/) ?? [];
     if (nick === undefined) return undefined;
     const fromIndex = comments.findIndex((comment) => comment.no === from);

@@ -27,7 +27,7 @@ interface ModuleInstance {
 const instances = new Map<string, ModuleInstance>();
 
 /** 모듈 id → 구현을 받는 로더(features/index.ts의 lazy glob). 꺼진 모듈은 청크를 내려받지 않는다. */
-export type ModuleLoaders = Record<string, () => Promise<AnyModule>>;
+type ModuleLoaders = Record<string, () => Promise<AnyModule>>;
 
 /** 받아 둔 구현. 켜졌다 꺼져도 청크는 한 번만 받는다. 실패한 약속은 굳어지지 않게 지운다. */
 const impls = new Map<string, Promise<AnyModule>>();
@@ -169,7 +169,7 @@ const applySettings = (instance: ModuleInstance, stored: unknown): void => {
 const readAll = (metas: AnyModuleMeta[]) => readModuleStorage(metas.map((meta) => meta.id));
 
 /** 모듈이 켜지기 전에 기다린다. 콘텐츠에서 차단, 메모 저장소를 읽는 데 쓴다. 실패하면 그 회차에는 아무 모듈도 안 켠다. */
-export type BeforeStart = () => Promise<void>;
+type BeforeStart = () => Promise<void>;
 
 const register = async (meta: AnyModuleMeta, loaders: ModuleLoaders, stored: unknown, enables: Record<string, unknown>, beforeStart?: BeforeStart): Promise<void> => {
     // 꺼진 모듈은 청크도 받지 않는다.
@@ -209,7 +209,7 @@ export const runShortcut = (command: string): void => {
 };
 
 /** 팝업 토글 상태 (이 페이지 것만). */
-export const pageToggleStates = (): PageToggleState[] =>
+const pageToggleStates = (): PageToggleState[] =>
     readyModules().flatMap(({def, running}) => (def.pageToggles ?? []).map((toggle) => ({
         module: def.id,
         id: toggle.id,

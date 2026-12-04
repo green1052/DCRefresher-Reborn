@@ -24,7 +24,7 @@ const objectParticle = (word: string): string => ((word.charCodeAt(word.length -
 const PAGE = 200;
 
 // 지운 항목을 저장된 자리에 되살린다 - 같은 키가 다시 생겼으면 두고 건너뛴다.
-export const restoreRemoved = <I, >(current: readonly I[], removed: readonly { index: number; item: I }[], key: (item: I) => string): I[] => {
+const restoreRemoved = <I, >(current: readonly I[], removed: readonly { index: number; item: I }[], key: (item: I) => string): I[] => {
     const next = [...current];
     const kept = new Set(current.map(key));
     for (const {index, item} of removed) {

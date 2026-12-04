@@ -23,9 +23,9 @@ import {UserCard} from "./UserCard";
 const ICON_BUTTON = "btn btn-ghost btn-square btn-xs [&_svg:not([class*='size-'])]:size-3";
 
 // 닉콘의 src - 댓글마다 DOMParser를 돌리지 않게 정규식으로 읽는다.
-export const extractIcon = (html: string | undefined): string | undefined => html?.match(/writer_nikcon[^>]*>\s*<img\b[^>]*?\ssrc=["']?([^"'\s>]+)/)?.[1];
+const extractIcon = (html: string | undefined): string | undefined => html?.match(/writer_nikcon[^>]*>\s*<img\b[^>]*?\ssrc=["']?([^"'\s>]+)/)?.[1];
 
-export const extractIp = (html: string | undefined): string | undefined => html?.match(/class=["']?ip["']?[^>]*>\s*\(([^)]+)\)/)?.[1];
+const extractIp = (html: string | undefined): string | undefined => html?.match(/class=["']?ip["']?[^>]*>\s*\(([^)]+)\)/)?.[1];
 
 /** 유튜브식 답글 트리 - 선은 칸 안에 그려 content-visibility에 잘리지 않고, 이중 칠을 피해 불투명 색을 쓴다. */
 // Tailwind가 소스에서 클래스 이름을 읽어 CSS를 만들므로 이어 붙이지 않고 다 적는다.
@@ -197,7 +197,7 @@ export const notifyDeleted = async (preData: GalleryPreData, request: Promise<Ma
 };
 
 /** 디시 댓삭튀 차단 - 켠 갤러리에선 5분 안에 지운 댓글 작성자가 매니저 이름으로 차단된다. */
-export const noticeDeleteWarning = (fields: CommentForm["fields"], date: string): string | undefined => {
+const noticeDeleteWarning = (fields: CommentForm["fields"], date: string): string | undefined => {
     const field = (key: string): string | undefined => fields.find(([name]) => name === key)?.[1];
     if (field("notice_comment_del_avoid") !== "1" || !date || Date.now() - parseDate(date).getTime() >= 5 * 60_000) return undefined;
 

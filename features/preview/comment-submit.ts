@@ -19,7 +19,7 @@ const DCCON_FAIL_MESSAGES: Record<string, string> = {
 };
 
 /** 'false'가 아니면 성공으로 보되 실패 코드, 빈 응답, HTML은 거른다 - 성공으로 잘못 보면 입력한 글을 지운다. */
-export const isCommentPosted = ({result}: SubmitResult): boolean =>
+const isCommentPosted = ({result}: SubmitResult): boolean =>
     result !== "false" && result !== "" && !result.trimStart().startsWith("<") && !Object.hasOwn(FAIL_MESSAGES, result) && !Object.hasOwn(DCCON_FAIL_MESSAGES, result);
 
 /** 보낼 댓글. 디시콘이 있으면 디시콘을, txtcon(색)이 있으면 글자콘을, 아니면 글을 보낸다. */

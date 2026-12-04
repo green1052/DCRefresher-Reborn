@@ -12,7 +12,7 @@ const TITLE_COUNT = /^\(\d+\) /;
 const COUNTED_ATTRIBUTE = "data-refresher-title-count";
 
 /** 탭 제목 앞에 새 글 수를 붙인다. 0이면 붙여 둔 수를 뗀다. 미리보기가 제목을 바꿔도 앞에 붙은 수만 갈아 쓴다. */
-export const setTitleCount = (count: number): void => {
+const setTitleCount = (count: number): void => {
     const root = document.documentElement;
     const titleCounted = root.hasAttribute(COUNTED_ATTRIBUTE);
     if (count === 0 && !titleCounted) return;
