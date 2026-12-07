@@ -26,7 +26,7 @@ const keepFormatting = (node: HTMLElement | SVGElement): void => {
 /** iframe에 넘겨도 되는 권한. 동영상 재생에 쓰는 것만 남기고, 카메라, 마이크, 클립보드 같은 권한은 본문이 넘기지 못하게 한다. */
 const IFRAME_ALLOW = new Set(["autoplay", "encrypted-media", "fullscreen", "picture-in-picture"]);
 
-// 동영상엔 controls, 디시콘·움짤은 자동 반복. 이미지·iframe은 lazy, 링크는 새 탭, # 앵커는 주소를 뗀다.
+// 동영상은 클릭 재생, 디시콘, 움짤은 자동 반복. 이미지, iframe은 lazy, 링크는 새 탭, # 앵커는 주소를 뗀다.
 const onAttributes = (node: Element): void => {
     // MathML(<math>) 같은 나머지 요소는 서식만 골라 지울 수 없어(HTMLElement, SVGElement가 아니다) style을 통째로 지운다.
     if (node.hasAttribute("style")) {
@@ -35,8 +35,11 @@ const onAttributes = (node: Element): void => {
     }
 
     if (node.nodeName === "VIDEO") {
-        if (!isGifVideo(node)) node.setAttribute("controls", "");
-        else for (const attribute of ["autoplay", "loop", "muted", "playsinline"]) node.setAttribute(attribute, "");
+        // 미리보기는 본문을 한 번에 그리므로 동영상은 자동 재생을 뗀다. 디시 HTML에 autoplay가 있어도 뗀다.
+        if (!isGifVideo(node)) {
+            node.setAttribute("controls", "");
+            node.removeAttribute("autoplay");
+        } else for (const attribute of ["autoplay", "loop", "muted", "playsinline"]) node.setAttribute(attribute, "");
     } else if (node.nodeName === "IMG" || node.nodeName === "IFRAME") {
         node.setAttribute("loading", "lazy");
         const allow = node.getAttribute("allow");
