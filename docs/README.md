@@ -1,6 +1,8 @@
 # 개발 문서
 
-DCRefresher Reborn을 고치고 기능을 더하는 사람을 위한 문서입니다. 사용법은 [위키](https://github.com/green1052/DCRefresher-Reborn/wiki)를 보세요.
+DCRefresher Reborn 개발 문서입니다.
+
+사용법은 [위키](https://github.com/green1052/DCRefresher-Reborn/wiki)를 참조하세요.
 
 | 문서 | 내용 |
 |------|------|
