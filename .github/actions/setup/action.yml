@@ -1,5 +1,5 @@
 name: Setup
-description: Bun을 설치하고 의존성을 받는다.
+description: Install Bun
 
 runs:
     using: composite
