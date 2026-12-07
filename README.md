@@ -59,4 +59,8 @@ Chromium 140, Firefox 144 이상. 툴바 아이콘의 팝업에서 모듈을 켜
 
 자세한 내용은 [개발 문서](docs/README.md)를 참조해주세요.
 
-[디스코드 서버](https://discord.gg/SSW6Zuyjz6), [리프레셔 미니 갤러리](https://gall.dcinside.com/mini/board/lists/?id=bjwg64)
+## 바로가기
+
+[디스코드](https://discord.gg/SSW6Zuyjz6)
+
+[리프레셔 미니 갤러리](https://gall.dcinside.com/mini/board/lists/?id=bjwg64)
