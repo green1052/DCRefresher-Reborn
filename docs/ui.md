@@ -15,7 +15,7 @@
 
 ## 부품
 
-- UI는 pure Preact 11입니다(`jsxImportSource`가 preact/jsx-runtime). 부품 라이브러리는 daisyUI 5(Tailwind 플러그인, 순수 CSS 클래스)이고 `components/ui` 폴더 없이 쓰는 자리에서 클래스(`btn`, `input`, `toggle`, `checkbox`, `radio`, `select`, `tabs`, `badge`, `kbd`, `loading`, `card`, `table`, `join`, `tooltip`+`data-tip`, `modal`/`modal-box`, `toast`, `alert`, `skeleton`, `divider`, `collapse`)로 인라인합니다. 위험 단추는 `btn-error btn-soft`, 알림은 `alert alert-soft`입니다. 색은 daisyUI 시맨틱 토큰(`base-100/200/300`, `base-content`, `primary`, `error` 등)으로만 칠합니다.
+- UI는 Preact입니다. 부품 라이브러리는 daisyUI고 `components/ui` 폴더 없이 쓰는 자리에서 클래스(`btn`, `input`, `toggle`, `checkbox`, `radio`, `select`, `tabs`, `badge`, `kbd`, `loading`, `card`, `table`, `join`, `tooltip`+`data-tip`, `modal`/`modal-box`, `toast`, `alert`, `skeleton`, `divider`, `collapse`)로 인라인합니다. 위험 단추는 `btn-error btn-soft`, 알림은 `alert alert-soft`입니다. 색은 daisyUI 시맨틱 토큰(`base-100/200/300`, `base-content`, `primary`, `error` 등)으로만 칠합니다.
 - 새 창은 연 직후 DOM에 있다고 기대하지 않습니다. 다이얼로그 첫 포커스는 `ModalDialog`의 `focusOnOpen`, 나중에 나타나는 입력칸은 `Popups.tsx`의 `focusOnMount`로 옮깁니다.
 - 다이얼로그는 `components/dialogs.tsx`가 daisyUI `modal`/`modal-box`를 쓴 native `<dialog>`+`showModal`로 관리합니다(top-layer, `::backdrop`, Esc, 포커스 가두기는 브라우저 + daisyUI 담당). `close()`는 `el.close()` → `useReturnFocus` 포커스 반환 → `onClose()`를 바로 부릅니다. 닫힘 전환을 기다리면 그 사이 다시 연 창을 옛 타이머가 지울 수 있어 기다리지 않습니다. 부모가 언마운트로 창을 지울 때는 cleanup이 먼저 `close()`합니다 - 모달인 채로 지워지면 포커스 반환(`useReturnFocus`)이 막히므로 그 cleanup을 `useReturnFocus`보다 앞서 둡니다(`ImageViewer.tsx`도 같습니다). 확인 창은 `ConfirmDialog`, 스스로 닫을 때는 `actionsRef.current.close()`를 씁니다.
 - native 모달의 shadow DOM 주의점: 오버레이 shadow host가 `pointer-events: none`이라 daisyUI `.modal`의 `dialog[open]` 규칙(`pointer-events: auto`)이 없으면 창 안 버튼이 죽습니다.
