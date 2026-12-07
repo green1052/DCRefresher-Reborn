@@ -57,6 +57,6 @@ Chromium 140, Firefox 144 이상. 툴바 아이콘의 팝업에서 모듈을 켜
 
 ## 개발, 기여
 
-[Bun](https://bun.sh) 1.4 이상, [Node.js](https://nodejs.org) 25 이상. `bun install` 뒤 `bun run dev`로 띄웁니다. 자세한 내용은 [개발 문서](docs/README.md)에 있고, 풀 리퀘스트는 `develop` 브랜치로 보내 주세요.
+[Bun](https://bun.sh) 1.4 +, `bun install` 뒤 `bun run dev`로 띄웁니다. 자세한 내용은 [개발 문서](docs/README.md)에 있고, 풀 리퀘스트는 `develop` 브랜치로 보내 주세요.
 
 [디스코드 서버](https://discord.gg/SSW6Zuyjz6), [리프레셔 미니 갤러리](https://gall.dcinside.com/mini/board/lists/?id=bjwg64)
