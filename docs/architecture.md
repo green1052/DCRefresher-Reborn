@@ -34,7 +34,7 @@ scripts/                 IP DB 빌드 스크립트
 
 ## 콘텐츠 스크립트
 
-`entrypoints/content.tsx`가 디시 페이지(`CONTENT_MATCHES`)에서 `document_start`에 실행됩니다(IIFE 단일 파일). 켜진 모듈만 `features/index.ts`의 lazy glob으로 늦게 평가합니다. 단일 파일이라 옵션, 팝업과 공유하는 코드(preact, core)가 번들에 중복으로 들어갑니다 - WXT가 콘텐츠 스크립트 ESM을 지원하면(이슈 #357) 나눌 수 있습니다.
+`entrypoints/content.tsx`가 디시 페이지(`CONTENT_MATCHES`)에서 `document_start`에 실행됩니다(IIFE 단일 파일). 켜진 모듈만 `features/index.ts`의 lazy glob으로 늦게 평가합니다.
 
 1. 단축키, 팝업 메시지를 받습니다. 컨텍스트가 무효가 되면 모듈을 멈춥니다(`stopAll`, `releaseDatabase`).
 2. `BOARD_PAGE`면 차단, 메모 스토어와 모듈 on/off, 설정(`core/module/registry.ts`의 `loadAll`)을 같이 읽고 setup을 돌립니다. 오버레이는 그릴 것이 생길 때 띄웁니다([UI](ui.md#오버레이와-css)).
@@ -76,4 +76,4 @@ scripts/                 IP DB 빌드 스크립트
 
 ## 테스트
 
-`bun run test`가 `tests/`의 단원 테스트(vitest + `WxtVitest` 플러그인, 가짜 `browser`)를 돌립니다. 저장소 동기화(`core/storage/sync.ts`), 클라우드 백업(`core/backup.ts`), 설정 이전(`core/settings-transfer.ts`)처럼 저장소를 오가는 흐름만 적습니다. 순수 함수는 테스트하지 않습니다.
+`bun run test`가 `tests/`의 유닛 테스트를 돌립니다.
