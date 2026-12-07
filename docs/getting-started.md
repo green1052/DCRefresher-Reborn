@@ -11,7 +11,7 @@
 | HTTP | ky |
 | HTML 정화 | DOMPurify (`utils/sanitize.ts`) |
 | 메시징 | @webext-core/messaging |
-| 패키지 관리, 실행 | Bun 1.4+ |
+| 패키지 관리, 실행 | Bun 1.4 + |
 
 ## 명령
 
