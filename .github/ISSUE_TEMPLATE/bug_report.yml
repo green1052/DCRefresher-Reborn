@@ -7,8 +7,7 @@ body:
     -   type: markdown
         attributes:
             value: |
-                제보 전에 [기존 이슈](https://github.com/green1052/DCRefresher-Reborn/issues?q=is%3Aissue)에서
-                동일한 문제가 이미 보고되었는지 확인해 주세요.
+                제보 전 동일한 문제가 보고되었는지 확인해 주세요.
 
     -   type: textarea
         id: description
