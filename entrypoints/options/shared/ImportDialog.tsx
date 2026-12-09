@@ -6,14 +6,14 @@ import {DialogActions, DialogDescription, DialogHeader, DialogTitle, ModalDialog
 
 import {type Done, notify, notifyDone} from "../optionsStore";
 
-// 열 때만 마운트해 닫으면 입력이 초기화된다.
+// 열 때만 마운트해 닫으면 입력이 초기화됩니다.
 export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 넣거나 파일에서 불러와 주세요.", placeholder = "JSON 데이터", fromFile = true, onClose, onSubmit}: {
     title: string;
     desc?: ComponentChild;
     placeholder?: string;
     fromFile?: boolean;
     onClose: () => void;
-    /** 성공 문구를 돌려주고 실패는 직접 알린다 - undefined면 창을 열어 둔다. */
+    /** 성공 문구를 돌려주고 실패는 직접 알립니다 - undefined면 창을 열어 둡니다. */
     onSubmit: (text: string) => Promise<Done | undefined>;
 }) => {
     const [text, setText] = useState("");
@@ -24,7 +24,7 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
 
     const submit = async (value: string): Promise<void> => {
         setBusy(true);
-        // 소비자가 실패를 알리지 않고 던져도 창이 열린 채로 남게 미처리 거절만 막는다.
+        // 소비자가 실패를 알리지 않고 던져도 창이 열린 채로 남게 미처리 거절만 막습니다.
         const done = await onSubmit(value).catch(() => undefined).finally(() => setBusy(false));
         if (!done) return;
         actions.current?.close();
@@ -32,7 +32,7 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
     };
 
     const submitFile = async (picked: File | undefined): Promise<void> => {
-        // 같은 파일을 다시 골라도 change가 오도록 비운다.
+        // 같은 파일을 다시 골라도 change가 오도록 비웁니다.
         if (file.current) file.current.value = "";
         if (!picked) return;
         let value: string;
@@ -46,7 +46,7 @@ export const ImportDialog = ({title, desc = "내보낸 JSON 데이터를 붙여 
         await submit(value);
     };
 
-    // 가져오는 중에는 닫지 않는다. 다 들어가기 전에 닫혀 끝난 줄 알지 않게 한다.
+    // 가져오는 중에는 닫지 않습니다. 다 들어가기 전에 닫혀 끝난 줄 알지 않게 합니다.
     return (
         <ModalDialog actionsRef={actions} dismissible={!busy} focusOnOpen={input} className="sm:max-w-130" onClose={onClose}>
             <DialogHeader>

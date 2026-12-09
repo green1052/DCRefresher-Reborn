@@ -3,7 +3,7 @@ import type {ModuleContext, SettingsSchema} from "@/core/module/types";
 import {BOARD_PAGE} from "@/core/pages";
 import {BLOCK_DAYS} from "@/core/preview/types";
 
-// "v5와 같은 키"는 v5에서 옮긴 값을 그대로 쓰므로 이름을 바꾸지 않는다.
+// "v5와 같은 키"는 v5에서 옮긴 값을 그대로 쓰므로 이름을 바꾸지 않습니다.
 
 export const settings = {
     previewWidth: {type: "range", default: 1200, min: 700, max: 1600, step: 50, unit: "px"},
@@ -16,7 +16,7 @@ export const settings = {
     tooltipMediaHide: {type: "check", default: false},
     tooltipDelay: {
         type: "range",
-        // 이 시간 동안 제목 위에 머물러야 글을 받는다. 짧으면 목록을 훑을 때 지나는 행마다 요청이 나가 디시가 임시 차단한다.
+        // 이 시간 동안 제목 위에 머물러야 글을 받습니다. 짧으면 목록을 훑을 때 지나는 행마다 요청이 나가 디시가 임시 차단합니다.
         default: 300,
         min: 200,
         max: 1000,

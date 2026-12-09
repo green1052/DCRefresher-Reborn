@@ -5,7 +5,7 @@ import {isFresh, useUiStore} from "@/stores/ui";
 
 type ActivityState = GallogActivity | undefined | "loading" | "error";
 
-// 1시간 안에 받은 userinfo 글댓비 캐시를 쓴다 - 요청이 줄고 '불러오는 중' 깜박임도 없다.
+// 1시간 안에 받은 userinfo 글댓비 캐시를 씁니다 - 요청이 줄고 '불러오는 중' 깜박임도 없습니다.
 const cachedActivity = (uid: string): GallogActivity | undefined => {
     const known = useUiStore.getState().ratios?.cache;
     const cached = known && Object.hasOwn(known, uid) ? known[uid] : undefined;
@@ -16,7 +16,7 @@ export const useGallogActivity = (uid: string | undefined): ActivityState => {
     const [state, setState] = useState<ActivityState>(() => (uid ? (cachedActivity(uid) ?? "loading") : undefined));
 
     useEffect(() => {
-        // 버블처럼 계속 마운트된 곳은 여기서 비워야 유동 유저에 이전 고정닉의 글/댓글 수가 남지 않는다.
+        // 버블처럼 계속 마운트된 곳은 여기서 비워야 유동 유저에 이전 고정닉의 글/댓글 수가 남지 않습니다.
         if (!uid) {
             setState(undefined);
             return;

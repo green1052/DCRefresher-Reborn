@@ -1,4 +1,4 @@
-/** 설정 묶음. 같은 group의 설정을 옵션 화면에서 한 칸으로 모은다. */
+/** 설정 묶음. 같은 group의 설정을 옵션 화면에서 한 칸으로 모읍니다. */
 export interface SettingGroup {
     name: string;
     desc: string;
@@ -18,13 +18,13 @@ export type SettingSchema =
     | { type: "text"; default: string; maxLength?: number }
     | { type: "range"; default: number; min: number; max: number; step: number; unit: string }
     | { type: "option"; default: string; items: Record<string, string> }
-    /** default가 readonly여야 defineModule의 const 추론(readonly 튜플)을 받을 수 있다. */
+    /** default가 readonly여야 defineModule의 const 추론(readonly 튜플)을 받을 수 있습니다. */
     | { type: "order"; default: readonly string[]; items: Record<string, string> }
     | { type: "color"; default: string }
     /** 키 하나 (소문자 영문, 숫자). */
     | { type: "key"; default: string };
 
-/** 표시 문구를 붙인 설정 (옵션 화면이 그린다). */
+/** 표시 문구를 붙인 설정 (옵션 화면이 그립니다). */
 export type LabeledSetting = SettingSchema & SettingLabel;
 
 export type SettingsSchema = Record<string, SettingSchema>;
@@ -40,32 +40,31 @@ type SettingValueOf<T extends SettingSchema> =
 export type SettingValues<S extends SettingsSchema> = { readonly [K in keyof S]: SettingValueOf<S[K]> };
 
 export interface ModuleContext<S extends SettingsSchema = SettingsSchema> {
-    /** 현재 설정값. 레지스트리가 객체를 갱신해 늘 최신이다. */
+    /** 현재 설정값. 레지스트리가 객체를 갱신해 늘 최신입니다. */
     settings: SettingValues<S>;
-    /** 이 실행의 수명. 멈추면 abort된다. */
+    /** 이 실행의 수명. 멈추면 abort됩니다. */
     signal: AbortSignal;
 
-    /** scope에 맞는 요소마다 callback. 멈추면 자동으로 풀린다. */
+    /** 멈추면 자동으로 풀립니다. */
     addFilter(scope: string, callback: (element: HTMLElement) => void): () => void;
 
-    /** signal 없는 해제 함수 등록. 멈출 때 부른다. */
+    /** signal 없는 해제 함수 등록. 멈출 때 부릅니다. */
     addCleanup(dispose: () => void): void;
 
-    /** 설정이 바뀌면 바뀐 키들로 한 번 부른다. await 전에 등록해야 그사이 변화도 받는다. */
+    /** 설정이 바뀌면 바뀐 키들로 한 번 부릅니다. await 전에 등록해야 그사이 변화도 받습니다. */
     onSettingsChanged(listener: (keys: ReadonlySet<keyof S & string>) => void): void;
 
-    /** 모듈을 끌 때의 정리 함수. stopAll(무효화) 때는 안 불러 가린 내용이 드러나지 않게 한다. */
+    /** 모듈을 끌 때의 정리 함수. stopAll(무효화) 때는 안 불러 가린 내용이 드러나지 않게 합니다. */
     onRevoke(revoke: () => void): void;
 }
 
-/** 메타의 설정 스키마. 설정이 없으면 {}다. */
+/** 메타의 설정 스키마. 설정이 없으면 {}입니다. */
 export type SchemaOf<M extends AnyModuleMeta> = NonNullable<M["settings"]>;
 
 type ToggleKeyOf<M extends AnyModuleMeta> = NonNullable<M["toggles"]>[number];
 
 type CommandKeyOf<M extends AnyModuleMeta> = keyof NonNullable<M["commands"]> & string;
 
-/** 표시 글 모음. */
 export type LabelsOf<M extends AnyModuleMeta> = { name: string; description: string } &
     ({} extends SchemaOf<M> ? { settings?: never } : { settings: Record<keyof SchemaOf<M>, SettingLabel> }) &
     ([ToggleKeyOf<M>] extends [never] ? { toggles?: never } : { toggles: Record<ToggleKeyOf<M>, string> }) &
@@ -87,14 +86,14 @@ export interface ModuleInfo extends Omit<AnyModuleMeta, "settings"> {
     labels: AnyModuleLabels;
 }
 
-/** 팝업 '현재 페이지' 토글의 동작. desc가 함수면 열 때마다 계산한다. */
+/** 팝업 '현재 페이지' 토글의 동작. desc가 함수면 열 때마다 계산합니다. */
 interface PageToggleImpl<Api> {
     desc: string | ((api: Api) => string);
     isOn(api: Api): boolean;
     toggle(api: Api): void;
 }
 
-/** 메타의 토글 id에 동작을 붙인 토글 (defineModule이 합친다). */
+/** 메타의 토글 id에 동작을 붙인 토글 (defineModule이 합칩니다). */
 interface PageToggle<Api = unknown> extends PageToggleImpl<Api> {
     id: string;
 }
@@ -103,21 +102,21 @@ interface PageToggle<Api = unknown> extends PageToggleImpl<Api> {
 export interface ModuleMeta<S extends SettingsSchema = SettingsSchema, T extends string = string, C extends string = string> {
     /** storage 키로 쓰이는 아스키 id. */
     id: string;
-    /** 돌 URL. 없으면 전부, []면 어디서도 안 돈다. */
+    /** 돌 URL. 없으면 전부, []면 어디서도 안 돕니다. */
     urls?: RegExp[];
     defaultEnable?: boolean;
     settings?: S;
-    /** 팝업 토글 id. index.ts가 동작을 붙인다. */
+    /** 팝업 토글 id. index.ts가 동작을 붙입니다. */
     toggles?: readonly T[];
 
-    /** 브라우저 단축키(명령 이름 → {key}). index.ts의 shortcuts가 동작을 붙인다. */
+    /** 브라우저 단축키(명령 이름 → {key}). index.ts의 shortcuts가 동작을 붙입니다. */
     commands?: Record<C, { key?: string }>;
 
-    /** 켜져 있을 때 확장 페이지에 넣을 CSS 변수. 디시 페이지는 setup이 따로 적용한다. */
+    /** 켜져 있을 때 확장 페이지에 넣을 CSS 변수. 디시 페이지는 setup이 따로 적용합니다. */
     extensionPageVars?(settings: SettingValues<S>): Record<`--${string}`, string>;
 }
 
-/** 메타에 붙이는 동작. 조건부 타입에 Api를 넣으면 setup이 Api를 추론하지 못한다(멤버 순서도 그 때문). */
+/** 메타에 붙이는 동작. 조건부 타입에 Api를 넣으면 setup이 Api를 추론하지 못합니다(멤버 순서도 그 때문). */
 export type ModuleImpl<M extends AnyModuleMeta, Api> = ModuleImplBase<M, Api>
     & ([CommandKeyOf<M>] extends [never] ? { shortcuts?: never } : { shortcuts: object })
     & ([ToggleKeyOf<M>] extends [never] ? { pageToggles?: never } : { pageToggles: object });
@@ -125,7 +124,7 @@ export type ModuleImpl<M extends AnyModuleMeta, Api> = ModuleImplBase<M, Api>
 interface ModuleImplBase<M extends AnyModuleMeta, Api> {
     setup(ctx: ModuleContext<SchemaOf<M>>): Api | Promise<Api>;
 
-    /** 단축키. setup이 끝난 모듈에만 전달된다. */
+    /** 단축키. setup이 끝난 모듈에만 전달됩니다. */
     shortcuts?: Record<CommandKeyOf<M>, (api: Api) => void | Promise<void>>;
 
     /** 팝업 '현재 페이지' 토글의 동작. */
@@ -133,7 +132,7 @@ interface ModuleImplBase<M extends AnyModuleMeta, Api> {
 
 }
 
-/** 동작의 타입을 지운 것. defineModule이 레지스트리에 넘기려고 쓴다. */
+/** 동작의 타입을 지운 것. defineModule이 레지스트리에 넘기려고 씁니다. */
 export interface AnyModuleImpl {
     setup(ctx: ModuleContext): unknown;
     shortcuts?: Partial<Record<string, (api: unknown) => void | Promise<void>>>;
@@ -144,34 +143,34 @@ export interface AnyModuleImpl {
 export interface ModuleDefinition<S extends SettingsSchema = SettingsSchema, Api = unknown> extends ModuleMeta<S> {
     setup(ctx: ModuleContext<S>): Api | Promise<Api>;
 
-    /** 단축키. setup이 끝난 모듈에만 전달된다. */
+    /** 단축키. setup이 끝난 모듈에만 전달됩니다. */
     shortcuts?: Partial<Record<string, (api: Api) => void | Promise<void>>>;
 
     /** 페이지 토글 (toggles에 동작을 붙인 것). */
     pageToggles?: PageToggle<Api>[];
 }
 
-/** 모듈 id → api 타입. WXT 모듈이 .wxt/types에서 채운다(손으로 쓰지 않는다). */
+/** 모듈 id → api 타입. WXT 모듈이 .wxt/types에서 채웁니다(손으로 쓰지 않습니다). */
 export interface ModuleApis {}
 
-/** defineModule의 반환. id와 apiType은 ModuleApis 생성용 타입이다. */
+/** defineModule의 반환. id와 apiType은 ModuleApis 생성용 타입입니다. */
 export type DefinedModule<Id extends string, Api> = AnyModule & { readonly id: Id; readonly apiType?: Api };
 
-/** 모듈 id → 설정값 타입. ModuleApis처럼 WXT 모듈이 채운다. */
+/** 모듈 id → 설정값 타입. ModuleApis처럼 WXT 모듈이 채웁니다. */
 export interface ModuleSettings {}
 
-/** 모듈 메타를 모아 ModuleSettings 모양으로 만든다. 설정이 없는 모듈은 뺀다. */
+/** 모듈 메타를 모아 ModuleSettings 모양으로 만듭니다. 설정이 없는 모듈은 뺍니다. */
 export type ModuleSettingsMap<M> = {
     [K in M as K extends { id: infer Id extends string; settings?: infer S } ? (NonNullable<S> extends SettingsSchema ? ({} extends NonNullable<S> ? never : Id) : never) : never]:
     K extends { settings?: infer S } ? (NonNullable<S> extends SettingsSchema ? SettingValues<NonNullable<S>> : never) : never;
 };
 
-/** 모듈 id, api를 모아 ModuleApis 모양으로 만든다. api가 없는(void) 모듈은 뺀다. */
+/** 모듈 id, api를 모아 ModuleApis 모양으로 만듭니다. api가 없는(void) 모듈은 뺍니다. */
 export type ModuleApiMap<M> = {
     [K in M as K extends DefinedModule<string, infer Api> ? ([Api] extends [void] ? never : K["id"]) : never]: K extends DefinedModule<string, infer Api> ? Api : never;
 };
 
-/** 레지스트리가 모듈을 모아 다룰 때의 타입. 모듈별 설정, api 타입은 defineModule에서 지운다. */
+/** 레지스트리가 모듈을 모아 다룰 때의 타입. 모듈별 설정, api 타입은 defineModule에서 지웁니다. */
 export type AnyModule = ModuleDefinition<SettingsSchema, unknown>;
 
 export type AnyModuleMeta = ModuleMeta<SettingsSchema>;

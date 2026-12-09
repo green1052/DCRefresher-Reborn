@@ -15,17 +15,17 @@ import {isGalleryManager} from "@/utils/user";
 import {Comment, CommentDeletePrompt, notifyDeleted} from "./Comment";
 import {type CommentOrderValue, NO_FRESH, usePreviewStore} from "./previewStore";
 
-/** 처음 그리는 스레드 수와 그린 뒤마다 더 그리는 수 (CommentList). 처음 것은 창 한두 화면을 채운다. */
+/** 처음 그리는 스레드 수와 그린 뒤마다 더 그리는 수 (CommentList). 처음 것은 창 한두 화면을 채웁니다. */
 const FIRST_THREADS = 60;
 const MORE_THREADS = 150;
 
-/** 스레드 첫 댓글(부모를 받지 못한 답글 포함 - 빠뜨리면 머리 수와 어긋난다). 최신순은 스레드를 거꾸로, 답글순은 답글 많은 순. */
+/** 스레드 첫 댓글(부모를 받지 못한 답글 포함 - 빠뜨리면 머리 수와 어긋납니다). 최신순은 스레드를 거꾸로, 답글순은 답글 많은 순. */
 export const threadParents = (comments: ProcessedComment[], order: CommentOrderValue = "oldest"): ProcessedComment[] => {
     const topNos = new Set(comments.filter((comment) => comment.depth === 0).map((comment) => comment.no));
     const parents = comments.filter((comment) => comment.depth === 0 || !topNos.has(comment.c_no));
     if (order === "newest") return parents.reverse();
     if (order === "replies") {
-        // 부모를 받지 못한 답글은 c_no가 다른 스레드의 번호라 세지 않는다 (topNos에 없다).
+        // 부모를 받지 못한 답글은 c_no가 다른 스레드의 번호라 세지 않습니다 (topNos에 없습니다).
         const replies = Map.groupBy(comments.filter((comment) => comment.depth === 1 && topNos.has(comment.c_no)), (comment) => comment.c_no);
         const count = (parent: ProcessedComment): number => parent.depth === 0 ? replies.get(parent.no)?.length ?? 0 : 0;
         return parents.toSorted((a, b) => count(b) - count(a));
@@ -33,7 +33,7 @@ export const threadParents = (comments: ProcessedComment[], order: CommentOrderV
     return parents;
 };
 
-/** 댓글 머리의 개수 요약. hidden은 가린 댓글 수(차단, 깡계, 접은 같은 댓글)로, 0이 아닌 것만 적고 없으면 빈 글자다. */
+/** 댓글 머리의 개수 요약. hidden은 가린 댓글 수(차단, 깡계, 접은 같은 댓글)로, 0이 아닌 것만 적고 없으면 빈 글자입니다. */
 const summaryOf = (comments: ProcessedComment[]): { counts: string; hidden: string } => {
     const blocked = comments.filter((comment) => comment.blocked && !comment.lowActivity).length;
     const lowActivity = comments.filter((comment) => comment.lowActivity).length;
@@ -44,7 +44,7 @@ const summaryOf = (comments: ProcessedComment[]): { counts: string; hidden: stri
     };
 };
 
-/** 개수 요약 - 가린 댓글이 있으면 이 글에서만 펼쳐 보는 버튼을 단다(페이지 전역 공개 중엔 달지 않는다). */
+/** 개수 요약 - 가린 댓글이 있으면 이 글에서만 펼쳐 보는 버튼을 답니다(페이지 전역 공개 중엔 달지 않습니다). */
 export const CommentSummary = memo(({comments}: { comments: ProcessedComment[] }) => {
     const pageRevealed = useUiStore((s) => s.blockRevealed);
     const revealed = usePreviewStore((s) => s.commentsRevealed);
@@ -65,7 +65,7 @@ export const CommentSummary = memo(({comments}: { comments: ProcessedComment[] }
 
 const ORDER_NAMES: Record<CommentOrderValue, string> = {oldest: "등록순", newest: "최신순", replies: "답글순"};
 
-/** 댓글 머리의 등록순, 최신순, 답글순 고르기. 순서는 여기와 CommentList만 구독한다. Frame이 구독하면 고를 때마다 본문까지 다시 그린다. */
+/** 댓글 머리의 등록순, 최신순, 답글순 고르기. 순서는 여기와 CommentList만 구독합니다. Frame이 구독하면 고를 때마다 본문까지 다시 그립니다. */
 export const CommentOrder = () => {
     const order = usePreviewStore((s) => s.commentOrder);
 
@@ -76,13 +76,13 @@ export const CommentOrder = () => {
     );
 };
 
-/** 답글 없는 스레드의 replies. 렌더마다 새 []를 주면 Thread의 memo가 매번 빗나간다. */
+/** 답글 없는 스레드의 replies. 렌더마다 새 []를 주면 Thread의 memo가 매번 빗나갑니다. */
 const NO_REPLIES: ProcessedComment[] = [];
 
-/** 스레드 하나 - 접힘은 스레드마다, memo로 이미 그린 스레드는 건너뛴다(목록 전체가 구독하면 전부 다시 그린다). */
+/** 스레드 하나 - 접힘은 스레드마다, memo로 이미 그린 스레드는 건너뜁니다(목록 전체가 구독하면 전부 다시 그립니다). */
 const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; replies: ProcessedComment[]; isAdmin: boolean }) => {
-    // 펼치기 버튼은 답글이 둘 이상일 때만 있다. 접은 뒤 답글이 하나로 줄면(삭제, 차단) 펼칠 수 없게 갇히므로 펼쳐 둔다.
-    // 선택자가 replies를 잡으면 마운트 때의 값이 굳는다(useSyncExternalStore 주석 참고) - 스토어 값만 구독하고 답글 수는 그릴 때 계산한다.
+    // 펼치기 버튼은 답글이 둘 이상일 때만 있습니다. 접은 뒤 답글이 하나로 줄면(삭제, 차단) 펼칠 수 없게 갇히므로 펼쳐 둡니다.
+    // 선택자가 replies를 잡으면 마운트 때의 값이 굳습니다(useSyncExternalStore 주석 참고) - 스토어 값만 구독하고 답글 수는 그릴 때 계산합니다.
     const isFolded = usePreviewStore((s) => s.collapsed.has(parent.no));
     const isCollapsed = replies.length > 1 && isFolded;
 
@@ -102,22 +102,22 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
     );
 });
 
-/** 관리자가 고른 댓글을 한 번에 지우거나 차단한다 - 고른 것과 접힘은 따로 구독한다(목록이 구독하면 전부 다시 그린다). */
+/** 관리자가 고른 댓글을 한 번에 지우거나 차단합니다 - 고른 것과 접힘은 따로 구독합니다(목록이 구독하면 전부 다시 그립니다). */
 const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: ProcessedComment[]; foldable: ReadonlySet<string> }) => {
     const collapsed = usePreviewStore((s) => s.collapsed);
     const selected = usePreviewStore((s) => s.selectedComments);
-    // 고르기 상태가 바뀔 때만 다시 계산한다(체크박스 하나에 목록을 세 번 훑지 않게).
+    // 고르기 상태가 바뀔 때만 다시 계산합니다(체크박스 하나에 목록을 세 번 훑지 않게).
     const selectable = useMemo(() => shownSelectable.filter((comment) => !(comment.depth === 1 && foldable.has(comment.c_no) && collapsed.has(comment.c_no))), [shownSelectable, foldable, collapsed]);
     const picked = useMemo(() => selectable.filter((comment) => selected.has(comment.no)).map((comment) => comment.no), [selectable, selected]);
     const all = picked.length > 0 && picked.length === selectable.length;
     const id = useId();
     const allBox = useRef<HTMLInputElement>(null);
     useLayoutEffect(() => {
-        // indeterminate는 속성이 아니라 프로퍼티로만 정한다.
+        // indeterminate는 속성이 아니라 프로퍼티로만 정합니다.
         if (allBox.current) allBox.current.indeterminate = picked.length > 0 && !all;
     });
     const [confirming, setConfirming] = useState(false);
-    // 요청 중에는 삭제를 막는다. 다시 누르면 같은 삭제가 또 나가 성공 알림 뒤에 실패 알림이 뜬다 (Comment.tsx와 같음).
+    // 요청 중에는 삭제를 막습니다. 다시 누르면 같은 삭제가 또 나가 성공 알림 뒤에 실패 알림이 뜹니다 (Comment.tsx와 같음).
     const [deleting, setDeleting] = useState(false);
 
     const remove = async (): Promise<void> => {
@@ -128,7 +128,7 @@ const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: Processe
         setDeleting(true);
         const deleted = await notifyDeleted(st.preData, adminDeleteComments(st.preData, picked));
         setDeleting(false);
-        // 그새 다른 글로 넘어갔으면 그 글의 고른 댓글은 건드리지 않는다.
+        // 그새 다른 글로 넘어갔으면 그 글의 고른 댓글은 건드리지 않습니다.
         if (deleted && usePreviewStore.getState().signalId === signal) usePreviewStore.setState({selectedComments: NO_FRESH});
     };
 
@@ -144,13 +144,13 @@ const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: Processe
                 <button type="button" className="btn btn-error btn-soft btn-xs" disabled={picked.length === 0 || deleting} onClick={() => setConfirming(true)}>
                     <Trash2 className="size-3"/>삭제
                 </button>
-                {/* 창을 여는 순간 고른 것을 지금 보이는 댓글로 좁힌다. 차단 창은 selectedComments를 그대로 보낸다. */}
+                {/* 창을 여는 순간 고른 것을 지금 보이는 댓글로 좁힙니다. 차단 창은 selectedComments를 그대로 보냅니다. */}
                 <button type="button" className="btn btn-error btn-soft btn-xs" disabled={picked.length === 0}
                         onClick={() => usePreviewStore.setState({selectedComments: new Set(picked), blockPopup: "comments"})}>
                     <Ban className="size-3"/>차단
                 </button>
             </div>
-            {/* 미리보기 창 안에 그려 확인 창을 누를 때 미리보기가 바깥 클릭으로 닫히지 않는다. */}
+            {/* 미리보기 창 안에 그려 확인 창을 누를 때 미리보기가 바깥 클릭으로 닫히지 않습니다. */}
             {confirming && (
                 <ConfirmDialog title={`선택한 댓글 ${picked.length}개를 삭제할까요?`} confirmLabel="삭제" danger
                                onConfirm={() => void remove()} onClose={() => setConfirming(false)}/>
@@ -159,7 +159,7 @@ const SelectionTools = ({shownSelectable, foldable}: { shownSelectable: Processe
     );
 };
 
-/** 답글을 c_no로 한 번에 묶는다(부모마다 훑으면 O(n²)) - 앞 묶음을 재사용해 memo한 Thread가 건너뛰게 한다. */
+/** 답글을 c_no로 한 번에 묶습니다(부모마다 훑으면 O(n²)) - 앞 묶음을 재사용해 memo한 Thread가 건너뛰게 합니다. */
 const groupReplies = (replies: ProcessedComment[], prev?: ReadonlyMap<string, ProcessedComment[]>): Map<string, ProcessedComment[]> => {
     const grouped = Map.groupBy(replies, (comment) => comment.c_no);
     for (const [no, group] of grouped) {
@@ -169,7 +169,7 @@ const groupReplies = (replies: ProcessedComment[], prev?: ReadonlyMap<string, Pr
     return grouped;
 };
 
-/** 멘션(@닉(IP))이 가리키는 댓글 - 답글의 멘션은 누른 댓글보다 앞선 같은 작성자의 최근 댓글이다. */
+/** 멘션(@닉(IP))이 가리키는 댓글 - 답글의 멘션은 누른 댓글보다 앞선 같은 작성자의 최근 댓글입니다. */
 const mentionTarget = (comments: ProcessedComment[], from: string, mention: string): ProcessedComment | undefined => {
     const [, nick, ip] = mention.match(/^@(.+?)(?:\(([^()]*)\))?$/) ?? [];
     if (nick === undefined) return undefined;
@@ -181,14 +181,14 @@ const mentionTarget = (comments: ProcessedComment[], from: string, mention: stri
     return undefined;
 };
 
-/** 스레드별 댓글과 접을 수 있는 답글. Frame이 다시 그려도(comments가 바뀌지 않으면) 목록 전체를 다시 만들지 않는다. */
+/** 스레드별 댓글과 접을 수 있는 답글. Frame이 다시 그려도(comments가 바뀌지 않으면) 목록 전체를 다시 만들지 않습니다. */
 export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) => {
     const pageRevealed = useUiStore((s) => s.blockRevealed);
     const postRevealed = usePreviewStore((s) => s.commentsRevealed);
     const revealed = pageRevealed || postRevealed;
     const order = usePreviewStore((s) => s.commentOrder);
 
-    // 숨김 차단, 접힌 같은 댓글은 공개 동안만 그린다(블러는 그려 두고 overlay.css가 흐린다). 답글 배열은 useMemo로 유지해 memo가 살게 한다.
+    // 숨김 차단, 접힌 같은 댓글은 공개 동안만 그립니다(블러는 그려 두고 overlay.css가 흐립니다). 답글 배열은 useMemo로 유지해 memo가 살게 합니다.
     const lastReplies = useRef<Map<string, ProcessedComment[]>>(undefined);
     const {shown, parents, repliesOf, shownSelectable, foldable} = useMemo(() => {
         const shown = new Set(revealed ? comments : comments.filter((comment) => comment.blocked !== "hide" && comment.duplicates !== 0));
@@ -199,29 +199,29 @@ export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) =
             shown,
             parents,
             repliesOf: replies,
-            // 관리자 고르기 도구가 쓰는 목록도 여기서 한 번만 만든다(그릴 때마다 세 번 훑지 않게).
+            // 관리자 고르기 도구가 쓰는 목록도 여기서 한 번만 만듭니다(그릴 때마다 세 번 훑지 않게).
             shownSelectable: comments.filter((comment) => shown.has(comment) && comment.is_delete !== "1"),
             foldable: new Set(parents.filter((parent) => shown.has(parent) && (replies.get(parent.no)?.length ?? 0) > 1).map((parent) => parent.no)),
         };
     }, [comments, revealed, order]);
-    // 문서를 querySelector로 훑으므로 여기서 한 번만 잰다(전역에 두면 읽기 전 false가 굳는다).
+    // 문서를 querySelector로 훑으므로 여기서 한 번만 잽니다(전역에 두면 읽기 전 false가 굳습니다).
     const isAdmin = isGalleryManager();
 
-    // 스레드가 많으면 처음엔 일부만 - 천 개를 한 번에 그리면 창이 멈춘다.
+    // 스레드가 많으면 처음엔 일부만 - 천 개를 한 번에 그리면 창이 멈춥니다.
     const [limit, setLimit] = useState(FIRST_THREADS);
-    // 답글·수정 단추를 눌렀으면 입력칸이 밀리지 않게 전부 그린 채로 데려간다.
+    // 답글·수정 단추를 눌렀으면 입력칸이 밀리지 않게 전부 그린 채로 데려갑니다.
     const replying = usePreviewStore((s) => s.reply.replyNo !== null || s.editing !== null);
     const count = replying ? Infinity : limit;
     useEffect(() => {
         if (replying) setLimit(Infinity);
     }, [replying]);
-    // 더 그리기는 그린 것을 화면에 낸 뒤(useEffect)에 건다.
+    // 더 그리기는 그린 것을 화면에 낸 뒤(useEffect)에 겁니다.
     useEffect(() => {
         if (count >= parents.length) return;
         const timer = window.setTimeout(() => setLimit((current) => current + MORE_THREADS));
         return () => window.clearTimeout(timer);
     }, [count, parents.length]);
-    // 다 그리기 전에 누른 End는 다 그린 뒤 직접 끝으로 굴린다(파이어폭스는 받은 때의 높이로 끝을 정한다). 캡처: 다이얼로그가 전파를 멈춘다.
+    // 다 그리기 전에 누른 End는 다 그린 뒤 직접 끝으로 굴립니다(파이어폭스는 받은 때의 높이로 끝을 정합니다). 캡처: 다이얼로그가 전파를 멈춥니다.
     const unfinished = count < parents.length;
     const endScroller = useRef<Element | null>(null);
     useLayoutEffect(() => {
@@ -243,27 +243,27 @@ export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) =
         const scroller = endScroller.current;
         if (unfinished || !scroller) return;
         endScroller.current = null;
-        // 바로 옮긴다. 부드럽게 굴리면 지나는 댓글이 어림 높이(48px)에서 실제 높이로 바뀌며 끝이 멀어져 도중에 멈춘다.
+        // 바로 옮깁니다. 부드럽게 굴리면 지나는 댓글이 어림 높이(48px)에서 실제 높이로 바뀌며 끝이 멀어져 도중에 멈춥니다.
         scroller.scrollTop = scroller.scrollHeight;
     }, [unfinished]);
 
-    // 멘션(@닉(IP))을 누르면 가리키는 댓글로 간다. 목록 전체를 아는 곳이 여기뿐이고 댓글마다 data-no가 있어 위임으로 받는다.
+    // 멘션(@닉(IP))을 누르면 가리키는 댓글로 갑니다. 목록 전체를 아는 곳이 여기뿐이고 댓글마다 data-no가 있어 위임으로 받습니다.
     const root = useRef<HTMLDivElement>(null);
     const jumpMention = (ev: MouseEvent<HTMLDivElement>): void => {
         const anchor = ev.target instanceof Element ? ev.target.closest("a.mention") : null;
         if (!anchor) return;
         const from = anchor.closest("[data-no]")?.getAttribute("data-no") ?? "";
         const target = mentionTarget(comments, from, anchor.textContent?.trim() ?? "");
-        // 숨김 차단 등으로 그리지 않은 댓글로는 갈 수 없다.
+        // 숨김 차단 등으로 그리지 않은 댓글로는 갈 수 없습니다.
         if (!target || !shown.has(target)) return;
 
-        // 접힌 답글이면 펼치고, 아직 그리지 않았으면 다 그린다(End 키와 같다).
+        // 접힌 답글이면 펼치고, 아직 그리지 않았으면 다 그립니다(End 키와 같습니다).
         if (target.depth > 0 && (repliesOf.get(target.c_no)?.length ?? 0) > 1 && usePreviewStore.getState().collapsed.has(target.c_no)) {
             usePreviewStore.getState().toggleCollapse(target.c_no);
         }
         if (parents.findIndex((p) => p.no === target.no || p.no === target.c_no) >= count) setLimit(Infinity);
 
-        // 펼치고 더 그린 뒤 찾는다 - 부드러운 굴림은 어림 높이가 실제로 바뀌며 도중에 멈춘다.
+        // 펼치고 더 그린 뒤 찾습니다 - 부드러운 굴림은 어림 높이가 실제로 바뀌며 도중에 멈춥니다.
         let tries = 0;
         const step = (): void => {
             const el = root.current?.querySelector(`[data-no="${CSS.escape(target.no)}"]`);
@@ -284,7 +284,7 @@ export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) =
             {parents.slice(0, count).map((parent) => {
                 const replies = repliesOf.get(parent.no) ?? NO_REPLIES;
 
-                // 부모를 숨겼으면 답글을 들여쓰지 않고 그 자리에 그린다. 이어 줄 트리 선이 없다.
+                // 부모를 숨겼으면 답글을 들여쓰지 않고 그 자리에 그립니다. 이어 줄 트리 선이 없습니다.
                 if (!shown.has(parent)) {
                     return (
                         <Fragment key={parent.no}>
@@ -295,7 +295,7 @@ export const CommentList = memo(({comments}: { comments: ProcessedComment[] }) =
 
                 return <Thread key={parent.no} parent={parent} replies={replies} isAdmin={isAdmin}/>;
             })}
-            {/* SelectionTools의 확인 창처럼 미리보기 창 안에 그린다. 댓글마다 그리지 않는 까닭은 CommentDeletePrompt에 있다. */}
+            {/* SelectionTools의 확인 창처럼 미리보기 창 안에 그립니다. 댓글마다 그리지 않는 까닭은 CommentDeletePrompt에 있습니다. */}
             <CommentDeletePrompt comments={comments} isAdmin={isAdmin}/>
         </div>
     );

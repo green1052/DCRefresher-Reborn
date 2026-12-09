@@ -15,9 +15,9 @@ import {RefresherSelect} from "../shared/RefresherSelect";
 interface SettingItemProps {
     schema: LabeledSetting;
     value: SettingValue;
-    /** 묶음용 - 설명을 숨기고 이름과 컨트롤만 한 줄에 둔다. */
+    /** 묶음용 - 설명을 숨기고 이름과 컨트롤만 한 줄에 둡니다. */
     compact?: boolean;
-    /** key 설정 전용. 같은 모듈의 다른 key 설정이 쓰는 키라 고를 수 없다. */
+    /** key 설정 전용. 같은 모듈의 다른 key 설정이 쓰는 키라 고를 수 없습니다. */
     takenKeys?: string[];
     onChange: (value: SettingValue) => void;
 }
@@ -30,7 +30,7 @@ type NarrowProps<T extends SettingSchema["type"]> = Omit<SettingItemProps, "sche
     onChange: (value: ValueOf<T>) => void;
 };
 
-/** 범위 값 표시. 저장은 ms 그대로 하고, 보여 줄 때만 초로 바꾼다(5000ms → 5초). */
+/** 범위 값 표시. 저장은 ms 그대로 하고, 보여 줄 때만 초로 바꿉니다(5000ms → 5초). */
 const formatRange = (value: number, unit: string): string => (unit === "ms" ? `${value / 1000}초` : `${value}${unit}`);
 
 
@@ -52,7 +52,7 @@ const formatDefault = (schema: SettingSchema): string => {
     }
 };
 
-// 저장값이 바뀌면(되돌리기, 다른 탭) 따라간다 - 렌더 중에 비교해야 옛 값이 안 그려진다. 비교는 참조 비교라 value는 늘 같은 참조여야 한다(매 렌더 새 배열이면 되돌리기가 반복된다).
+// 저장값이 바뀌면(되돌리기, 다른 탭) 따라갑니다 - 렌더 중에 비교해야 옛 값이 안 그려집니다. 비교는 참조 비교라 value는 늘 같은 참조여야 합니다(매 렌더 새 배열이면 되돌리기가 반복됩니다).
 const useDraft = <T, >(value: T): [T, (next: T) => void] => {
     const [draft, setDraft] = useState(value);
     const [synced, setSynced] = useState(value);
@@ -63,7 +63,7 @@ const useDraft = <T, >(value: T): [T, (next: T) => void] => {
     return [draft, setDraft];
 };
 
-/** 네이티브 change(색 창 닫기, 슬라이더 놓기)만 직접 듣는 ref. 칠 때마다 오는 건 onInput이 받는다. */
+/** 네이티브 change(색 창 닫기, 슬라이더 놓기)만 직접 듣는 ref. 칠 때마다 오는 건 onInput이 받습니다. */
 const onNativeChange = (commit: (element: HTMLInputElement) => void) => (element: HTMLInputElement | null): (() => void) | undefined => {
     if (!element) return;
     const once = (): void => commit(element);
@@ -71,7 +71,7 @@ const onNativeChange = (commit: (element: HTMLInputElement) => void) => (element
     return () => element.removeEventListener("change", once);
 };
 
-/** 색 선택. 드래그 중에는 미리보기만 바꾸고, 선택 창을 닫을 때(네이티브 change) 저장한다. */
+/** 색 선택. */
 const ColorControl = ({value, compact, onChange}: NarrowProps<"color">) => {
     const [draft, setDraft] = useDraft(value);
 
@@ -106,11 +106,10 @@ const TextControl = ({schema, value, onChange}: NarrowProps<"text">) => {
     );
 };
 
-// 버튼을 누른 뒤 키를 치면 바뀐다(영문, 숫자만) - 다른 단축키가 쓰는 키면 알리고 계속 기다린다.
+// 버튼을 누른 뒤 키를 치면 바뀝니다(영문, 숫자만) - 다른 단축키가 쓰는 키면 알리고 계속 기다립니다.
 const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
     const [listening, setListening] = useState(false);
     const [taken, setTaken] = useState("");
-    // 버튼 글자가 상태(키 입력 중, 이미 사용 중)까지 보여 준다.
     const shown = taken ? `${taken.toUpperCase()}: 이미 사용 중` : listening ? "키 입력..." : value.toUpperCase();
     const stop = (): void => {
         setListening(false);
@@ -123,9 +122,9 @@ const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
                 onBlur={stop}
                 onKeyDown={(ev) => {
                     if (!listening) return;
-                    // 수정키 조합(Ctrl+D 등)과 Shift는 받지 않고 계속 듣는다 - 미리보기는 단독 키만 눌린 것으로 본다.
+                    // 수정키 조합(Ctrl+D 등)과 Shift는 받지 않고 계속 듣습니다 - 미리보기는 단독 키만 눌린 것으로 봅니다.
                     if (hasModifier(ev)) return;
-                    // Tab은 막지 않고 녹음을 끝낸다. 막으면 키보드로 이 칸을 빠져나갈 수 없다.
+                    // Tab은 막지 않고 녹음을 끝냅니다. 막으면 키보드로 이 칸을 빠져나갈 수 없습니다.
                     if (ev.key !== "Tab") ev.preventDefault();
 
                     const key = pressedKey(ev);
@@ -143,13 +142,12 @@ const KeyControl = ({value, takenKeys = [], onChange}: NarrowProps<"key">) => {
 };
 
 const RangeControl = ({schema, value, onChange}: NarrowProps<"range">) => {
-    // 화살표 키는 한 칸마다 commit하므로 저장값은 useDraft로 따라간다. key로 다시 마운트해 맞추면 그때마다 포커스를 잃는다.
+    // 화살표 키는 한 칸마다 commit하므로 저장값은 useDraft로 따라갑니다. key로 다시 마운트해 맞추면 그때마다 포커스를 잃습니다.
     const [draft, setDraft] = useDraft(value);
     const text = formatRange(draft, schema.unit);
 
     return (
         <div className="flex w-60 items-center gap-3">
-            {/* 드래그 중(input)에는 미리보기만 바꾸고, 놓을 때(네이티브 change) 저장한다. */}
             <input
                 type="range"
                 className="range range-xs range-primary flex-1"
@@ -167,10 +165,9 @@ const RangeControl = ({schema, value, onChange}: NarrowProps<"range">) => {
     );
 };
 
-/** 포커스를 받을 수 있는 요소 (막힌 것과 tabindex -1은 뺀다). */
 const FOCUSABLE = ":is(button, input, [tabindex]:not([tabindex='-1'])):not(:disabled)";
 
-// 누른 버튼이 사라져 포커스가 body로 떨어졌으면 within 안의 포커스 받을 곳으로 옮긴다.
+// 누른 버튼이 사라져 포커스가 body로 떨어졌으면 within 안의 포커스 받을 곳으로 옮깁니다.
 const refocus = (within: Element | null | undefined): void => {
     const active = document.activeElement;
     if (active && active !== document.body && !(active instanceof HTMLButtonElement && active.disabled)) return;
@@ -181,7 +178,7 @@ const OrderControl = ({schema, value: order, onChange}: NarrowProps<"order">) =>
     const [dragging, setDragging] = useState<number | null>(null);
     const [over, setOver] = useState<number | null>(null);
     const group = useRef<HTMLDivElement>(null);
-    // 버튼으로 옮긴 항목. 끝으로 옮기면 누른 버튼이 막히므로 다시 그린 뒤 같은 항목의 다른 버튼으로 옮긴다.
+    // 버튼으로 옮긴 항목. 끝으로 옮기면 누른 버튼이 막히므로 다시 그린 뒤 같은 항목의 다른 버튼으로 옮깁니다.
     const moved = useRef<string | null>(null);
     useLayoutEffect(() => {
         if (moved.current === null) return;
@@ -217,7 +214,7 @@ const OrderControl = ({schema, value: order, onChange}: NarrowProps<"order">) =>
                     )}
                     draggable
                     onDragStart={(ev) => {
-                        // Firefox는 dataTransfer가 비면 드래그를 시작하지 않는다 - 입력칸에 떨어뜨려도 안 들어가는 종류로 둔다.
+                        // Firefox는 dataTransfer가 비면 드래그를 시작하지 않습니다 - 입력칸에 떨어뜨려도 안 들어가는 종류로 둡니다.
                         const data = ev.dataTransfer;
                         if (data) {
                             data.setData("application/x-refresher-order", String(index));
@@ -262,14 +259,14 @@ const OrderControl = ({schema, value: order, onChange}: NarrowProps<"order">) =>
 };
 
 export const SettingItem = ({schema, value, compact, takenKeys, onChange}: SettingItemProps) => {
-    // 기본값으로 되돌리면 그 버튼이 사라진다. 포커스는 이 설정의 컨트롤로 옮긴다.
+    // 기본값으로 되돌리면 그 버튼이 사라집니다. 포커스는 이 설정의 컨트롤로 옮깁니다.
     const control = useRef<HTMLDivElement>(null);
-    // 스토어가 normalizeSetting으로 스키마에 맞춰 둔 값이다. 모양이 다르면(있을 수 없지만) 기본값으로 그린다.
+    // 스토어가 normalizeSetting으로 스키마에 맞춰 둔 값입니다. 모양이 다르면(있을 수 없지만) 기본값으로 그립니다.
     const text = typeof value === "string" ? value : String(defaultValue(schema));
     const title = (
         <div className="flex items-center gap-1">
             <span className="font-medium" title={compact ? schema.desc : undefined}>{schema.name}</span>
-            {/* 다른 단축키가 기본값 키를 쓰고 있으면 되돌리지 못하게 한다. 되돌리면 두 단축키가 같은 키가 된다. */}
+            {/* 다른 단축키가 기본값 키를 쓰고 있으면 되돌리지 못하게 합니다. 되돌리면 두 단축키가 같은 키가 됩니다. */}
             {!shallow(value, defaultValue(schema)) && !(schema.type === "key" && takenKeys?.includes(schema.default)) && (
                 <WithTooltip tip={`기본값으로 되돌리기 (${formatDefault(schema)})`}
                              trigger={<button type="button" className="btn btn-ghost btn-square btn-xs" onClick={() => {
@@ -286,7 +283,7 @@ export const SettingItem = ({schema, value, compact, takenKeys, onChange}: Setti
         <div className={cn("flex items-center justify-between", compact ? "gap-2 py-1" : "flex-wrap gap-4 py-3 sm:flex-nowrap")}>
             <div className="min-w-0 grow">
                 {title}
-                {/* 묶음에서는 설명을 숨긴다. 마우스는 이름의 title로 읽는다. */}
+                {/* 묶음에서는 마우스가 이름의 title로 설명을 읽습니다. */}
                 {!compact && <p className="text-xs text-base-content/60">{schema.desc}</p>}
             </div>
 

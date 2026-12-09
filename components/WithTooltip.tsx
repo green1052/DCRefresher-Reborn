@@ -4,14 +4,14 @@ import {cn} from "cn";
 
 const SIDE = {top: "", bottom: "tooltip-bottom", left: "tooltip-left", right: "tooltip-right"} as const;
 
-// 수천 개를 그리는 목록 줄, 댓글에는 느려지므로 브라우저 기본(title)을 쓴다.
+// 수천 개를 그리는 목록 줄, 댓글에는 느려지므로 브라우저 기본(title)을 씁니다.
 export const WithTooltip = ({tip, side = "top", trigger, children}: {
     tip: string;
     side?: keyof typeof SIDE;
     trigger: ReactElement;
     children: ReactNode;
 }) => (
-    // inline-flex: inline-block이면 안의 단추 아래로 줄 간격(strut)이 붙어 제목 줄 높이가 커진다.
+    // inline-flex: inline-block이면 안의 단추 아래로 줄 간격(strut)이 붙어 제목 줄 높이가 커집니다.
     <span className={cn("tooltip inline-flex", SIDE[side])} data-tip={tip}>
         {cloneElement(trigger, undefined, children)}
     </span>

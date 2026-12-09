@@ -1,5 +1,5 @@
-/* Tailwind + daisyUI 5. 부품 색은 내장 테마 light(기본)/black(다크 모드) 둘로 간다.
-   테마 전환은 utils/dom.ts가 data-theme 속성으로, dark: 변형과 콘텐츠 반전 규칙은 같은 함수가 단 .dark 클래스를 본다. */
+/* Tailwind + daisyUI 5. 부품 색은 테마 light(기본)/black(다크 모드) 둘로 갑니다.
+   테마 전환은 utils/dom.ts가 data-theme 속성으로, dark: 변형과 콘텐츠 반전 규칙은 같은 함수가 단 .dark 클래스를 봅니다. */
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 
@@ -7,7 +7,7 @@
     themes: false;
     logs: false;
 }
-/* 스캔 폴더 직접 지정 - 파이어폭스 심사 zip엔 .gitignore가 없어 자동 탐색을 못 쓴다. */
+/* 스캔 폴더 직접 지정 - 파이어폭스 심사 zip엔 .gitignore가 없어 자동 탐색을 못 씁니다. */
 @source "../../{components,core,entrypoints,features,stores,utils}";
 
 /* 커스텀 테마(내장 테마 안 씀). 강조색은 라이트/다크 같은 인디고로 통일.
@@ -82,8 +82,8 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 디시 링크색(본문 a, text-link). 테마 색이 아니라 콘텐츠 색이라 직접 정의한다 (라이트=진한 보라, 다크=밝은 보라).
-   --ring은 포커스 링 색 - 인풋·단추 포커스 룩이 이걸 본다. */
+/* 디시 링크색(본문 a, text-link). 테마 색이 아니라 콘텐츠 색이라 직접 정의합니다.
+   --ring은 포커스 링 색 - 인풋·단추 포커스 룩이 이걸 봅니다. */
 :root,
 :host {
     --link: oklch(0.457 0.24 277.023);
@@ -96,12 +96,12 @@
 }
 
 @theme inline {
-    /* 레이아웃 수정 모듈의 폰트 이름이 비어 있지 않으면 html에 --refresher-font가 들어온다. */
+    /* 레이아웃 수정 모듈의 폰트 이름이 비어 있지 않으면 html에 --refresher-font가 들어옵니다. */
     --font-sans: var(--refresher-font, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif);
     --color-link: var(--link);
     --color-ring: var(--ring);
 
-    /* 자동 새로고침으로 새로 들어온 미리보기 댓글. 길이는 features/preview/index.ts의 FRESH_DURATION과 같다. */
+    /* 자동 새로고침으로 새로 들어온 미리보기 댓글. 길이는 features/preview/index.ts의 FRESH_DURATION과 같습니다. */
     --animate-fresh-comment: fresh-comment 3s ease-out;
 
     @keyframes fresh-comment {
@@ -142,7 +142,7 @@
 }
 
 @layer components {
-    /* daisyUI .btn은 아이콘(svg) 크기를 정하지 않는다 - lucide 기본 24px 대신 16px(xs는 12px)을 기본으로 준다. 명시적 size-* 유틸리티가 이 규칙을 이긴다. */
+    /* daisyUI .btn은 아이콘(svg) 크기를 정하지 않습니다 - lucide 기본 24px 대신 16px(xs는 12px)을 기본으로 줍니다. 명시적 size-* 유틸리티가 이 규칙을 이깁니다. */
     .btn :where(svg:not([class*="size-"])) {
         width: 1rem;
         height: 1rem;
@@ -159,7 +159,7 @@
         @apply border-base-content/10 outline-ring/50;
     }
 
-    /* Tailwind v4는 버튼 커서를 기본(화살표)으로 되돌린다. v3처럼 누를 수 있는 버튼엔 손가락을 보인다 (Tailwind v4 업그레이드 안내의 규칙). */
+    /* Tailwind v4는 버튼 커서를 기본(화살표)으로 되돌립니다. v3처럼 누를 수 있는 버튼엔 손가락을 보입니다 (Tailwind v4 업그레이드 안내의 규칙). */
     button:not(:disabled),
     [role="button"]:not(:disabled) {
         cursor: pointer;
@@ -167,20 +167,20 @@
 
     body {
         @apply bg-base-100 text-base-content;
-        /* 크롬은 확장 페이지(옵션, 팝업)의 body에 자체 폰트 규칙(크기 75% 포함)을 레이어 밖에 넣어, 레이어 안의 규칙은 진다. 폰트 교체 설정과 옛 글씨 크기(1rem)가 먹도록 important로 건다. */
+        /* 크롬은 확장 페이지(옵션, 팝업)의 body에 자체 폰트 규칙(크기 75% 포함)을 레이어 밖에 넣어, 레이어 안의 규칙은 집니다. 폰트 교체 설정과 옛 글씨 크기(1rem)가 먹도록 important로 겁니다. */
         font-family: var(--font-sans, sans-serif) !important;
         font-size: 1rem !important;
     }
 
 }
 
-/* 창(dialogs.tsx)은 daisyUI .modal(가운데 그리드, 열림/닫힘 전환)에 얹는다. daisyUI는 ::backdrop를 숨기고 열린 .modal 요소 자체에 40% 검정을 치므로 요소 배경을 덮어쓴다. */
+/* 창(dialogs.tsx)은 daisyUI .modal(가운데 그리드, 열림/닫힘 전환)에 얹습니다. daisyUI는 ::backdrop를 숨기고 열린 .modal 요소 자체에 40% 검정을 치므로 요소 배경을 덮어씁니다. */
 dialog.modal {
-    /* blur는 data-blur 속성으로 켠다(dialogs.tsx가 preview.popupBlur 설정을 넣는다). */
+    /* blur는 data-blur 속성으로 켭니다(dialogs.tsx가 preview.popupBlur 설정을 넣습니다). */
     background: rgb(0 0 0 / 10%);
 }
 
-/* 이미지 크게 보기(ImageViewer)는 더 어두운 배경을 쓴다. */
+/* 이미지 크게 보기(ImageViewer)는 더 어두운 배경을 씁니다. */
 dialog.modal[data-viewer] {
     background: rgb(0 0 0 / 90%);
 }
@@ -191,15 +191,15 @@ dialog.modal[data-viewer] {
     }
 }
 
-/* 창 상자가 grid gap-6이라 daisyUI .modal-action의 margin-top이 겹쳐 내용과 단추 사이가 48px이 된다. 상자의 바로 아래 단추 줄만 뺀다(폼 안쪽 줄은 그대로). */
+/* 창 상자가 grid gap-6이라 daisyUI .modal-action의 margin-top이 겹쳐 내용과 단추 사이가 48px이 됩니다. 상자의 바로 아래 단추 줄만 뺍니다(폼 안쪽 줄은 그대로). */
 dialog.modal .modal-box > .modal-action {
     margin-top: 0;
 }
 
-/* ===== 룩 보정 - daisyUI 문서(Customize)가 제안하는 @utility로 daisyUI 컴포넌트를 확장한다. ===== */
+/* ===== 룩 보정 - daisyUI 문서(Customize)가 제안하는 @utility로 daisyUI 컴포넌트를 확장합니다. ===== */
 
-/* 인풋 포커스: 진한 색 아웃라인 대신 옛 룩 - 회색 3px 링 + 테두리만 진해지게. daisyUI는 --input-color 하나로 idle 테두리와 포커스를 같이 굴러서 속성을 덮어야 한다.
-   label.input(검색창)처럼 안에 input을 감싼 경우 포커스는 :focus-within으로 붙는다. */
+/* 인풋 포커스: 진한 색 아웃라인 대신 옛 룩 - 회색 3px 링 + 테두리만 진해지게. daisyUI는 --input-color 하나로 idle 테두리와 포커스를 같이 굴러서 속성을 덮어야 합니다.
+   label.input(검색창)처럼 안에 input을 감싼 경우 포커스는 :focus-within으로 붙습니다. */
 @utility input {
     &:is(:focus-visible, :focus-within) {
         border-color: var(--color-ring);
@@ -224,8 +224,8 @@ dialog.modal .modal-box > .modal-action {
     }
 }
 
-/* 무색 btn-outline: daisyUI 기본은 currentColor 테두리라 진하고, 상태(hover/눌림)마다 검정을 섞어 옛 룩보다 훨씬 진해진다.
-   옅은 회색 테두리 + 옅은 배경으로. (색 조합 btn-outline btn-primary 등은 안 쓴다) */
+/* 무색 btn-outline: daisyUI 기본은 currentColor 테두리라 진하고, 상태(hover/눌림)마다 검정을 섞어 옛 룩보다 훨씬 진해집니다.
+   옅은 회색 테두리 + 옅은 배경으로. (색 조합 btn-outline btn-primary 등은 안 씁니다) */
 @utility btn-outline {
     &:not(.btn-primary, .btn-secondary, .btn-error, .btn-ghost) {
         border-color: color-mix(in oklab, var(--color-base-content) 15%, transparent);
@@ -242,7 +242,7 @@ dialog.modal .modal-box > .modal-action {
     }
 }
 
-/* kbd: daisyUI 기본은 키캡(테두리+아래 그림자) 룩이다. muted 배경 + muted-foreground 글씨에 테두리·그림자 없이. */
+/* kbd: daisyUI 기본은 키캡(테두리+아래 그림자) 룩입니다. muted 배경 + muted-foreground 글씨에 테두리·그림자 없이. */
 @utility kbd {
     height: 1.25rem;
     min-width: 1.25rem;

@@ -12,7 +12,7 @@ import {previewGallery, usePreviewStore} from "./previewStore";
 
 const close = (): void => usePreviewStore.setState({dcconInfo: null});
 
-/** 누른 디시콘의 정보 창을 연다 - 가린 디시콘은 공개 중에만 연다. */
+/** 누른 디시콘의 정보 창을 엽니다 - 가린 디시콘은 공개 중에만 엽니다. */
 export const openDcconInfo = (ev: MouseEvent<HTMLElement>): boolean => {
     const dccon = ev.target instanceof Element ? ev.target.closest<HTMLElement>(".written_dccon") : null;
     if (!dccon || isBlockedHidden(dccon)) return false;
@@ -22,7 +22,7 @@ export const openDcconInfo = (ev: MouseEvent<HTMLElement>): boolean => {
     return Boolean(code);
 };
 
-/** 목록의 디시콘을 우클릭하면 차단 버블을 연다 - 페이지 쪽 리스너가 받지 못하는 요소다. */
+/** 목록의 디시콘을 우클릭하면 차단 버블을 엽니다 - 페이지 쪽 리스너가 받지 못하는 요소입니다. */
 const openBlockBubble = (ev: MouseEvent<HTMLElement>): void => {
     const code = !ev.shiftKey && ev.target instanceof HTMLImageElement ? dcconCode(ev.target) : undefined;
     if (!code) return;
@@ -40,7 +40,7 @@ const ShopLink = ({href, children}: { href: string; children: string }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="text-link underline-offset-4 hover:underline">{children}</a>
 );
 
-/** 댓글, 본문의 디시콘을 눌렀을 때 그 디시콘이 든 패키지 정보를 보여 준다 (디시 '디시콘 보기' 창). */
+/** 댓글, 본문의 디시콘을 눌렀을 때 그 디시콘이 든 패키지 정보를 보여 줍니다 (디시 '디시콘 보기' 창). */
 export const DcconInfoPopup = ({code}: { code: string }) => {
     const [dccon, setDccon] = useState(() => dcconPackages.get(code) ?? null);
     const [sending, setSending] = useState(false);
@@ -73,7 +73,7 @@ export const DcconInfoPopup = ({code}: { code: string }) => {
 
     useEffect(() => {
         if (dccon) return;
-        // 닫거나 다른 디시콘을 누르면 요청을 끊고 늦게 온 결과는 버린다.
+        // 닫거나 다른 디시콘을 누르면 요청을 끊고 늦게 온 결과는 버립니다.
         const controller = new AbortController();
         const {signal} = controller;
 
@@ -91,7 +91,7 @@ export const DcconInfoPopup = ({code}: { code: string }) => {
     const info = dccon?.info;
 
     return (
-        // 우클릭 버블은 이 창 밖(components/overlay/UserBubble.tsx)에 뜨므로, 버블이 떠 있는 동안은 바깥 클릭으로 닫지 않는다.
+        // 우클릭 버블은 이 창 밖(components/overlay/UserBubble.tsx)에 뜨므로, 버블이 떠 있는 동안은 바깥 클릭으로 닫지 않습니다.
         <ModalDialog onClose={close} className="sm:max-w-150" focusOnOpen="keyboard" disablePointerDismissal={bubble !== null}>
             <div className="flex items-center justify-between">
                 <DialogTitle>디시콘 정보</DialogTitle>
@@ -136,7 +136,7 @@ export const DcconInfoPopup = ({code}: { code: string }) => {
                 </div>
             </div>
 
-            {/* 우클릭하면 차단 버블 - 목록 높이를 미리 잡아 창이 커지지 않게 한다. */}
+            {/* 우클릭하면 차단 버블 - 목록 높이를 미리 잡아 창이 커지지 않게 합니다. */}
             <div className="grid max-h-105 grid-cols-[repeat(auto-fill,minmax(96px,1fr))] content-start gap-2 overflow-y-auto aria-busy:h-105 aria-busy:overflow-hidden"
                  aria-busy={!dccon} onContextMenu={openBlockBubble}>
                 {dccon
@@ -145,7 +145,7 @@ export const DcconInfoPopup = ({code}: { code: string }) => {
                     : Array.from({length: 30}, (_, index) => <span key={index} className="aspect-square w-full skeleton"/>)}
             </div>
 
-            {/* 이 창 안에 그려야 확인 창을 누를 때 이 창이 바깥 클릭으로 닫히지 않는다. */}
+            {/* 이 창 안에 그려야 확인 창을 누를 때 이 창이 바깥 클릭으로 닫히지 않습니다. */}
             {confirming && info && (
                 <ConfirmDialog title="디시콘을 추가할까요?" confirmLabel="추가"
                                onConfirm={() => void addDccon(info.package_idx)} onClose={() => setConfirming(false)}/>

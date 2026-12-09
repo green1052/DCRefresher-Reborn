@@ -19,7 +19,7 @@ interface Page {
     state: PageState | null;
 }
 
-/** 활성 탭이 디시 갤러리면 탭과 갤러리 id - tabs 권한이 없어 url은 디시 탭에서만 보인다. */
+/** 활성 탭이 디시 갤러리면 탭과 갤러리 id - tabs 권한이 없어 url은 디시 탭에서만 보입니다. */
 const findPage = async (): Promise<Page | null> => {
     const [tab] = await browser.tabs.query({active: true, currentWindow: true});
     const url = tab?.url ? URL.parse(tab.url) : null;
@@ -30,14 +30,14 @@ const findPage = async (): Promise<Page | null> => {
     return {tabId: tab.id, gallery, state};
 };
 
-// openOptionsPage는 이미 열린 옵션 탭이 있으면 그 탭으로 간다.
+// openOptionsPage는 이미 열린 옵션 탭이 있으면 그 탭으로 갑니다.
 const openOptions = async (): Promise<void> => {
     await browser.runtime.openOptionsPage();
     window.close();
 };
 
 
-/** 토글 이름. 콘텐츠 번들에 두지 않으려고 팝업이 모듈 표시 문구(features/<id>/labels.ts의 toggles)에서 찾는다. */
+/** 토글 이름. 콘텐츠 번들에 두지 않으려고 팝업이 모듈 표시 문구(features/<id>/labels.ts의 toggles)에서 찾습니다. */
 const toggleLabel = ({module, id}: PageAction): string =>
     features.find((feature) => feature.id === module)?.labels.toggles?.[id] ?? id;
 
@@ -63,13 +63,13 @@ const ToggleRow = ({label, desc, checked, onChange}: {
     </label>
 );
 
-/** toggled: 팝업에서 모듈 on/off를 저장한 횟수. 0이면 처음 물은 상태(initial) 그대로다. */
+/** toggled: 팝업에서 모듈 on/off를 저장한 횟수. 0이면 처음 물은 상태(initial) 그대로입니다. */
 function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled: number }) {
     const blocks = useBlocksStore((state) => state.entries);
     const memos = useMemosStore((state) => state.memos);
     const [state, setState] = useState(initial);
 
-    // 모듈을 끄면 탭의 모듈도 멈추므로 저장 뒤에 다시 묻는다 - 늦게 온 이전 응답은 버린다.
+    // 모듈을 끄면 탭의 모듈도 멈추므로 저장 뒤에 다시 묻습니다 - 늦게 온 이전 응답은 버립니다.
     useEffect(() => {
         if (toggled === 0) return;
         let current = true;
@@ -86,7 +86,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
         };
     }, [tabId, toggled]);
 
-    // 위 효과와 같이 늦게 온 이전 응답은 버린다. 빠르게 두 번 누르면 먼저 보낸 응답이 나중에 올 수 있다.
+    // 위 효과와 같이 늦게 온 이전 응답은 버립니다. 빠르게 두 번 누르면 먼저 보낸 응답이 나중에 올 수 있습니다.
     const latest = useRef(0);
     const act = (action: PageAction): void => {
         const id = ++latest.current;
@@ -111,7 +111,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
             </SectionTitle>
 
             {state === null && <p className="text-center text-xs text-base-content/60">페이지를 새로고침하면 이 페이지 설정이 나옵니다.</p>}
-            {/* 켜져 있는데 setup이 던진 모듈. 모듈 타일은 켜짐으로만 보여 왜 안 되는지 알 수 없다. */}
+            {/* 켜져 있는데 setup이 던진 모듈. 모듈 타일은 켜짐으로만 보여 왜 안 되는지 알 수 없습니다. */}
             {failed.length > 0 && (
                 <p className="mb-2 text-center text-xs text-error">
                     이 페이지에서 시작하지 못한 모듈: {failed.join(", ")}. 페이지를 새로고침해 보세요.
@@ -168,11 +168,11 @@ export function App() {
     const [loaded, setLoaded] = useState<{ page: Page | null; backupError: string; storeFailed: boolean } | null>(null);
     const [toggled, setToggled] = useState(0);
 
-    // 한 번에 그리기 전 읽기를 시작한다(useEffect는 한 프레임 늦다). 저장소 읽기가 실패하면 빈 목록이 저장된 목록처럼 보이므로 아예 그리지 않는다.
+    // 한 번에 그리기 전 읽기를 시작합니다(useEffect는 한 프레임 늦습니다). 저장소 읽기가 실패하면 빈 목록이 저장된 목록처럼 보이므로 아예 그리지 않습니다.
     useLayoutEffect(() => {
         void Promise.all([
             findPage().catch(() => null),
-            // 자동 백업 실패는 백업이 성공해야 지워지므로 켜져 있을 때만 한 줄로 알린다.
+            // 자동 백업 실패는 백업이 성공해야 지워지므로 켜져 있을 때만 한 줄로 알립니다.
             Promise.all([backupStorage.auto().getValue(), backupStorage.error().getValue()]).then(([auto, error]) => (auto ? error : "")).catch(() => ""),
             Promise.all([initBlocksStore(), initMemosStore(), initModulesStore()]).then(() => false, (e) => {
                 console.error(e);

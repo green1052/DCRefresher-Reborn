@@ -6,11 +6,11 @@ import {PlainButton} from "@/components/PlainButton";
 
 import {parseDate} from "./previewStore";
 
-/** 절대 시각 포매터. toLocaleString()은 부를 때마다 포매터를 새로 만들어, 댓글 수백 개를 다시 그릴 때 느리다. 브라우저 언어가 아니라 옵션 화면처럼 ko-KR으로 쓴다(상대 시각은 한국어). */
+/** 절대 시각 포매터. toLocaleString()은 부를 때마다 포매터를 새로 만들어, 댓글 수백 개를 다시 그릴 때 느립니다. 브라우저 언어가 아니라 옵션 화면처럼 ko-KR으로 씁니다(상대 시각은 한국어). */
 const ABSOLUTE = new Intl.DateTimeFormat("ko-KR", {year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"});
 const absoluteOf = (date: Date): string => (Number.isNaN(date.getTime()) ? "" : ABSOLUTE.format(date));
 
-/** 상대 시각 단위 (큰 것부터). 5초마다 댓글 수백 개가 다시 재므로 호출마다 만들지 않는다. */
+/** 상대 시각 단위 (큰 것부터). 5초마다 댓글 수백 개가 다시 재므로 호출마다 만들지 않습니다. */
 const RELATIVE_UNITS: [string, number][] = [
     ["년", 31_536_000_000],
     ["주", 604_800_000],
@@ -22,7 +22,7 @@ const RELATIVE_UNITS: [string, number][] = [
 
 const relative = (date: Date): string => {
     const diff = Date.now() - date.getTime();
-    // PC 시계가 조금 느리면 방금 단 댓글이 미래 시각이 된다. 1분 앞까지는 '방금 전'으로 보인다.
+    // PC 시계가 조금 느리면 방금 단 댓글이 미래 시각이 됩니다. 1분 앞까지는 '방금 전'으로 보입니다.
     if (Number.isNaN(diff) || diff < -60_000) return absoluteOf(date);
     if (diff < 3000) return "방금 전";
 
@@ -34,8 +34,8 @@ const relative = (date: Date): string => {
 };
 
 /**
- * TimeStamp들이 같이 쓰는 시계 - 댓글마다 타이머를 두면 댓글 수백 개가 저마다 다시 그려진다.
- * useSyncExternalStore라 글자가 바뀐 것만 다시 그려진다.
+ * TimeStamp들이 같이 쓰는 시계 - 댓글마다 타이머를 두면 댓글 수백 개가 저마다 다시 그려집니다.
+ * useSyncExternalStore라 글자가 바뀐 것만 다시 그려집니다.
  */
 const clockListeners = new Set<() => void>();
 let clockTimer = 0;
@@ -54,7 +54,7 @@ const subscribeClock = (listener: () => void): (() => void) => {
     };
 };
 
-/** ms마다 다시 그린다. 숨긴 탭에선 건너뛴다. */
+/** ms마다 다시 그립니다. 숨긴 탭에선 건너뜁니다. */
 export const useTick = (ms: number): void => {
     const [, force] = useState(0);
 
@@ -66,7 +66,7 @@ export const useTick = (ms: number): void => {
     }, [ms]);
 };
 
-/** 상대 시각. 누르면 절대 시각으로 바뀐다. 댓글과 글 머리의 작성 시각이 같이 쓴다. 키보드로도 누르게 버튼이다. */
+/** 상대 시각. 누르면 절대 시각으로 바뀝니다. 댓글과 글 머리의 작성 시각이 같이 씁니다. 키보드로도 누르게 버튼입니다. */
 export const TimeStamp = ({date, size = "1"}: { date: string; size?: "1" | "2" }) => {
     const parsed = parseDate(date);
     const [absolute, setAbsolute] = useState(false);

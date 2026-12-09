@@ -6,16 +6,16 @@ import meta from "./meta";
 const CONTROL_BUTTON = ".stealth_control_button";
 const TEMPORARY_STEALTH = "stlth";
 
-// 토글 상태는 CSS가 보는 <html>의 stlth 클래스 하나뿐이다. 버튼, 단축키, 팝업이 같이 읽는다.
+// 토글 상태는 CSS가 보는 <html>의 stlth 클래스 하나뿐입니다. 버튼, 단축키, 팝업이 같이 읽습니다.
 const isRevealed = (): boolean => document.documentElement.classList.contains(TEMPORARY_STEALTH);
 
-// 눈 아이콘(lucide-react 1.61의 eye, eye-off). 문구 하나, 아이콘 하나짜리 버튼에 컴포넌트 트리를 올리지 않게 여기는 React 없이 그린다.
+// 눈 아이콘(lucide-react 1.61의 eye, eye-off). 문구 하나, 아이콘 하나짜리 버튼에 컴포넌트 트리를 올리지 않게 여기는 React 없이 그립니다.
 const icon = (name: "eye" | "eye-off", paths: string): string =>
     `<svg data-icon="${name}" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const EYE = icon("eye", `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`);
 const EYE_OFF = icon("eye-off", `<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>`);
 
-/** 버튼 문구, 아이콘은 현재 상태가 아니라 누르면 할 동작을 보인다. */
+/** 버튼 문구, 아이콘은 현재 상태가 아니라 누르면 할 동작을 보입니다. */
 const render = (button: HTMLElement): void => {
     const shown = isRevealed();
     const label = Object.assign(document.createElement("span"), {textContent: shown ? "이미지 숨기기" : "이미지 보이기"});
@@ -31,14 +31,13 @@ const toggle = (): void => {
 };
 
 const createButton = (): void => {
-    // 죽은 인스턴스(파이어폭스 재주입)가 남긴 버튼은 리스너가 없어 갈아끼운다.
+    // 죽은 인스턴스(파이어폭스 재주입)가 남긴 버튼은 리스너가 없어 갈아끼웁니다.
     for (const element of document.querySelectorAll(CONTROL_BUTTON)) element.remove();
 
     const frame = Object.assign(document.createElement("div"), {className: CONTROL_BUTTON.slice(1)});
-    // 미리보기가 뒤 페이지를 inert로 막을 때 이 버튼은 남긴다 (preview/ui/Frame.tsx).
+    // 미리보기가 뒤 페이지를 inert로 막을 때 이 버튼은 남깁니다 (preview/ui/Frame.tsx).
     frame.dataset.refresherUi = "";
 
-    // 키보드로도 누를 수 있게 button으로 만든다.
     const button = Object.assign(document.createElement("button"), {type: "button", className: "button", id: "tempview"});
     render(button);
     button.addEventListener("click", toggle);
@@ -57,7 +56,7 @@ export default defineModule(meta, {
 
         document.documentElement.classList.add("refresherStealth");
 
-        // 광고까지 다 받는 load를 기다리면 한참 늦으므로 body가 생기자마자 만든다.
+        // 광고까지 다 받는 load를 기다리면 한참 늦으므로 body가 생기자마자 만듭니다.
         if (document.body) {
             createButton();
         } else {

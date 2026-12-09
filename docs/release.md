@@ -5,7 +5,7 @@
 1. develop에서 `package.json`의 `version`을 올리고 `chore(release): X.Y.Z`로 커밋합니다.
 2. release 브랜치에 develop을 머지 커밋(`Merge X.Y.Z into release`)으로 합치고 push합니다.
 
-release에 push하면 `.github/workflows/release.yml`이 CI를 통과했는지 보고 develop 쪽 커밋에 `X.Y.Z` 태그를 달아 zip을 GitHub 릴리즈에 올리고 Chrome 웹 스토어, Firefox Add-ons에 제출합니다(릴리즈 노트를 위해 develop 쪽에 태그). 태그가 이미 있으면 아무것도 하지 않습니다. 한 스토어가 실패해도 나머지는 끝까지 제출하므로 로그에서 실패한 스토어만 zip으로 다시 제출합니다. 릴리즈는 [IP, 밴 DB](#ip밴-db)를 만들지 않습니다.
+release에 push하면 `.github/workflows/release.yml`이 CI를 통과했는지 보고 develop 쪽 커밋에 `X.Y.Z` 태그를 달아 zip을 GitHub 릴리즈에 올리고 Chrome 웹 스토어, Firefox Add-ons에 제출합니다(릴리즈 노트를 위해 develop 쪽에 태그). 태그가 이미 있으면 아무것도 하지 않습니다. 한 스토어가 실패해도 나머지는 끝까지 제출하므로 로그에서 실패한 스토어만 zip으로 다시 제출합니다. 릴리즈는 [IP, 밴 DB](#ip-밴-db)를 만들지 않습니다.
 
 ## IP, 밴 DB
 

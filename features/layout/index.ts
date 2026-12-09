@@ -6,19 +6,19 @@ import meta, {type Ctx, HIDE_KEYS, HIDE_OPTIONS, fontFamilyOf} from "./meta";
 
 const COMPACT_KEYS = new Set<keyof Ctx["settings"]>(["forceCompact", "useCompactModeOnView"]);
 const PUSH_CLASS = "refresherPushToRight";
-/** <html>에 단다 - page.css의 모듈 규칙(스크롤바)이 모듈이 켜졌을 때만 적용되게 한다. */
+/** <html>에 답니다 - page.css의 모듈 규칙(스크롤바)이 모듈이 켜졌을 때만 적용되게 합니다. */
 const ROOT_CLASS = "refresherLayout";
 const HIDE_STYLE_ID = "refresher-layout-hide";
 const HIDE_SET = new Set<string>([...HIDE_KEYS, "pushToRight"]);
 const FONT_STYLE_ID = "refresher-fonts";
 const FONT_KEYS = new Set<keyof Ctx["settings"]>(["customFonts", "changeDCFont", "bodyFontSize"]);
 
-// changeDCFont가 켜졌을 때 폰트를 바꿀 디시 요소. :root 접두사로 명시도를 올려 디시 규칙을 이긴다.
+// changeDCFont가 켜졌을 때 폰트를 바꿀 디시 요소. :root 접두사로 명시도를 올려 디시 규칙을 이깁니다.
 const DC_FONT_TARGETS = ["body", "button", "input", "textarea", "select", ".gall_list", ".view_content_wrap", ".view_comment div", ".btn_cmt_open", ".btn_cmt_close"]
     .map((selector) => `:root ${selector}`)
     .join(", ");
 
-// 디시콘 샵은 본문 영역이 .right_content라서 컴팩트 규칙이 사이드바로 판단해 숨긴다.
+// 디시콘 샵은 본문 영역이 .right_content라서 컴팩트 규칙이 사이드바로 판단해 숨깁니다.
 const isDcconShop = location.hostname === "dccon.dcinside.com";
 
 /** narrow: 창 폭이 기준(activePixel)보다 좁은지. */
@@ -29,12 +29,12 @@ const applyCompact = (ctx: Ctx, narrow: boolean): void => {
     document.documentElement.classList.toggle("refresherCompact", useCompact);
 };
 
-/** 쓴 <style>을 떼는 정리 함수를 돌려준다 (writeStyle이 같은 요소를 이어 쓰므로 몇 번을 불러도 같다). */
+/** 쓴 <style>을 떼는 정리 함수를 돌려줍니다 (writeStyle이 같은 요소를 이어 쓰므로 몇 번을 불러도 같습니다). */
 const applyHide = (ctx: Ctx): (() => void) => {
-    // 공지 모아보기(?exception_mode=notice)에서는 공지를 숨기지 않는다 (디시 공지도).
+    // 공지 모아보기(?exception_mode=notice)에서는 공지를 숨기지 않습니다 (디시 공지도).
     const noticePage = queryString("exception_mode") === "notice";
 
-    // 선택자마다 규칙을 따로 둔다. 하나로 합치면 :has 등을 모르는 브라우저가 규칙 전체를 버린다.
+    // 선택자마다 규칙을 따로 둡니다. 하나로 합치면 :has 등을 모르는 브라우저가 규칙 전체를 버립니다.
     const removeHideStyle = writeStyle(HIDE_STYLE_ID, HIDE_KEYS
         .filter((key) => ctx.settings[key] && !(noticePage && (key === "removeNotice" || key === "removeDCNotice")))
         .map((key) => `${HIDE_OPTIONS[key].selector} { display: none !important; }`)
@@ -48,7 +48,7 @@ const applyHide = (ctx: Ctx): (() => void) => {
 const fontCss = (ctx: Ctx, fonts: string): string => {
     const size = ctx.settings.bodyFontSize;
 
-    // 확장 UI(shadow DOM)엔 선택자가 닿지 않으므로 상속되는 커스텀 속성으로 넘긴다 (assets/styles/tailwind.css, features/preview/overlay.css).
+    // 확장 UI(shadow DOM)엔 선택자가 닿지 않으므로 상속되는 커스텀 속성으로 넘깁니다 (assets/styles/tailwind.css, features/preview/overlay.css).
     const css = [`:root { --refresher-font: ${fonts}; --refresher-preview-font-size: ${size + 2}px; }`];
 
     if (ctx.settings.changeDCFont) {
@@ -58,7 +58,7 @@ const fontCss = (ctx: Ctx, fonts: string): string => {
     return css.join("\n");
 };
 
-/** 폰트 이름이 비어 있으면(끄기) 쓰지 않는다. 쓴 <style>을 떼는 정리 함수를 돌려준다. */
+/** 폰트 이름이 비어 있으면(끄기) <style>을 쓰지 않습니다. */
 const applyFont = (ctx: Ctx): (() => void) | undefined => {
     const fonts = fontFamilyOf(ctx.settings.customFonts);
     return fonts ? writeStyle(FONT_STYLE_ID, fontCss(ctx, fonts)) : undefined;
@@ -69,17 +69,17 @@ export default defineModule(meta, {
         let removeHideStyle: (() => void) | undefined;
         let removeFontStyle: (() => void) | undefined;
         ctx.onRevoke(() => {
-            // 폭 감시는 모듈을 멈출 때 ctx.signal로 이미 풀렸다 (watchWidth).
+            // 폭 감시는 모듈을 멈출 때 ctx.signal로 이미 풀렸습니다 (watchWidth).
             removeHideStyle?.();
             removeFontStyle?.();
 
             document.documentElement.classList.remove("refresherCompact", PUSH_CLASS, ROOT_CLASS);
         });
 
-        // 창 폭 감시. 기준이 바뀌면 새로 건다.
+        // 창 폭 감시. 기준이 바뀌면 새로 겁니다.
         let width: { query: MediaQueryList; watch: AbortController } | undefined;
         const compact = (): void => applyCompact(ctx, width?.query.matches === true);
-        /** 창 폭이 기준(activePixel)을 넘나들 때만 다시 맞춘다 - resize는 창 크기를 바꾸는 동안 수십 번 온다. */
+        /** 창 폭이 기준(activePixel)을 넘나들 때만 다시 맞춥니다 - resize는 창 크기를 바꾸는 동안 수십 번 옵니다. */
         const watchWidth = (): void => {
             width?.watch.abort();
             width = {query: window.matchMedia(`(max-width: ${ctx.settings.activePixel}px)`), watch: new AbortController()};

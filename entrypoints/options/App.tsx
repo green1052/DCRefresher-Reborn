@@ -18,11 +18,11 @@ import {MemoTab} from "./tabs/MemoTab";
 import {useOptionsStore} from "./optionsStore";
 import {ShortcutTab} from "./tabs/ShortcutTab";
 
-// 디시콘 비는 드물게 열리므로 옵션 페이지를 열 때 같이 불러오지 않는다.
-// preact에는 lazy/Suspense가 없어 불러오는 동안 null을 그리는 얇은 대체물을 쓴다.
+// 디시콘 비는 드물게 열리므로 옵션 페이지를 열 때 같이 불러오지 않습니다.
+// preact에는 lazy/Suspense가 없어 불러오는 동안 null을 그리는 얇은 대체물을 씁니다.
 let DcconRainComponent: ComponentType | undefined;
 const DcconRain = () => {
-    // 함수 컴포넌트를 그대로 넘기면 갱신 함수로 실행해 버리니 값으로 감싼다.
+    // 함수 컴포넌트를 그대로 넘기면 갱신 함수로 실행해 버리니 값으로 감쌉니다.
     const [Component, setComponent] = useState<ComponentType | undefined>(() => DcconRainComponent);
     useEffect(() => {
         if (!DcconRainComponent) {
@@ -55,7 +55,7 @@ const LOGO_URL = browser.runtime.getURL("/icons/128.png");
 
 const VERSION = browser.runtime.getManifest().version + (import.meta.env.DEV ? "-dev" : "");
 
-/** 현재 탭은 location.hash에 둬서 새로고침하거나 링크를 공유해도 유지되게 한다. */
+/** 현재 탭은 location.hash에 둬서 새로고침하거나 링크를 공유해도 유지되게 합니다. */
 const readHash = (): string => {
     const id = location.hash.slice(1);
     return TABS.some((tab) => tab.id === id) ? id : TABS[0]!.id;
@@ -73,7 +73,7 @@ const Sidebar = ({tab, onSelect}: {
     <div className="flex w-full shrink-0 flex-col gap-4 border-r p-4 md:sticky md:top-0 md:h-screen md:w-60">
         <div className="flex items-center gap-3 px-2">
             <img src={LOGO_URL} alt="" width={36} height={36} className="rounded-md"/>
-            {/* h1은 본문의 탭 제목 하나만 둔다. 모양만 제목으로 그린다. */}
+            {/* h1은 본문의 탭 제목 하나만 둡니다. 모양만 제목으로 그립니다. */}
             <p className="font-bold">DCRefresher Reborn</p>
         </div>
 
@@ -105,12 +105,12 @@ export function App() {
     const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
     useEffect(() => {
-        // 열 때 100번 중 1번(1%)은 디시콘 비 이스터에그가 뜬다.
+        // 열 때 100번 중 1번은 디시콘 비 이스터에그가 뜹니다.
         if (Math.random() < 0.01) useOptionsStore.getState().startRain();
     }, []);
 
     useEffect(() => {
-        // 읽기 전이나 읽기에 실패한 채 그리면 빈 목록에서 고친 결과(전체 삭제, 추가, 가져오기)가 저장된 목록을 덮으므로 탭을 그리지 않는다.
+        // 읽기 전이나 읽기에 실패한 채 그리면 빈 목록에서 고친 결과(전체 삭제, 추가, 가져오기)가 저장된 목록을 덮으므로 탭을 그리지 않습니다.
         Promise.all([initBlocksStore(), initMemosStore(), initModulesStore()]).then(
             () => setStatus("ready"),
             (e) => {
@@ -124,13 +124,13 @@ export function App() {
         <div className="flex min-h-screen flex-col md:flex-row">
             <ExtensionPageVars/>
             <Sidebar tab={current.id} onSelect={(id) => (location.hash = id)}/>
-            {/* 누를 때마다 새로 마운트해 무작위 배치와 끝내는 타이머를 처음부터 다시 건다. */}
+            {/* 누를 때마다 새로 마운트해 무작위 배치와 끝내는 타이머를 처음부터 다시 겁니다. */}
             {rain > 0 && <DcconRain key={rain}/>}
             <Notice message={notice} onClose={() => useOptionsStore.setState({notice: null})}/>
             <ToastHost/>
 
             <div className="min-w-0 grow px-4 py-8 md:px-8">
-                {/* 탭마다 새로 마운트해 들어오는 애니메이션을 다시 건다 - 포커스도 이 탭으로 돌아온다. */}
+                {/* 탭마다 새로 마운트해 들어오는 애니메이션을 다시 겁니다 - 포커스도 이 탭으로 돌아옵니다. */}
                 <div key={current.id} className="tab-enter mx-auto max-w-220 outline-none" tabIndex={-1}>
                     <h1 className="mb-6 text-2xl font-bold">{current.label}</h1>
                     {status === "failed"

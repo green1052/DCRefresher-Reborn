@@ -1,22 +1,22 @@
-/* 컴팩트 모드(html.refresherCompact): 디시 1160px 고정폭 레이아웃을 창 폭에 맞춘다 - 고정폭은 auto로 풀고 사이드바, 큰 머리글, 광고는 숨긴다. */
+/* 컴팩트 모드(html.refresherCompact): 디시 1160px 고정폭 레이아웃을 창 폭에 맞춥니다 - 고정폭은 auto로 풀고 사이드바, 큰 머리글, 광고는 숨깁니다. */
 .refresherCompact {
     /* 머리글, 최근 방문 줄, 본문이 같이 쓰는 최대 폭. */
     --refresher-compact-width: 1000px;
 
-    /* 스크롤바가 없는 짧은 페이지도 긴 페이지와 가운데 위치가 같아지게 한다. */
+    /* 스크롤바가 없는 짧은 페이지도 긴 페이지와 가운데 위치가 같아지게 합니다. */
     scrollbar-gutter: stable;
 
-    /* 갤 메인 계열 페이지는 분류 상자가 1050px로 고정되어 있어서 디시의 본문 폭을 사용한다. */
+    /* 갤 메인 계열 페이지는 분류 상자가 1050px로 고정되어 있어서 디시의 본문 폭을 사용합니다. */
     &:has(.dcwrap > #container > .category_listwrap) {
         --refresher-compact-width: 1050px;
 
-        /* 폭이 이보다 줄어들면 사이드바가 728px 왼쪽 칸과 겹친다. */
+        /* 폭이 이보다 줄어들면 사이드바가 728px 왼쪽 칸과 겹칩니다. */
         .dcwrap > #container {
             min-width: var(--refresher-compact-width) !important;
         }
     }
 
-    /* 페이지 전체 틀(#top.dcwrap)에 min-width 1515px가 걸려 있다. */
+    /* 페이지 전체 틀(#top.dcwrap)에 min-width 1515px가 걸려 있습니다. */
     &,
     body,
     .dcwrap {
@@ -31,7 +31,7 @@
         padding: 8px 12px !important;
     }
 
-    /* 숨기는 것: 머리글 로고, 파란 메뉴줄, 목록 위아래 상자, 창 폭에 맞춰 줄지 않는 광고. 날개 광고는 파일 끝에서 숨긴다. */
+    /* 숨기는 것: 머리글 로고, 파란 메뉴줄, 목록 위아래 상자, 창 폭에 맞춰 줄지 않는 광고. 날개 광고는 파일 끝에서 숨깁니다. */
     .dclogo,
     .gnb_bar,
     .dc_all,
@@ -39,19 +39,19 @@
     .minor_ranking_box,
     .issue_contentbox,
     .ad_bottom_list,
-    /* 더보기 버튼이 여는 상자는 마이너, 미니 갤에선 이 목록으로 숨고, 일반 갤에선 컴팩트 폭에서 항목이 겹친다. */
+    /* 더보기 버튼이 여는 상자는 마이너, 미니 갤에선 이 목록으로 숨고, 일반 갤에선 컴팩트 폭에서 항목이 겹칩니다. */
     .page_head button[onclick^="gt_toggle_issue"],
     ins.adsbygoogle,
     /* 글 보기 파워링크 광고 (min-width 970px). */
     .power_link,
-    /* 목록 위 840px 배너와 그 닫기 버튼 (창 폭에 맞춰 줄지 않는다). */
+    /* 목록 위 840px 배너와 그 닫기 버튼 (창 폭에 맞춰 줄지 않습니다). */
     #ad-layer,
     #ad-layer-closer {
         display: none !important;
     }
 
-    /* 오른쪽 위 링크 줄. 디시는 상자를 absolute로 띄우고 안의 목록을 float: left로 둔다. */
-    /* 상자만 static으로 내리면 목록이 왼쪽에 붙어 창 폭에 따라 떠다니므로 (#267) flex로 오른쪽에 붙인다. */
+    /* 오른쪽 위 링크 줄. 디시는 상자를 absolute로 띄우고 안의 목록을 float: left로 둡니다. */
+    /* 상자만 static으로 내리면 목록이 왼쪽에 붙어 창 폭에 따라 떠다니므로 (#267) flex로 오른쪽에 붙입니다. */
     .area_links {
         position: static !important;
         display: flex !important;
@@ -66,25 +66,25 @@
             position: static !important;
         }
 
-        /* 야간 모드 말풍선은 이 상자 기준으로 뜬다. static으로 풀리면 머리글 왼쪽 위로 튀어 나간다. */
+        /* 야간 모드 말풍선은 이 상자 기준으로 뜹니다. static으로 풀리면 머리글 왼쪽 위로 튀어 나갑니다. */
         > .darkmodebox {
             position: relative !important;
         }
 
-        /* 말풍선이 창 밖으로 넘치지 않게 오른쪽 끝에 맞추고, 꼬리는 야간모드 버튼 아래로 옮긴다. */
+        /* 말풍선이 창 밖으로 넘치지 않게 오른쪽 끝에 맞추고, 꼬리는 야간모드 버튼 아래로 옮깁니다. */
         .join_tip {
             right: 0 !important;
             left: auto !important;
 
             &::after {
-                /* '야간모드' 글자 위에 오도록 손으로 맞춘 값이다. 글꼴을 바꾸면 몇 픽셀 어긋난다. */
+                /* '야간모드' 글자 위에 오도록 손으로 맞춘 값입니다. 글꼴을 바꾸면 몇 픽셀 어긋납니다. */
                 right: 23px !important;
                 left: auto !important;
             }
         }
     }
 
-    /* 파란 검색 상자는 364px로 고정되어 있어서 500px 바깥 상자 안에서 왼쪽으로 정렬된다. */
+    /* 파란 검색 상자는 364px로 고정되어 있어서 500px 바깥 상자 안에서 왼쪽으로 정렬됩니다. */
     .wrap_search {
         position: relative !important;
         inset: auto !important;
@@ -101,7 +101,7 @@
         padding: 0 12px !important;
     }
 
-    /* 최근 방문 줄, .wrap_inner 없는 페이지(글쓰기, 갤 메인)의 본문, 푸터 두 줄(.info_policy, .copyright)도 머리글과 같은 최대 폭을 쓴다. */
+    /* 최근 방문 줄, .wrap_inner 없는 페이지(글쓰기, 갤 메인)의 본문, 푸터 두 줄(.info_policy, .copyright)도 머리글과 같은 최대 폭을 씁니다. */
     .visit_bookmark,
     .dcwrap > #container,
     .info_policy,
@@ -109,24 +109,24 @@
         max-width: var(--refresher-compact-width) !important;
     }
 
-    /* 목록의 .wrap_inner와 같은 좌우 여백 12px을 지정한다. */
+    /* 목록의 .wrap_inner와 같은 좌우 여백 12px을 지정합니다. */
     .dcwrap > #container {
         padding-inline: 12px !important;
     }
 
-    /* 디시 메인의 본문(.main_content)은 1000px로 고정되어 있어서 여백을 더하면 1000px 창에서 가로로 넘친다. */
+    /* 디시 메인의 본문(.main_content)은 1000px로 고정되어 있어서 여백을 더하면 1000px 창에서 가로로 넘칩니다. */
     .dcwrap > #container:has(> .main_content) {
         padding-inline: 0 !important;
     }
 
-    /* 위 12px만큼 디시의 안쪽 여백 68px을 줄여야 닉네임, 비밀번호, 자동입력 방지 칸이 한 줄에 표시된다. */
+    /* 위 12px만큼 디시의 안쪽 여백 68px을 줄여야 닉네임, 비밀번호, 자동입력 방지 칸이 한 줄에 표시됩니다. */
     @media (max-width: 1023px) {
         #write_wrap {
             padding-inline: 56px !important;
         }
     }
 
-    /* 디시 메인은 이 두 상자의 좌우 여백이 0이라서 최대 폭만 지정하면 왼쪽으로 정렬된다. */
+    /* 디시 메인은 이 두 상자의 좌우 여백이 0이라서 최대 폭만 지정하면 왼쪽으로 정렬됩니다. */
     .visit_bookmark,
     .dcwrap > #container {
         margin-inline: auto !important;
@@ -153,9 +153,9 @@
         width: auto !important;
     }
 
-    /* 목록: 사이드바를 빼고 목록이 폭을 다 쓴다. */
-    /* display: none 대신 visibility로 숨긴다. 사이드바 로그인 상자 안의 알림 창(#alarmList, #alarmConf)만 visibility를 되돌려 머리글 알림 버튼으로 열 수 있다 (#270). */
-    /* 갤러리 관리 페이지(.minor_uadmin_wrap)는 메뉴, 설정 칸에 같은 클래스를 쓰고, #top에 width1160이 없는 메인 계열 페이지는 고정 폭 상자가 사이드바 옆에 붙어 있어 둘 다 그대로 둔다. */
+    /* 목록: 사이드바를 빼고 목록이 폭을 다 씁니다. */
+    /* display: none 대신 visibility로 숨깁니다. 사이드바 로그인 상자 안의 알림 창(#alarmList, #alarmConf)만 visibility를 되돌려 머리글 알림 버튼으로 열 수 있습니다 (#270). */
+    /* 갤러리 관리 페이지(.minor_uadmin_wrap)는 메뉴, 설정 칸에 같은 클래스를 쓰고, #top에 width1160이 없는 메인 계열 페이지는 고정 폭 상자가 사이드바 옆에 붙어 있어 둘 다 그대로 둡니다. */
     .right_content:not(.minor_uadmin_wrap *, .dcwrap:not(.width1160) *) {
         position: absolute !important;
         width: 0 !important;
@@ -164,8 +164,8 @@
         visibility: hidden !important;
     }
 
-    /* 사이드바 기준 자리(오른쪽 위)는 화면 밖이므로 머리글 알림 버튼(alarmList의 'H')처럼 화면 가운데에 띄운다. */
-    /* 고정 위치라 사이드바의 overflow: hidden에 잘리지 않는다. */
+    /* 사이드바 기준 자리(오른쪽 위)는 화면 밖이므로 머리글 알림 버튼(alarmList의 'H')처럼 화면 가운데에 띄웁니다. */
+    /* 고정 위치라 사이드바의 overflow: hidden에 잘리지 않습니다. */
     :is(#alarmList, #alarmConf) {
         visibility: visible !important;
         position: fixed !important;
@@ -188,7 +188,7 @@
         font-size: 23px !important;
     }
 
-    /* 갤러리 제목 옆 링크(설정, 새로고침...)가 좁으면 두 줄이 되는데 머리가 37px 고정이라 밑줄을 덮는다. */
+    /* 갤러리 제목 옆 링크(설정, 새로고침...)가 좁으면 두 줄이 되는데 머리가 37px 고정이라 밑줄을 덮습니다. */
     .page_head {
         height: auto !important;
     }
@@ -204,7 +204,7 @@
         white-space: nowrap !important;
     }
 
-    /* 글 보기: 본문, 댓글 칸의 고정폭 float를 푼다. 폭을 줄일 수 없는 광고는 숨긴다. */
+    /* 글 보기: 본문, 댓글 칸의 고정폭 float를 풉니다. 폭을 줄일 수 없는 광고는 숨깁니다. */
     .writing_view_box,
     .write_div,
     .cmt_txtbox,
@@ -216,7 +216,7 @@
         float: none !important;
     }
 
-    /* 댓글 한 줄(닉네임 | 본문 | 작성 시간). 본문 칸의 float를 풀면 작성 시간이 다음 줄로 밀려 (#265) flex로 본문이 남는 폭만 쓰게 한다. */
+    /* 댓글 한 줄(닉네임 | 본문 | 작성 시간). 본문 칸의 float를 풀면 작성 시간이 다음 줄로 밀려 (#265) flex로 본문이 남는 폭만 쓰게 합니다. */
     :is(.cmt_info, .reply_info):has(> .fr) {
         display: flex !important;
         align-items: flex-start;
@@ -256,7 +256,7 @@
         height: auto !important;
     }
 
-    /* 댓글 입력: 닉네임 칸 옆에서 입력칸이 남는 폭을 다 쓴다. */
+    /* 댓글 입력: 닉네임 칸 옆에서 입력칸이 남는 폭을 다 씁니다. */
     .cmt_write_box {
         display: flex !important;
         gap: 12px !important;
@@ -269,15 +269,15 @@
         float: none !important;
     }
 
-    /* border-box로 바꾸면 여백, 테두리까지 78px 안에 들어가 입력칸이 작아지므로 원래 높이 106px로 다시 지정한다. */
+    /* border-box로 바꾸면 여백, 테두리까지 78px 안에 들어가 입력칸이 작아지므로 원래 높이 106px로 다시 지정합니다. */
     .cmt_txt_cont textarea {
         width: 100% !important;
         height: 106px !important;
         box-sizing: border-box !important;
     }
 
-    /* 글쓰기: float된 닉네임, 비밀번호 칸 아래로 내린다. 아니면 제목 안내 문구가 닉네임 칸을 덮는다. */
-    /* 디시가 728px로 고정해 두어서 좁은 글쓰기 상자 밖으로 나가고 페이지가 가로로 넘친다. 넓을 때는 원래 폭을 지킨다. */
+    /* 글쓰기: float된 닉네임, 비밀번호 칸 아래로 내립니다. 아니면 제목 안내 문구가 닉네임 칸을 덮습니다. */
+    /* 디시가 728px로 고정해 두어서 좁은 글쓰기 상자 밖으로 나가고 페이지가 가로로 넘칩니다. 넓을 때는 원래 폭을 지킵니다. */
     .input_write_tit {
         float: none !important;
         clear: both !important;
@@ -285,8 +285,8 @@
         max-width: 728px !important;
     }
 
-    /* 말머리 목록은 float에 max-width 930px라서 좁은 글쓰기 상자에서는 라벨 옆에 들어가지 못하고 아래로 떨어진다. 라벨 오른쪽 폭 안에서 줄바꿈되게 한다. */
-    /* 상자의 min-width 715px도 좁은 창에서 글쓰기 상자를 넘치게 해서 함께 푼다. */
+    /* 말머리 목록은 float에 max-width 930px라서 좁은 글쓰기 상자에서는 라벨 옆에 들어가지 못하고 아래로 떨어집니다. 라벨 오른쪽 폭 안에서 줄바꿈되게 합니다. */
+    /* 상자의 min-width 715px도 좁은 창에서 글쓰기 상자를 넘치게 해서 함께 풉니다. */
     .write_subject {
         display: inline-flex !important;
         min-width: 0 !important;
@@ -303,14 +303,14 @@
         max-width: none !important;
     }
 
-    /* 입력칸도 702px(+좌우 여백 12px)로 고정되어 있어서 감싼 상자만 줄이면 그 안에서 그대로 넘친다. */
+    /* 입력칸도 702px(+좌우 여백 12px)로 고정되어 있어서 감싼 상자만 줄이면 그 안에서 그대로 넘칩니다. */
     #subject {
         width: 100% !important;
         box-sizing: border-box !important;
     }
 
-    /* 디시가 HTML 체크박스를 도구줄 왼쪽에서 940px 떨어진 위치에 고정해 두어서 폭이 좁은 편집기에서는 편집기 영역을 벗어난다. */
-    /* 절대 위치로 오른쪽 끝에 두면 좁은 창에서 다른 버튼과 겹치므로, 첫 줄 오른쪽에 float해 다른 버튼이 그 앞에서 줄바꿈되게 한다. */
+    /* 디시가 HTML 체크박스를 도구줄 왼쪽에서 940px 떨어진 위치에 고정해 두어서 폭이 좁은 편집기에서는 편집기 영역을 벗어납니다. */
+    /* 절대 위치로 오른쪽 끝에 두면 좁은 창에서 다른 버튼과 겹치므로, 첫 줄 오른쪽에 float해 다른 버튼이 그 앞에서 줄바꿈되게 합니다. */
     .note-btn-group:has(> .note-btn #chk_html) {
         float: right !important;
     }
@@ -319,14 +319,14 @@
         position: static !important;
     }
 
-    /* AI 이미지 입력 칸은 885px로 고정되어 있어서 폭이 좁은 편집기에서는 영역을 벗어난다. 123px은 등록 버튼과 닫기 버튼이 차지하는 폭이다. */
+    /* AI 이미지 입력 칸은 885px로 고정되어 있어서 폭이 좁은 편집기에서는 영역을 벗어납니다. 123px은 등록 버튼과 닫기 버튼이 차지하는 폭입니다. */
     .ai_easy_box .ipt_box {
         width: calc(100% - 123px) !important;
     }
 }
 
-/* 목록 양옆 날개 광고 - 목록 상자 가운데에서 780px씩 떨어져 있어 좁은 창(컴팩트)에선 밖으로 나가고, 목록 상자를 넓히면(본문 영역 확장) 창 밖으로 밀려 가로 스크롤이 생긴다. */
-/* 왼쪽 날개 광고(.stickyunit) - setup(document_start) 때는 아직 파싱 전이라 JS로 찾으면 놓친다. */
+/* 목록 양옆 날개 광고 - 목록 상자 가운데에서 780px씩 떨어져 있어 좁은 창(컴팩트)에선 밖으로 나가고, 목록 상자를 넓히면(본문 영역 확장) 창 밖으로 밀려 가로 스크롤이 생깁니다. */
+/* 왼쪽 날개 광고(.stickyunit) - setup(document_start) 때는 아직 파싱 전이라 JS로 찾으면 놓칩니다. */
 :is(.refresherCompact, .refresherPushToRight) :is(.stickyunit, [class*="ad_left_wing"]) {
     display: none !important;
 }
@@ -349,8 +349,8 @@
 }
 
 /* 페이지 스크롤바도 미리보기처럼 연하게. 폭은 브라우저 기본(auto). 모듈이 켜져 있을 때만 (<html>의 refresherLayout, index.ts).
-   루트 스크롤바는 커스텀 색을 쓰면 클래식으로 강제되고 투명 트랙 아래론 창 배경(검정)이 비치므로 트랙은 페이지 배경색으로 칠한다.
-   shortcut: 디시 야간모드에선 흰 트랙이 티가 난다, 밝은 트랙 규칙이 필요해지면 color-scheme 기반으로 분기할 것 */
+   루트 스크롤바는 커스텀 색을 쓰면 클래식으로 강제되고 투명 트랙 아래론 창 배경(검정)이 비치므로 트랙은 페이지 배경색으로 칠합니다.
+   shortcut: 디시 야간모드에서는 흰 트랙이 티가 납니다. 밝은 트랙 규칙이 필요해지면 color-scheme 기반으로 분기할 것 */
 html.refresherLayout {
     scrollbar-color: rgb(0 0 0 / 25%) #fff;
     scrollbar-width: auto;

@@ -7,17 +7,17 @@ import {isRecord} from "@/utils/misc";
 
 import type {ModuleDefinition, SettingSchema} from "./types";
 
-/** 모듈 on/off. 저장값이 boolean이 아니면(가져온 설정의 "false" 문자열 등) defaultEnable을 따른다. 콘텐츠, 배경, 옵션이 모두 이 함수로 판단한다. */
+/** 저장값이 boolean이 아니면(가져온 설정의 "false" 문자열 등) defaultEnable을 따릅니다. 콘텐츠, 배경, 옵션이 모두 이 함수로 판단합니다. */
 export const isModuleEnabled = (def: Pick<ModuleDefinition, "id" | "defaultEnable">, enables: Record<string, unknown>): boolean => {
     const value = enables[def.id];
     return typeof value === "boolean" ? value : def.defaultEnable ?? true;
 };
 
-/** 스키마의 기본값. order는 복사해 돌려주므로 받은 쪽이 고쳐도 스키마는 그대로다. */
+/** order는 복사해 돌려주므로 받은 쪽이 고쳐도 스키마는 그대로입니다. */
 export const defaultValue = (schema: SettingSchema): SettingValue => (schema.type === "order" ? [...schema.default] : schema.default);
 
 /**
- * 저장값을 스키마에 맞춘다. 타입이 틀리면 기본값, range는 step 단위로 맞춰 min~max로 자르고(가져온 설정의 소수 등을 바로잡는다), order는 없거나 겹친 항목을 빼고 새 항목을 덧붙인다.
+ * 저장값을 스키마에 맞춥니다. 타입이 틀리면 기본값, range는 step 단위로 맞춰 min~max로 자르고(가져온 설정의 소수 등을 바로잡음), order는 없거나 겹친 항목을 빼고 새 항목을 덧붙입니다.
  */
 export const normalizeSetting = (schema: SettingSchema, value: unknown): SettingValue => {
     switch (schema.type) {
@@ -37,7 +37,7 @@ export const normalizeSetting = (schema: SettingSchema, value: unknown): Setting
                 : schema.default;
         case "order": {
             const itemKeys = new Set(Object.keys(schema.items));
-            // 가져온 값에 같은 항목이 두 번 있으면 배지가 두 번 그려지므로 첫 자리만 남긴다.
+            // 가져온 값에 같은 항목이 두 번 있으면 배지가 두 번 그려지므로 첫 자리만 남깁니다.
             const stored = [...new Set((Array.isArray(value) ? value : schema.default).filter(
                 (key): key is string => typeof key === "string" && itemKeys.has(key)
             ))];
@@ -52,12 +52,12 @@ export const normalizeSetting = (schema: SettingSchema, value: unknown): Setting
 /** 저장소의 모듈 on/off 값. 없거나 모양이 다르면 빈 객체(모두 defaultEnable). */
 export const enablesOf = (stored: unknown): Record<string, unknown> => (isRecord(stored) ? stored : {});
 
-/** 저장된 모듈 on/off 기록. 설정까지 함께 읽을 때는 readModuleStorage. */
+/** 설정까지 함께 읽을 때는 readModuleStorage. */
 export const readEnables = async (): Promise<Record<string, unknown>> => enablesOf(await storage.getItem(MODULES_KEY));
 
 /**
- * 저장소의 모듈 설정을 스키마에 맞춘다. 없거나 모양이 다르면 기본값.
- * 옵션 스토어, 콘텐츠 레지스트리, 배경이 같은 값을 보도록 모두 이 함수를 쓴다.
+ * 저장소의 모듈 설정을 스키마에 맞춥니다. 없거나 모양이 다르면 기본값.
+ * 옵션 스토어, 콘텐츠 레지스트리, 배경이 같은 값을 보도록 모두 이 함수를 씁니다.
  */
 export const settingsOf = (def: Pick<ModuleDefinition, "settings">, stored: unknown): Record<string, SettingValue> => {
     const values = isRecord(stored) ? stored : {};
@@ -65,9 +65,9 @@ export const settingsOf = (def: Pick<ModuleDefinition, "settings">, stored: unkn
 };
 
 /**
- * 모듈 on/off와 주어진 모듈들의 설정을 한 번의 storage.local.get으로 읽는다. 모듈마다 따로 읽으면 왕복이 모듈 수만큼 쌓인다.
- * 항목(defineItem)은 만드는 순간 키마다 한 번 더 읽으므로 키로 읽는다 (core/storage/items.ts). 설정은 저장소 값 그대로다 (settingsOf로 맞춘다).
- * 콘텐츠 레지스트리, 배경 모듈이 같이 쓴다.
+ * 모듈 on/off와 주어진 모듈들의 설정을 한 번의 storage.local.get으로 읽습니다. 모듈마다 따로 읽으면 왕복이 모듈 수만큼 쌓입니다.
+ * 항목(defineItem)은 만드는 순간 키마다 한 번 더 읽으므로 키로 읽습니다 (core/storage/items.ts). 설정은 저장소 값 그대로입니다 (settingsOf로 맞춥니다).
+ * 콘텐츠 레지스트리, 배경 모듈이 같이 씁니다.
  */
 export const readModuleStorage = async (ids: readonly string[]): Promise<{ enables: Record<string, unknown>; settings: Map<string, unknown> }> => {
     const items = await readItems([MODULES_KEY, ...ids.map(moduleSettingsKey)]);

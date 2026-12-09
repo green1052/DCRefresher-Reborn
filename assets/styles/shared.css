@@ -1,9 +1,9 @@
 /*
  * 디시 페이지(page.css)와 오버레이(shadow DOM)가 같이 쓰는 규칙. 서로 다른 문서라 CSS를 나눠 쓸 수 없어 Tailwind 유틸리티로 정의해 두고
- * 쓰는 파일이 @reference로 가져와 @apply한다. @reference는 아무것도 출력하지 않아 디시 페이지에 Tailwind 유틸리티가 들어가지 않는다.
+ * 쓰는 파일이 @reference로 가져와 @apply합니다. @reference는 아무것도 출력하지 않아 디시 페이지에 Tailwind 유틸리티가 들어가지 않습니다.
  */
 
-/* 차단 흐리게 (block 모듈의 흐리게 처리, userinfo의 깡계 흐리게). 강도는 block 모듈이 <html>에 거는 변수다. */
+/* 차단 흐리게(block 모듈)와 깡계 흐리게(userinfo 모듈). 강도는 block 모듈이 <html>에 거는 변수입니다. */
 @utility refresher-blurred {
     filter: blur(var(--refresher-blur, 5px));
     opacity: 0.5;
@@ -11,9 +11,9 @@
 }
 
 /*
- * 흐림과 반투명을 함께 푼다. 반투명만 남으면 가려진 글인지 알아보기 어렵다.
- * 포커스는 focus-visible만 본다. 클릭한 링크에 남은 포커스로 계속 보이면 안 된다.
- * 가린 것 자체가 포커스를 받기도 한다 (미리보기 본문 디시콘, markPressable).
+ * 흐림과 반투명을 함께 풉니다. 반투명만 남으면 가려진 글인지 알아보기 어렵습니다.
+ * 포커스는 focus-visible만 봅니다. 클릭한 링크에 남은 포커스로 계속 보이면 안 됩니다.
+ * 가린 것 자체가 포커스를 받기도 합니다 (미리보기 본문 디시콘, markPressable).
  */
 @utility refresher-blur-reveal {
     &:is(:hover, :focus-visible, :has(:focus-visible)) {
@@ -23,8 +23,7 @@
 }
 
 /*
- * 스텔스 모드: 댓글 디시콘, 글자콘을 가려 두고 마우스를 올리면 보인다. 가리는 값과 안내 문구는 features/stealth/page.css가 <html>에 거는 변수다.
- * 안내 문구 테두리 색은 --refresher-dccon-cover-border로 준다.
+ * 스텔스 모드: 댓글 디시콘, 글자콘을 가려 두고 마우스를 올리면 보입니다. 가리는 값과 안내 문구는 features/stealth/page.css가 <html>에 거는 변수입니다.
  */
 @utility refresher-dccon-cover {
     position: relative;

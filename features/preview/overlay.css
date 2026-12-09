@@ -9,47 +9,47 @@
 
 .refresher-html {
     word-break: break-word;
-    /* 본문 HTML은 class를 남겨 shadow 안의 Tailwind 유틸리티를 쓸 수 있다. contain으로 가둬 가짜 창이 창 머리, 댓글을 덮지 못하게 한다. */
+    /* 본문 HTML은 class를 남겨 shadow 안의 Tailwind 유틸리티를 쓸 수 있습니다. contain으로 가둬 가짜 창이 창 머리, 댓글을 덮지 못하게 합니다. */
     contain: layout paint;
 
-    /* 디시 다크모드는 본문 상자를 통째로 반전 필터로 뒤집는다(dark.css의 .darkmode .write_div). 미리보기도 똑같이 뒤집어야 인라인 color:#000000이 검은 배경에 남지 않는다 (#275). */
+    /* 디시 다크모드는 본문 상자를 통째로 반전 필터로 뒤집습니다(dark.css의 .darkmode .write_div). 미리보기도 똑같이 뒤집어야 인라인 color:#000000이 검은 배경에 남지 않습니다 (#275). */
     .dark & {
-        /* 테마 글자색(밝음)을 물려받으면 뒤집혀 검어진다. 검정을 넣어 뒤집히면 흰 글자가 된다. */
+        /* 테마 글자색(밝음)을 물려받으면 뒤집혀 검어집니다. 검정을 넣어 뒤집히면 흰 글자가 됩니다. */
         color: #000;
         filter: invert(1);
 
-        /* 안의 미디어는 다시 뒤집어 원래 색으로 (dark.css가 write_div의 img, video, iframe, embed, object를 다시 뒤집는 것과 같다). */
+        /* 안의 미디어는 다시 뒤집어 원래 색으로 (dark.css가 write_div의 img, video, iframe, embed, object를 다시 뒤집는 것과 같습니다). */
         :is(img, video, iframe, embed, object) {
             filter: invert(1);
         }
 
-        /* 전체화면은 최상위층에 그려져 상자 반전을 벗어나 나가므로 재반전도 끈다 - 아니면 반전이 한 번만 남어 색이 뒤집힌다. */
+        /* 전체화면은 최상위층에 그려져 상자 반전을 벗어나 나가므로 재반전도 끕니다 - 아니면 반전이 한 번만 남아 색이 뒤집힙니다. */
         :is(img, video, iframe, embed, object):fullscreen {
             filter: none;
         }
 
-        /* 글자콘 상자 - dark.css가 .writing_view_box .coment_dccon_txt를 다시 뒤집는 것과 같다. */
+        /* 글자콘 상자 - dark.css가 .writing_view_box .coment_dccon_txt를 다시 뒤집는 것과 같습니다. */
         .coment_dccon_txt {
             filter: invert(1);
         }
 
-        /* 첨부 이미지 번호 표지도 다시 뒤집어 검은 바탕 흰 글자를 유지한다. */
+        /* 첨부 이미지 번호 표지도 다시 뒤집어 검은 바탕 흰 글자를 유지합니다. */
         .refresher-imgnum::before {
             filter: invert(1);
         }
 
-        /* 링크색은 미리 뒤집어 반전 후 테마 링크색으로 보이게 한다 (dark.css는 링크 재반전을 주석처리해 그냥 뒤집힌 채로 둔다). */
+        /* 링크색은 미리 뒤집어 반전 후 테마 링크색으로 보이게 합니다 (dark.css는 링크 재반전을 주석처리해 그냥 뒤집힌 채로 둡니다). */
         a {
             color: rgb(from var(--link) calc(255 - r) calc(255 - g) calc(255 - b));
         }
     }
 
-    /* 지운 댓글의 회색 글자(Comment.tsx) - 미리 뒤집어 반전 후에도 본문용 회색으로 보인다. */
+    /* 지운 댓글의 회색 글자(Comment.tsx) - 미리 뒤집어 반전 후에도 본문용 회색으로 보입니다. */
     .dark &.text-base-content\/60 {
         color: color-mix(in oklab, var(--color-base-content) 40%, black);
     }
 
-    /* 최대 폭은 아래 * 규칙이 준다. */
+    /* 최대 폭은 아래 * 규칙이 줍니다. */
     :is(img, video, iframe, embed) {
         border: 0;
     }
@@ -58,33 +58,33 @@
         color: var(--link);
     }
 
-    /* 답글 멘션은 디시처럼 따로 한 줄 - 인라인이면 디시콘, 글자콘 아래 끝에 붙는다. */
+    /* 답글 멘션은 디시처럼 따로 한 줄 - 인라인이면 디시콘, 글자콘 아래 끝에 붙습니다. */
     .mention.deco {
         display: block;
         margin-bottom: 3px;
     }
 
-    /* 누르면 가리키는 댓글로 간다 (CommentList). */
+    /* 누르면 가리키는 댓글로 갑니다 (CommentList). */
     .mention {
         cursor: pointer;
     }
 
-    /* 인라인 width(본문 틀 900px, 표 등)가 창보다 넓어도 창 안에 들어오게 한다 (utils/sanitize.ts가 남긴 서식). */
+    /* 인라인 width(본문 틀 900px, 표 등)가 창보다 넓어도 창 안에 들어오게 합니다 (utils/sanitize.ts가 남긴 서식). */
     * {
         max-width: 100%;
     }
 
-    /* 디시는 본문 줄마다 <p>다. 브라우저 기본 문단 여백(1em)이 남으면 줄마다 빈 줄이 낀 것처럼 보인다 (미니 미리보기도 같다). */
+    /* 디시는 본문 줄마다 <p>입니다. 브라우저 기본 문단 여백(1em)이 남으면 줄마다 빈 줄이 낀 것처럼 보입니다 (미니 미리보기도 같습니다). */
     p {
         margin: 0;
     }
 
-    /* 링크 미리보기 카드 - 디시 og.css를 옮겼다. 디시는 인라인 style로도 주지만 utils/sanitize.ts가 표시, float, 넘침 속성을 지워, 지워지는 것만 여기서 다시 준다. */
+    /* 링크 미리보기 카드 - 디시 og.css를 옮겼습니다. 디시는 인라인 style로도 주지만 utils/sanitize.ts가 표시, float, 넘침 속성을 지워, 지워지는 것만 여기서 다시 줍니다. */
     a.og-wrap {
         display: inline-block;
         box-sizing: border-box;
         overflow: hidden;
-        /* 디시 본문 글자색. 흰 바탕은 인라인으로 남는다 - 다크 테마에서는 위의 상자 반전이 알아서 어둡게 뒤집는다. */
+        /* 디시 본문 글자색. 흰 바탕은 인라인으로 남습니다 - 다크 테마에서는 위의 상자 반전이 알아서 어둡게 뒤집습니다. */
         color: #333;
         text-decoration: none;
     }
@@ -120,10 +120,10 @@
 /* 미니 미리보기 본문도 같은 크기, 디시콘 높이 (layout 모듈의 본문 폰트 크기). */
 :is(.refresher-preview-contents, .refresher-mini-contents) {
     font-size: var(--refresher-preview-font-size, 15px);
-    /* 디시 본문(.writing_view_box)과 같다. */
+    /* 디시 본문(.writing_view_box)과 같습니다. */
     line-height: 1.5;
 
-    /* 본문 디시콘은 디시 common.css처럼 높이만 맞춘다 (보통 100px, 대왕콘 150px). */
+    /* 본문 디시콘은 디시 common.css처럼 높이만 맞춥니다 (보통 100px, 대왕콘 150px). */
     .written_dccon {
         height: 100px;
         vertical-align: top;
@@ -135,23 +135,23 @@
     }
 }
 
-/* 스텔스 모드(페이지의 html.refresherStealth)가 넘겨준 변수로 미리보기 미디어도 숨긴다 - 댓글 디시콘은 아래에서 따로 가린다. */
+/* 스텔스 모드(페이지의 html.refresherStealth)가 넘겨준 변수로 미리보기 미디어도 숨깁니다 - 댓글 디시콘은 아래에서 따로 가립니다. */
 .refresher-html:not([data-dccon]) :is(img, video, embed, iframe, image) {
     display: var(--refresher-stealth-media, inline);
 }
 
-/* 위 스텔스 규칙(0,2,1)과 명시도를 맞춰야 뒤에 선언된 이쪽이 이긴다 - :is는 가장 높은 인자(img:not(...))를 따른다. */
-/* 유튜브 <embed>는 정화하며 iframe으로 바뀐다 (utils/sanitize.ts). 디시콘은 mp4든 gif든(gifVideos.ts가 바꾼 것) 이미지로 치지 않는다. */
+/* 위 스텔스 규칙(0,2,1)과 명시도를 맞춰야 뒤에 선언된 이쪽이 이깁니다 - :is는 가장 높은 인자(img:not(...))를 따릅니다. */
+/* 유튜브 <embed>는 정화하며 iframe으로 바뀝니다 (utils/sanitize.ts). 디시콘은 mp4든 gif든(gifVideos.ts가 바꾼 것) 이미지로 치지 않습니다. */
 .refresher-preview-block-media :is(iframe, image, img:not(.written_dccon), video:not(.written_dccon)) {
     display: none;
 }
 
-/* 관리자가 가린 이미지 - 디시는 인라인 style(display)로 숨기는데 정화하며 지워진다. '차단 이미지 보기'를 누르면 속성을 떼어 보인다 (ui/contentsClick.ts의 clickContents). */
+/* 관리자가 가린 이미지 - 디시는 인라인 style(display)로 숨기는데 정화하며 지워집니다. '차단 이미지 보기'를 누르면 속성을 떼어 보입니다 (ui/contentsClick.ts의 clickContents). */
 .refresher-html :is(img, video)[data-block] {
     display: none;
 }
 
-/* 첨부 이미지 순서 번호 (core/preview/parser.ts의 numberImages). 오른쪽 위에 띄운다. 가려진 미디어(관리자 가림, 이미지 차단, 스텔스)에는 띄우지 않는다. */
+/* 첨부 이미지 순서 번호 (core/preview/parser.ts의 numberImages). 오른쪽 위에 띄웁니다. 가려진 미디어(관리자 가림, 이미지 차단, 스텔스)에는 띄우지 않습니다. */
 .refresher-imgnum {
     position: relative;
     display: inline-block;
@@ -188,11 +188,11 @@
     line-height: 1.6;
 
     &[data-dccon] {
-        /* 스텔스 모드: 가려 두고 마우스를 올리면 보인다 (변수는 features/stealth/page.css가 페이지에서 넘긴다). */
+        /* 스텔스 모드: 가려 두고 마우스를 올리면 보입니다 (변수는 features/stealth/page.css가 페이지에서 넘깁니다). */
         --refresher-dccon-cover-border: color-mix(in oklab, var(--color-base-content) 15%, transparent);
         @apply refresher-dccon-cover;
 
-        /* 다크 모드에서는 이 상자가 통째로 뒤집히므로(.refresher-html) 테두리 색도 미리 뒤집는다. 아니면 거의 안 보인다. 뒤집으면 흰색이 되게 검은 테두리를 준다. */
+        /* 다크 모드에서는 이 상자가 통째로 뒤집히므로(.refresher-html) 테두리 색도 미리 뒤집습니다. 아니면 거의 안 보입니다. 뒤집으면 흰색이 되게 검은 테두리를 줍니다. */
         .dark & {
             --refresher-dccon-cover-border: rgb(0 0 0 / 15%);
         }
@@ -209,22 +209,22 @@
         }
     }
 
-    /* 글자콘 - 디시 common.css를 옮겼다. 모르는 색 클래스면 디시 기본값(남색 바탕, 흰 글자)을 쓴다. */
+    /* 글자콘 - 디시 common.css를 옮겼습니다. 모르는 색 클래스면 디시 기본값(남색 바탕, 흰 글자)을 씁니다. */
     .coment_dccon_txt {
         display: flex;
         justify-content: center;
-        overflow: hidden; /* 디시는 txtcon_view.js가 붙인다. */
+        overflow: hidden; /* 디시는 txtcon_view.js가 붙입니다. */
         width: 100px;
         height: 100px;
         padding: 10px 11px;
         box-sizing: border-box;
         border-radius: 10px;
         background-color: #3b4890;
-        /* 크기가 고정이라 가둔다 - 글자 크기를 잴 때(fitTxtcon)마다 스크롤 칸 전체가 다시 배치되지 않게. */
+        /* 크기가 고정이라 가둡니다 - 글자 크기를 잴 때(fitTxtcon)마다 스크롤 칸 전체가 다시 배치되지 않게. */
         contain: strict;
     }
 
-    /* 글자 크기, 자간, 줄바꿈은 fitTxtcon(ui/fitTxtcon.ts, Comment.tsx가 부른다)이 다시 잡는다. 16px은 디시 기본값이다. */
+    /* 글자 크기, 자간, 줄바꿈은 fitTxtcon(ui/fitTxtcon.ts, Comment.tsx가 부릅니다)이 다시 잡습니다. 16px은 디시 기본값입니다. */
     .txtcon_txt {
         margin: 0;
         color: #ffffff;
@@ -239,7 +239,7 @@
         box-sizing: border-box;
     }
 
-    /* 색 목록은 core/preview/txtcon.ts의 TXTCON_BACKGROUNDS, TXTCON_COLORS와 같다. 기본색(cbg_3b4890, ctxt_ffffff)은 위 .coment_dccon_txt, .txtcon_txt가 준다. */
+    /* 색 목록은 core/preview/txtcon.ts의 TXTCON_BACKGROUNDS, TXTCON_COLORS와 같습니다. 기본색(cbg_3b4890, ctxt_ffffff)은 위 .coment_dccon_txt, .txtcon_txt가 줍니다. */
     .cbg_b4b4e1 {
         background-color: #b4b4e1;
     }
@@ -279,7 +279,7 @@
 
 /* ===== 차단 표시 ===== */
 
-/* 차단 - 페이지와 같은 차단 모듈 설정 (Frame의 data-*). 블러 강도 변수는 <html>에서 shadow 안으로 이어받는다. */
+/* 차단 - 페이지와 같은 차단 모듈 설정 (Frame의 data-*). 블러 강도 변수는 <html>에서 shadow 안으로 이어받습니다. */
 .refresher-frame {
     [data-blocked="blur"] {
         @apply refresher-blurred;
@@ -289,22 +289,22 @@
         @apply refresher-blur-reveal;
     }
 
-    /* 깡계 흐리게(Comment의 data-low-activity)는 페이지처럼 마우스를 올리면 늘 보인다 (assets/styles/content.css). */
+    /* 깡계 흐리게(Comment의 data-low-activity)는 페이지처럼 마우스를 올리면 늘 보입니다 (assets/styles/content.css). */
     [data-low-activity][data-blocked="blur"] {
         @apply refresher-blur-reveal;
     }
 
-    /* 본문에 든 차단 디시콘 (usePreviewMedia.ts). 가린 내용 보기 동안은 아래 규칙으로 흐리게 보인다. */
+    /* 본문에 든 차단 디시콘 (usePreviewMedia.ts). 가린 내용 보기 동안은 아래 규칙으로 흐리게 보입니다. */
     &:not([data-block-revealed]) .refresher-preview-contents .written_dccon[data-blocked="hide"] {
         display: none;
     }
 
-    /* 가린 디시콘(그 자체, 가린 본문, 가린 댓글 안)은 눌러도 정보 창이 열리지 않으므로 손가락 커서를 되돌린다 (openDcconInfo). */
+    /* 가린 디시콘(그 자체, 가린 본문, 가린 댓글 안)은 눌러도 정보 창이 열리지 않으므로 손가락 커서를 되돌립니다 (openDcconInfo). */
     &:not([data-block-revealed]) :is(.written_dccon[data-blocked], [data-blocked] .written_dccon):not([data-comments-revealed] *) {
         cursor: auto;
     }
 
-    /* 이 페이지에서만 가린 내용 보기 - 숨겼던 것도 흐리게 보인다. 이 글에서만 가린 댓글 보기(CommentList의 data-comments-revealed)도 같다. */
+    /* 이 페이지에서만 가린 내용 보기 - 숨겼던 것도 흐리게 보입니다. 이 글에서만 가린 댓글 보기(CommentList의 data-comments-revealed)도 같습니다. */
     &[data-block-revealed] :is([data-blocked], [data-duplicate]),
     [data-comments-revealed] :is([data-blocked], [data-duplicate]) {
         filter: none;
@@ -312,7 +312,7 @@
     }
 }
 
-/* 다크 모드 본문 미디어는 다시 뒤집혀 있다 (.refresher-html). 본문 차단 디시콘은 흐림, 풀기에서도 그 반전을 지킨다 - 아니면 흐림이 반전을 덮거나 반전이 흐림을 덮는다. */
+/* 다크 모드 본문 미디어는 다시 뒤집혀 있습니다 (.refresher-html). 본문 차단 디시콘은 흐림, 풀기에서도 그 반전을 지킵니다 - 아니면 흐림이 반전을 덮거나 반전이 흐림을 덮습니다. */
 .dark .refresher-html .written_dccon[data-blocked="blur"] {
     filter: invert(1) blur(var(--refresher-blur, 5px));
 }
@@ -323,7 +323,7 @@
 
 /* ===== 미니 미리보기 ===== */
 
-/* 미니 미리보기의 스크롤바(Mini.tsx) - 다크 모드에서는 상자가 뒤집히므로(.refresher-html) 미리 뒤집는다. 내용이 더 있다는 유일한 표시다. */
+/* 미니 미리보기의 스크롤바(Mini.tsx) - 다크 모드에서는 상자가 뒤집히므로(.refresher-html) 미리 뒤집습니다. 내용이 더 있다는 유일한 표시입니다. */
 .dark .refresher-mini-contents {
     scrollbar-color: rgb(0 0 0 / 25%) transparent;
 }
@@ -333,7 +333,7 @@
     display: none;
 }
 
-/* 미리보기 위에 띄운 다이얼로그는 배경을 다시 깔지 않는다 - 미리보기 배경과 겹쳐 두 겹으로 어두워진다. */
+/* 미리보기 위에 띄운 다이얼로그는 배경을 다시 깔지 않습니다 - 미리보기 배경과 겹쳐 두 겹으로 어두워집니다. */
 #portal:has(.refresher-frame) :is([data-slot="dialog-overlay"]) {
     background: none;
 }

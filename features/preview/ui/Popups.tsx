@@ -14,7 +14,7 @@ import {DcconInfoPopup} from "./DcconInfoPopup";
 import {ImageViewer} from "./ImageViewer";
 import {MANAGE_LABELS, type ManageKind, type TurnstilePrompt, usePreviewStore} from "./previewStore";
 
-// 붙을 때 포커스한다 (ref 콜백). autoFocus는 처음 마운트에만 붙으므로 나중에 나타나는 입력칸에 쓴다.
+// 붙을 때 포커스합니다 (ref 콜백). autoFocus는 처음 마운트에만 붙으므로 나중에 나타나는 입력칸에 씁니다.
 const focusOnMount = (element: HTMLElement | null): void => element?.focus();
 
 const RadioGrid = <T extends string, >({items, value, onChange}: {
@@ -35,7 +35,7 @@ const RadioGrid = <T extends string, >({items, value, onChange}: {
     );
 };
 
-/** comments: 고른 댓글의 작성자를 차단한다. 없으면 글쓴이를 차단한다. */
+/** comments: 고른 댓글의 작성자를 차단합니다. 없으면 글쓴이를 차단합니다. */
 const BlockPopup = ({comments}: { comments?: string[] }) => {
     const preData = usePreviewStore((s) => s.preData);
     const [day, setDay] = useState<BlockDay>("1");
@@ -46,16 +46,16 @@ const BlockPopup = ({comments}: { comments?: string[] }) => {
     const [sending, setSending] = useState(false);
 
     const submit = async (): Promise<void> => {
-        // 연타로 차단 요청이 두 번 가지 않게 한다.
+        // 연타로 차단 요청이 두 번 가지 않게 합니다.
         if (!preData || sending) return;
         setSending(true);
         const signal = usePreviewStore.getState().signalId;
 
         const done = await usePreviewStore.getState().requestBlock(preData, {avoidHour: day, avoidReason: reason, avoidReasonTxt: reason === "0" ? custom : "", delChk, userTypeChk}, comments);
 
-        // 그새 다른 글로 넘어갔으면 차단 창과 미리보기는 그 글 것이라 알림만 띄우고 건드리지 않는다. 글도 지웠으면 창은 이미 닫혔다.
+        // 그새 다른 글로 넘어갔으면 차단 창과 미리보기는 그 글 것이라 알림만 띄우고 건드리지 않습니다. 글도 지웠으면 창은 이미 닫혔습니다.
         if (usePreviewStore.getState().signalId !== signal) return;
-        // 실패하면 입력을 그대로 두어 다시 보낼 수 있게 한다.
+        // 실패하면 입력을 그대로 두어 다시 보낼 수 있게 합니다.
         if (!done) setSending(false);
         else usePreviewStore.setState({blockPopup: false});
     };
@@ -145,8 +145,8 @@ const CaptchaPopup = ({captcha}: { captcha: { url: string; resolve: (code: strin
 };
 
 /**
- * 확인을 눌러야 하는 Turnstile. 창의 자리(TURNSTILE_HOST)에 페이지가 위젯을 그리고, 토큰을 받으면 창을 닫는다.
- * 닫으면 기다리던 페이지 쪽에 알리고 undefined로 끝낸다 (댓글을 보내지 않는다).
+ * 확인을 눌러야 하는 Turnstile. 창의 자리(TURNSTILE_HOST)에 페이지가 위젯을 그리고, 토큰을 받으면 창을 닫습니다.
+ * 닫으면 기다리던 페이지 쪽에 알리고 undefined로 끝냅니다 (댓글을 보내지 않습니다).
  */
 const TurnstilePopup = ({turnstile}: { turnstile: TurnstilePrompt }) => {
     const host = useRef<HTMLDivElement>(null);
@@ -176,14 +176,14 @@ const TurnstilePopup = ({turnstile}: { turnstile: TurnstilePrompt }) => {
                 <DialogTitle>보안 확인</DialogTitle>
                 <DialogDescription>체크박스를 누르면 댓글을 보냅니다.</DialogDescription>
             </DialogHeader>
-            {/* 위젯(300×65)이 뜨기 전에도 자리를 잡아 둔다. */}
+            {/* 위젯(300×65)이 뜨기 전에도 자리를 잡아 둡니다. */}
             <div ref={host} {...{[TURNSTILE_HOST]: ""}} className="flex min-h-16.25 justify-center"/>
             <DialogActions/>
         </ModalDialog>
     );
 };
 
-/** 관리 버튼 두 번 누르기 확인 시간(ms). 이 안에 같은 버튼을 다시 눌러야 실행한다. */
+/** 관리 버튼 두 번 누르기 확인 시간(ms). 이 안에 같은 버튼을 다시 눌러야 실행합니다. */
 const CONFIRM_WINDOW = 3000;
 
 interface AdminAction {
@@ -194,16 +194,16 @@ interface AdminAction {
     icon: ReactNode;
     active?: boolean;
     danger?: boolean;
-    /** 두 번 누르기 없이 바로 실행한다. 차단은 옵션 창을 열 뿐이라 그 창이 확인을 겸한다. */
+    /** 두 번 누르기 없이 바로 실행합니다. 차단은 옵션 창을 열 뿐이라 그 창이 확인을 겸합니다. */
     instant?: boolean;
     run: () => void;
 }
 
 /**
  * 관리 권한이 있을 때 미리보기를 연 동안 화면 왼쪽 가장자리에 붙는 관리 패널.
- * 차단 버튼은 차단 키 두 번(프리셋으로 즉시 차단)과 달리 옵션 창을 연다. 나머지는 두 번 눌러야 실행하고, 첫 번째는 토스트로 알린다.
- * Frame이 미리보기 포털 안에 그린다. 나중에 뜬 창(차단, 메모 등)이 패널 위를 덮어야
- * 한 번 클릭에 창 닫기와 관리 동작이 같이 일어나지 않는다.
+ * 차단 버튼은 차단 키 두 번(프리셋으로 즉시 차단)과 달리 옵션 창을 엽니다. 나머지는 두 번 눌러야 실행하고, 첫 번째는 토스트로 알립니다.
+ * Frame이 미리보기 포털 안에 그립니다. 나중에 뜬 창(차단, 메모 등)이 패널 위를 덮어야
+ * 한 번 클릭에 창 닫기와 관리 동작이 같이 일어나지 않습니다.
  */
 export const AdminPanel = () => {
     const notice = usePreviewStore((s) => s.preData?.notice === true);
@@ -211,10 +211,10 @@ export const AdminPanel = () => {
     const requestManage = usePreviewStore((s) => s.requestManage);
     const {useKeyPress, deleteKey, blockKey} = useContentModuleSettings("preview");
     const keys = useKeyPress ? {delete: deleteKey.toUpperCase(), block: blockKey.toUpperCase()} : null;
-    // 두 번 누르기 확인 상태. 바뀌어도 다시 그릴 필요가 없어 ref에 둔다.
+    // 두 번 누르기 확인 상태. 바뀌어도 다시 그릴 필요가 없어 ref에 둡니다.
     const confirmPress = useRef(createDoublePress(CONFIRM_WINDOW)).current;
 
-    // key는 고정된 id로 준다. 라벨을 key로 쓰면 공지, 개념글을 토글할 때 버튼이 새로 마운트돼 포커스가 사라진다.
+    // key는 고정된 id로 줍니다. 라벨을 key로 쓰면 공지, 개념글을 토글할 때 버튼이 새로 마운트돼 포커스가 사라집니다.
     const actions: AdminAction[] = [
         {id: "notice", label: notice ? "공지 해제" : "공지 등록", confirm: MANAGE_LABELS.notice[notice ? 1 : 0], icon: <Megaphone className="size-4"/>, active: notice, run: () => requestManage("notice")},
         {id: "recommend", label: recommend ? "개념글 해제" : "개념글 등록", confirm: MANAGE_LABELS.recommend[recommend ? 1 : 0], icon: <Star className="size-4"/>, active: recommend, run: () => requestManage("recommend")},
@@ -229,7 +229,7 @@ export const AdminPanel = () => {
             return;
         }
 
-        // 다른 버튼을 누르거나 늦으면 처음부터 다시 센다. signalId까지 key에 넣어 다른 글로 넘어가도 다시 센다.
+        // 다른 버튼을 누르거나 늦으면 처음부터 다시 셉니다. signalId까지 key에 넣어 다른 글로 넘어가도 다시 셉니다.
         if (confirmPress(`${id}:${usePreviewStore.getState().signalId}`)) {
             run();
             return;
@@ -247,7 +247,7 @@ export const AdminPanel = () => {
                         type="button"
                         key={action.id}
                         className={cn("btn justify-start", action.danger ? "btn-error btn-soft" : action.active ? "btn-primary" : "")}
-                        // 눌러도 포커스를 가져가지 않는다. 첫 클릭 뒤 스페이스로 스크롤하면 포커스된 버튼이 눌려 두 번째 확인이 된다.
+                        // 눌러도 포커스를 가져가지 않습니다. 첫 클릭 뒤 스페이스로 스크롤하면 포커스된 버튼이 눌려 두 번째 확인이 됩니다.
                         onMouseDown={(ev) => ev.preventDefault()}
                         onClick={() => press(action)}
                     >
@@ -263,7 +263,7 @@ export const AdminPanel = () => {
 
 export const Popups = () => {
     const blockPopup = usePreviewStore((s) => s.blockPopup);
-    // 창을 여는 동안 고른 댓글은 그대로다. 창이 열린 채 고른 것을 바꿀 수 없다 (모달).
+    // 창을 여는 동안 고른 댓글은 그대로입니다. 창이 열린 채 고른 것을 바꿀 수 없습니다 (모달).
     const selected = usePreviewStore((s) => s.selectedComments);
     const captcha = usePreviewStore((s) => s.captcha);
     const turnstile = usePreviewStore((s) => s.turnstile);

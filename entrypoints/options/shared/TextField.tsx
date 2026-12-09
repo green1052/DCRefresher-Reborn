@@ -1,6 +1,6 @@
 import type { Ref } from "preact";
 
-/** 이름표가 붙은 한 줄 입력칸 - 추가/수정 창의 필드 모양을 하나로 모은다. */
+/** 이름표가 붙은 한 줄 입력칸 - 추가/수정 창의 필드 모양을 하나로 모읍니다. */
 export function TextField({id, label, value, onInput, placeholder, maxLength, disabled, inputRef}: {
     id: string;
     label: string;

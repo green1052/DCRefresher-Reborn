@@ -15,7 +15,7 @@ test("readEnables returns {} (every module on its defaultEnable) when nothing is
     expect(await readEnables()).toEqual({});
 });
 
-// 행은 인수 목록으로 펼쳐진다 - []를 인수 하나로 주려면 [[]]로 싼다. 안 싸면 인수 없음이 되어 "저장값 없음"만 확인하게 된다.
+// 행은 인수 목록으로 펼쳐집니다 - []를 인수 하나로 주려면 [[]]로 쌉니다. 안 싸면 인수 없음이 되어 "저장값 없음"만 확인하게 됩니다.
 test.each([[[]], ["false"], [3]])("readEnables returns {} when the stored value %j is not an object", async (stored) => {
     await fakeBrowser.storage.local.set({[rawKey(MODULES_KEY)]: stored});
     expect(await readEnables()).toEqual({});

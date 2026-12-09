@@ -1,6 +1,6 @@
 import {isRecord} from "@/utils/misc";
 
-/** 올리는 이미지를 바꾸는 방법. 모듈이 <html>의 data 속성에 JSON으로 두고, 페이지에 넣은 hookUploads가 이벤트마다 읽는다. */
+/** 올리는 이미지를 바꾸는 방법. 모듈이 <html>의 data 속성에 JSON으로 두고, 페이지에 넣은 hookUploads가 이벤트마다 읽습니다. */
 export interface ImageOptions {
     webp: boolean;
     /** WebP 품질 (0~1). */
@@ -8,17 +8,17 @@ export interface ImageOptions {
     rename: boolean;
 }
 
-/** ImageOptions를 두는 <html> dataset 키. 없으면(모듈이 꺼졌거나 두 설정이 다 꺼짐) 파일을 그대로 둔다. */
+/** ImageOptions를 두는 <html> dataset 키. 없으면(모듈이 꺼졌거나 두 설정이 다 꺼짐) 파일을 그대로 둡니다. */
 export const UPLOAD_OPTIONS_KEY = "refresherUpload";
 
-/** 페이지 컨텍스트(MAIN world)에서 디시 스크립트보다 먼저 이벤트를 막아 파일을 바꾼다. 파이어폭스는 콘텐츠 스크립트가 넣은 파일을 페이지에 안 보여 준다. */
+/** 페이지 컨텍스트(MAIN world)에서 디시 스크립트보다 먼저 이벤트를 막아 파일을 바꿉니다. 파이어폭스는 콘텐츠 스크립트가 넣은 파일을 페이지에 안 보여 줍니다. */
 export const hookUploads = (): void => {
     const hooked = Symbol.for("refresher.uploads");
     const scope = window as Window & { [hooked]?: true };
     if (scope[hooked]) return;
     scope[hooked] = true;
 
-    // 페이지 스크립트도 바꿀 수 있는 속성이라 모양을 확인한다.
+    // 페이지 스크립트도 바꿀 수 있는 속성이라 모양을 확인합니다.
     const readOptions = (): ImageOptions | null => {
         try {
             const raw = document.documentElement.dataset[UPLOAD_OPTIONS_KEY];
@@ -32,9 +32,9 @@ export const hookUploads = (): void => {
         }
     };
 
-    // 움짤·APNG·AVIF·WebP는 포맷을 유지한다 (캔버스는 움직이는 그림을 못 그린다).
+    // 움짤·APNG·AVIF·WebP는 포맷을 유지합니다 (캔버스는 움직이는 그림을 못 그립니다).
     const keepFormat = (file: File): boolean => ["image/gif", "image/webp", "image/avif", "image/apng"].includes(file.type);
-    // APNG는 acTL 청크가 첫 IDAT보다 앞에 있다. 청크 머리만 따라가며 읽는다.
+    // APNG는 acTL 청크가 첫 IDAT보다 앞에 있습니다. 청크 머리만 따라가며 읽습니다.
     const isApng = async (file: File): Promise<boolean> => {
         if (file.type !== "image/png") return false;
         for (let offset = 8; offset + 8 <= file.size;) {
@@ -47,7 +47,7 @@ export const hookUploads = (): void => {
         }
         return false;
     };
-    // 이미 바꾼(또는 바꿀 것 없는) 파일. 바꾼 뒤 다시 보낸 이벤트를 또 가로채지 않게 한다.
+    // 이미 바꾼(또는 바꿀 것 없는) 파일. 바꾼 뒤 다시 보낸 이벤트를 또 가로채지 않게 합니다.
     const done = new WeakSet<File>();
     const needsWork = (file: File, options: ImageOptions): boolean =>
         !done.has(file) && file.type.startsWith("image/") && (options.rename || (options.webp && !keepFormat(file)));
@@ -56,13 +56,13 @@ export const hookUploads = (): void => {
         new File([blob], `${rename ? crypto.randomUUID() : original.name.replace(/\.[^.]*$/, "")}.${ext}`, {type: blob.type});
 
     const toWebp = async (file: File, quality: number): Promise<Blob | null> => {
-        // createImageBitmap이 EXIF 회전을 적용하고, 캔버스로 다시 그려 위치 정보 같은 메타데이터도 빠진다.
+        // createImageBitmap이 EXIF 회전을 적용하고, 캔버스로 다시 그려 위치 정보 같은 메타데이터도 빠집니다.
         const bitmap = await createImageBitmap(file);
         const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
         canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
         bitmap.close();
         const webp = await canvas.convertToBlob({type: "image/webp", quality});
-        // WebP를 만들 수 없는 브라우저는 PNG를 준다.
+        // WebP를 만들 수 없는 브라우저는 PNG를 줍니다.
         return webp.type === "image/webp" ? webp : null;
     };
 
@@ -70,13 +70,13 @@ export const hookUploads = (): void => {
         if (!needsWork(file, options)) return file;
 
         if (options.webp && !keepFormat(file)) {
-            // 파일 읽기(isApng)도 안에 둔다. 여기서 던지면 막아 둔 업로드 이벤트를 다시 보내지 못해 이미지가 올라가지 않는다.
+            // 파일 읽기(isApng)도 안에 둡니다. 여기서 던지면 막아 둔 업로드 이벤트를 다시 보내지 못해 이미지가 올라가지 않습니다.
             try {
                 const webp = (await isApng(file)) ? null : await toWebp(file, options.quality);
-                // 이미 잘 압축된 JPEG는 WebP가 더 클 수 있다. 그때는 원본을 올린다.
+                // 이미 잘 압축된 JPEG는 WebP가 더 클 수 있습니다. 그때는 원본을 올립니다.
                 if (webp && webp.size < file.size) return named(webp, file, "webp", options.rename);
             } catch (e) {
-                // 읽거나 디코딩하지 못한 이미지는 원본 그대로 올려 디시가 판단하게 한다.
+                // 읽거나 디코딩하지 못한 이미지는 원본 그대로 올려 디시가 판단하게 합니다.
                 console.error(e);
             }
         }
@@ -87,7 +87,6 @@ export const hookUploads = (): void => {
 
     const convertAll = async (files: File[], options: ImageOptions): Promise<DataTransfer> => {
         const transfer = new DataTransfer();
-        // 결과는 고른 순서대로 온다.
         for (const file of await Promise.all(files.map((file) => convert(file, options)))) {
             done.add(file);
             transfer.items.add(file);
@@ -95,15 +94,15 @@ export const hookUploads = (): void => {
         return transfer;
     };
 
-    // 변환이 끝나기 전에 파일 선택칸을 다시 고르면 옛 결과가 새 파일을 덮지 않게 한다 (마지막 것이 이긴다).
+    // 변환이 끝나기 전에 파일 선택칸을 다시 고르면 옛 결과가 새 파일을 덮지 않게 합니다 (마지막 것이 이깁니다).
     let picking = 0;
-    /** 원본 파일을 그대로 실어 보낸다. 변환이 실패해도 막아 둔 올리기를 흘리지 않을 때 쓴다. */
+    /** 원본 파일을 그대로 실어 보냅니다. 변환이 실패해도 막아 둔 올리기를 흘리지 않을 때 씁니다. */
     const sendOriginal = (files: File[], send: (transfer: DataTransfer) => void): void => {
         const transfer = new DataTransfer();
         for (const file of files) transfer.items.add(file);
         send(transfer);
     };
-    /** 파일 선택칸: 변환이 끝나면 결과로 되돌린다. 그사이 다시 고르면 무시하고, 실패하면 원본을 보낸다. */
+    /** 파일 선택칸: 변환이 끝나면 결과로 되돌립니다. 실패하면 원본을 보냅니다. */
     const convertPicked = (files: File[], options: ImageOptions, send: (transfer: DataTransfer) => void): void => {
         const mine = ++picking;
         void convertAll(files, options).then(
@@ -115,12 +114,12 @@ export const hookUploads = (): void => {
             },
         );
     };
-    /** 붙여넣기, 끌어 놓기: 각자 변환해 각자 보낸다. 실패하면 원본을 보낸다. */
+    /** 붙여넣기, 끌어 놓기: 각자 변환해 각자 보냅니다. 실패하면 원본을 보냅니다. */
     const convertPasted = (files: File[], options: ImageOptions, send: (transfer: DataTransfer) => void): void => {
         void convertAll(files, options).then(send, () => sendOriginal(files, send));
     };
 
-    /** 바꿀 파일이 있으면 파일 목록과 그때의 설정을 돌려준다. */
+    /** 바꿀 파일이 있으면 파일 목록과 그때의 설정을 돌려줍니다. */
     const pending = (files: FileList | null | undefined): [File[], ImageOptions] | null => {
         const options = readOptions();
         const list = Array.from(files ?? []);
@@ -140,7 +139,7 @@ export const hookUploads = (): void => {
         });
     }, true);
 
-    // 이벤트가 끝나면 clipboardData, dataTransfer를 읽을 수 없어 파일을 먼저 꺼낸다. 파이어폭스는 만든 paste를 무시하므로 drop으로, jQuery File Upload는 만든 drop을 못 읽으므로 change로 넘긴다.
+    // 이벤트가 끝나면 clipboardData, dataTransfer를 읽을 수 없어 파일을 먼저 꺼냅니다. 파이어폭스는 만든 paste를 무시하므로 drop으로, jQuery File Upload는 만든 drop을 못 읽으므로 change로 넘깁니다.
     const intercept = (ev: Event, transfer: DataTransfer | null): void => {
         const dropzone = ev.target instanceof Element ? ev.target.closest(".note-editor")?.querySelector(".note-dropzone") : null;
         const input = dropzone ? null : document.querySelector<HTMLInputElement>("#fileupload input[type=file]");

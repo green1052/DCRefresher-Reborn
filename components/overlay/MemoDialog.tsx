@@ -23,7 +23,7 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
     const memoOf = (memoType: MemoType, user: string) => ownMemo(memos[memoType], user);
 
-    // 열거나 종류를 바꿀 때 기존 메모로 채운다 - scope는 저장된 갤러리를 그대로 가져온다.
+    // 열거나 종류를 바꿀 때 기존 메모로 채웁니다 - scope는 저장된 갤러리를 그대로 가져옵니다.
     const prefill = (memoType: MemoType): { text: string; color: string; scope?: string } => {
         const memo = memoOf(memoType, state.targets[memoType] ?? "");
         return {text: memo?.text ?? "", color: memo?.color ?? randomColor(), scope: memo?.gallery};
@@ -31,7 +31,7 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
     const [type, setType] = useState<MemoType>(state.initialType);
     const [form, setForm] = useState(() => prefill(state.initialType));
-    // 입력을 바꿨는지. 종류를 넘겼을 때 저장된 메모로 다시 채울지 정한다.
+    // 입력을 바꿨는지. 종류를 넘겼을 때 저장된 메모로 다시 채울지 정합니다.
     const [touched, setTouched] = useState(false);
     const edit = (patch: Partial<{ text: string; color: string; scope?: string }>): void => {
         setTouched(true);
@@ -56,7 +56,7 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
     const remove = (): Promise<void> => save(removeMemo(type, value), "메모를 삭제했습니다.");
 
     const submit = async (): Promise<void> => {
-        // 공백만 있는 메모는 빈 메모로 본다. 그대로 저장하면 빈 "[ ]" 배지가 붙는다.
+        // 공백만 있는 메모는 빈 메모로 봅니다. 그대로 저장하면 빈 "[ ]" 배지가 붙습니다.
         const trimmed = text.trim();
         if (trimmed) return save(setMemo(type, value, {text: trimmed, color, gallery: scope}), "메모를 저장했습니다.");
         if (existing) return remove();
@@ -126,6 +126,6 @@ const MemoDialogInner = ({state}: { state: MemoTargetState }) => {
 
 export const MemoDialog = () => {
     const memo = useUiStore((s) => s.memo);
-    // 대상이 바뀌면 입력 초기값을 새로 잡도록 다시 마운트한다.
+    // 대상이 바뀌면 입력 초기값을 새로 잡도록 다시 마운트합니다.
     return memo ? <MemoDialogInner key={JSON.stringify(memo)} state={memo}/> : null;
 };

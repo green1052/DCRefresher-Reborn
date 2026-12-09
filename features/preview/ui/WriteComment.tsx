@@ -21,7 +21,7 @@ import {NO_REPLY, refreshCommentsOf, usePreviewStore} from "./previewStore";
 const randomPassword = (): string => Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => (byte % 36).toString(36)).join("");
 
 const Swatch = ({color, pressed, onClick}: { color: string; pressed: boolean; onClick: () => void }) => (
-    // 고른 색은 한 칸 띄운 테두리(outline)로 보인다. 키보드 포커스 링(box-shadow)은 그 틈을 채워 고른 색에 포커스가 있어도 구분된다.
+    // 고른 색은 한 칸 띄운 테두리(outline)로 보입니다. 키보드 포커스 링(box-shadow)은 그 틈을 채워 고른 색에 포커스가 있어도 구분됩니다.
     <button
         type="button"
         aria-pressed={pressed}
@@ -34,27 +34,26 @@ const Swatch = ({color, pressed, onClick}: { color: string; pressed: boolean; on
 
 const NO_DCCON: { list: DcinsideDccon[]; big: boolean } = {list: [], big: false};
 
-/** 글마다 쓰던 댓글을 전역에 둔다 - 다시 열면 되살린다(페이지가 살아 있는 동안만). */
+/** 글마다 쓰던 댓글을 전역에 둡니다 - 다시 열면 되살립니다(페이지가 살아 있는 동안만). */
 const drafts = new QuickLRU<string, string>({maxSize: 10});
-/** 댓글을 보내는 중인 글. 보내는 사이 폼이 다시 마운트돼도(다른 글에 갔다 돌아옴) 같은 댓글을 또 보내지 않게 모듈 전역에 둔다. */
+/** 댓글을 보내는 중인 글. 보내는 사이 폼이 다시 마운트돼도(다른 글에 갔다 돌아옴) 같은 댓글을 또 보내지 않게 모듈 전역에 둡니다. */
 const sendingKeys = new Set<string>();
 
 export const WriteComment = () => {
     const reply = usePreviewStore((s) => s.reply);
     // 입력칸 위에 보일 답글 대상의 이름 (Comment의 UserCard가 보여 주는 닉네임).
     const replyName = usePreviewStore((s) => s.comments?.find((comment) => comment.no === s.reply.replyNo)?.name);
-    // 수정 단추를 누른 댓글. 입력칸이 그 댓글의 글을 싣고, 디시 수정 창처럼 글자만 보낸다.
     const editing = usePreviewStore((s) => s.editing);
     const editName = usePreviewStore((s) => (s.editing === null ? undefined : s.comments?.find((comment) => comment.no === s.editing)?.name));
     // 디시 수정 창의 길이 제한 (#cmt_max_length, 없으면 400).
     const editMaxLength = usePreviewStore((s) => Number(s.post?.commentForm.fields.find(([name]) => name === "cmt_max_length")?.[1]) || 400);
-    // 쓰던 댓글을 되살리되 보내는 중이라면 비운다 - 올라간 댓글이 남아 한 번 더 보내진다.
+    // 쓰던 댓글을 되살리되 보내는 중이라면 비웁니다 - 올라간 댓글이 남아 한 번 더 보내집니다.
     const [draftKey] = useState(() => {
         const preData = usePreviewStore.getState().preData;
         return preData ? postKey(preData) : "";
     });
     const [initialText] = useState(() => (sendingKeys.has(draftKey) ? "" : (drafts.get(draftKey) ?? "")));
-    // 입력칸을 바꾸는 곳마다 이 글의 초안으로 적어 둔다. 비우면 지워 자리를 차지하지 않게 한다.
+    // 입력칸을 바꾸는 곳마다 이 글의 초안으로 적어 둡니다. 비우면 지워 자리를 차지하지 않게 합니다.
     const saveDraft = (text: string): void => {
         if (text) drafts.set(draftKey, text);
         else drafts.delete(draftKey);
@@ -64,12 +63,12 @@ export const WriteComment = () => {
     const nonmember = !login;
     const [saved] = useState(savedNonmember);
     const [nick, setNick] = useState(saved.nick || "ㅇㅇ");
-    // 기억한 비밀번호가 없으면 하나 만든다. 쓸 때 저장되므로 이후 같은 비밀번호로 자기 댓글을 지울 수 있다.
+    // 기억한 비밀번호가 없으면 하나 만듭니다. 쓸 때 저장되므로 이후 같은 비밀번호로 자기 댓글을 지울 수 있습니다.
     const [password, setPassword] = useState(() => saved.pw || randomPassword());
     const pwSaved = Boolean(saved.pw);
-    // 비밀번호는 입력칸에 항상 보인다. 오버레이 섀도 루트가 open이라 페이지 스크립트가 값을 읽을 수 있지만, 사용자가 직접 확인하는 것을 우선한다.
+    // 비밀번호는 입력칸에 항상 보입니다. 오버레이 섀도 루트가 open이라 페이지 스크립트가 값을 읽을 수 있지만, 사용자가 직접 확인하는 것을 우선합니다.
     const [passwordEdited, setPasswordEdited] = useState(false);
-    // 보내는 중인 디시콘(더블콘이면 둘)과 대왕콘 여부. 보내는 동안만 담겨 있다가 끝나면 비운다(submit의 finally).
+    // 보내는 중인 디시콘(더블콘이면 둘)과 대왕콘 여부. 보내는 동안만 담겨 있다가 끝나면 비웁니다(submit의 finally).
     const [{list: dccons, big: bigDccon}, setDccon] = useState(NO_DCCON);
     const [dcconOpen, setDcconOpen] = useState(false);
     const [txtcon, setTxtcon] = useState(false);
@@ -84,7 +83,7 @@ export const WriteComment = () => {
         setShowInputs((v) => !v);
     };
 
-    // 칸이 늘어나면 아래 끝이 창 밖으로 나가므로 늘어난 만큼 스크롤해 제자리에 둔다.
+    // 칸이 늘어나면 아래 끝이 창 밖으로 나가므로 늘어난 만큼 스크롤해 제자리에 둡니다.
     useLayoutEffect(() => {
         const before = bottomBefore.current;
         bottomBefore.current = null;
@@ -95,9 +94,8 @@ export const WriteComment = () => {
     }, [showInputs]);
     const [sending, setSending] = useState(false);
     const textarea = useRef<HTMLTextAreaElement>(null);
-    // 폼에 처음 들어온 때. 디시 ts_focus_ms처럼 보낼 때 지난 시간을 담고 보낼 때마다 다시 잰다.
+    // 폼에 처음 들어온 때. 디시 ts_focus_ms처럼 보낼 때 지난 시간을 담고 보낼 때마다 다시 잽니다.
     const focusedAt = useRef<number | null>(null);
-    // 폼에 들어오면 Turnstile 토큰을 미리 받기 시작한다 (디시 ts_cmt_touch).
     const touchForm = (): void => {
         focusedAt.current ??= performance.now();
         const config = usePreviewStore.getState().post?.commentForm.turnstile;
@@ -105,14 +103,14 @@ export const WriteComment = () => {
     };
     const beforeTxtcon = useRef<string | null>(null);
 
-    // 답글 버튼을 누르면 입력칸으로 데려간다. 포커스가 입력칸을 화면 안으로 스크롤한다.
+    // 답글 버튼을 누르면 입력칸으로 데려갑니다. 포커스가 입력칸을 화면 안으로 스크롤합니다.
     useEffect(() => {
         if (reply.replyNo) textarea.current?.focus();
     }, [reply.replyNo]);
 
-    // 수정을 시작할 때 쓰던 글을 받아 둔다. 취소하거나 보내면 되살린다.
+    // 수정을 시작할 때 쓰던 글을 받아 둡니다. 취소하거나 보내면 되살립니다.
     const textBeforeEdit = useRef<string | null>(null);
-    // 수정 단추를 누르면 입력칸에 그 댓글의 글을 싣는다. 디시 수정 창처럼 글자만 보내므로 디시콘·글자콘은 끈다.
+    // 수정 단추를 누르면 입력칸에 그 댓글의 글을 싣습니다. 디시 수정 창처럼 글자만 보내므로 디시콘·글자콘은 끕니다.
     useEffect(() => {
         const element = textarea.current;
         if (editing === null) {
@@ -122,16 +120,16 @@ export const WriteComment = () => {
         }
         const target = usePreviewStore.getState().comments?.find((comment) => comment.no === editing);
         if (!target || !element) return;
-        // 글자콘을 켜 두었으면 원문으로 되돌린 뒤 받아 둔다 - 입력칸에는 5자씩 끊은 글이 들어 있다.
+        // 글자콘을 켜 두었으면 원문으로 되돌린 뒤 받아 둡니다 - 입력칸에는 5자씩 끊은 글이 들어 있습니다.
         if (txtcon) exitTxtcon();
-        // 다른 댓글으로 갈아타면 처음 저장한 글을 지킨다.
+        // 다른 댓글으로 갈아타면 처음 저장한 글을 지킵니다.
         if (textBeforeEdit.current === null) textBeforeEdit.current = element.value;
         element.value = target.modify_text ?? "";
         setDccon(NO_DCCON);
         element.focus();
     }, [editing]);
 
-    /** Turnstile 칸 - 캡차처럼 먼저 받는다. 넘어간 글이면 확인 창을 띄우지 않고 받지 않은 것으로 돌려준다. */
+    /** Turnstile 칸 - 캡차처럼 먼저 받습니다. 넘어간 글이면 확인 창을 띄우지 않고 받지 않은 것으로 돌려줍니다. */
     const getTurnstile = async (signalId: number): Promise<Record<string, string> | undefined> => {
         const config = usePreviewStore.getState().post?.commentForm.turnstile;
         if (!config) return undefined;
@@ -142,11 +140,11 @@ export const WriteComment = () => {
             () => (focused === null ? 0 : Math.max(1, Math.round(performance.now() - focused))),
             (ask) => (usePreviewStore.getState().signalId === signalId ? usePreviewStore.getState().openTurnstile(ask) : Promise.resolve(undefined))
         );
-        // 토큰이 묻지 않고 바로 와도 넘어간 글에는 보내지 않는다.
+        // 토큰이 묻지 않고 바로 와도 넘어간 글에는 보내지 않습니다.
         return usePreviewStore.getState().signalId === signalId ? fields : undefined;
     };
 
-    /** 댓글 수정 - 디시 수정 창처럼 글자만 보낸다. 디시콘, 그림 캡차, 비밀번호는 없다. */
+    /** 댓글 수정 - 그림 캡차, 비밀번호 없이 글자만 보냅니다. */
     const submitEdit = async (): Promise<void> => {
         const st = usePreviewStore.getState();
         const target = st.comments?.find((comment) => comment.no === st.editing);
@@ -175,7 +173,7 @@ export const WriteComment = () => {
             if (post.commentForm.turnstile && !turnstile) return;
             const outcome = await editComment(preData, post, target.no, memo, turnstile);
             if (outcome.ok) {
-                // 그새 다른 댓글을 고르면 두고, 목록은 고친 댓글부터 다시 받는다.
+                // 그새 다른 댓글을 고르면 두고, 목록은 고친 댓글부터 다시 받습니다.
                 usePreviewStore.setState((current) => (current.editing === target.no ? {editing: null} : current));
                 refreshCommentsOf(preData);
             } else if (outcome.captcha === "page") {
@@ -190,7 +188,7 @@ export const WriteComment = () => {
             }
         } catch (e) {
             console.error("Comment edit failed:", e);
-            // 끊겨도 서버는 고쳤을 수 있어 목록을 다시 받는다.
+            // 끊겨도 서버는 고쳤을 수 있어 목록을 다시 받습니다.
             refreshCommentsOf(preData);
             useUiStore.getState().showToast("댓글을 수정하지 못했습니다. 잠시 후 다시 시도해 주세요.", "error");
         } finally {
@@ -199,13 +197,13 @@ export const WriteComment = () => {
         }
     };
 
-    // 팝업에서 고른 디시콘은 상태에 아직 반영되지 않았으니 pick으로 받아 쓴다.
+    // 팝업에서 고른 디시콘은 상태에 아직 반영되지 않았으니 pick으로 받아 씁니다.
     const submit = async (pick = {list: dccons, big: bigDccon}): Promise<void> => {
         if (usePreviewStore.getState().editing !== null) return submitEdit();
         const st = usePreviewStore.getState();
         const raw = textarea.current?.value ?? "";
         const useDccon = pick.list.length > 0;
-        // 팝업에서 디시콘을 골라 바로 보내면 글자콘을 끄기 전 상태(closure)라 둘은 같이 못 쓴다.
+        // 팝업에서 디시콘을 골라 바로 보내면 글자콘을 끄기 전 상태(closure)라 둘은 같이 못 씁니다.
         const sendTxtcon = txtcon && !useDccon;
         const text = (sendTxtcon ? normalizeTxtcon(raw) : raw).trim();
 
@@ -223,7 +221,6 @@ export const WriteComment = () => {
             return;
         }
 
-        // 디시콘은 보내는 동안만 입력칸에 실어 둔다.
         if (useDccon) setDccon(pick);
         setSending(true);
         sendingKeys.add(key);
@@ -233,39 +230,37 @@ export const WriteComment = () => {
             if (post.requireCommentCaptcha) {
                 code = await st.openCaptcha(captchaImage(preData, "comment"));
                 if (!code) return;
-                // 캡차를 푸는 사이 다른 글로 넘어갔으면 이 글에 보내지 않는다.
+                // 캡차를 푸는 사이 다른 글로 넘어갔으면 이 글에 보내지 않습니다.
                 if (usePreviewStore.getState().signalId !== st.signalId) return;
             }
 
             const user = {name: nonmember ? nick : "", pw: nonmember ? password : undefined};
-            // Turnstile은 캡차처럼 먼저 받는다 - 넘어갔으면 확인 창을 띄우지 않는다.
             const turnstile = await getTurnstile(st.signalId);
             if (post.commentForm.turnstile && !turnstile) return;
             const content = {text, dccons: pick.list, bigDccon: pick.big, txtcon: sendTxtcon ? txtconColors : undefined};
             let outcome = await postComment(preData, post, user, content, sentReply, code, turnstile);
-            // 비회원 댓글은 서버가 그림 캡차(kcap)를 요구하기도 한다. 미리보기에서 풀고 다시 보낸다.
+            // 비회원 댓글은 서버가 그림 캡차(kcap)를 요구하기도 합니다. 미리보기에서 풀고 다시 보냅니다.
             while (!outcome.ok && outcome.captcha === "image") {
                 const entered = await st.openCaptcha(captchaImage(preData, "comment"));
                 if (!entered) return;
-                // 캡차를 푸는 사이 다른 글로 넘어갔으면 이 글에 보내지 않는다.
                 if (usePreviewStore.getState().signalId !== st.signalId) return;
-                // Turnstile 토큰은 한 번만 쓰이므로 다시 받아 보낸다.
+                // Turnstile 토큰은 한 번만 쓰이므로 다시 받아 보냅니다.
                 const fresh = await getTurnstile(st.signalId);
                 if (post.commentForm.turnstile && !fresh) return;
                 outcome = await postComment(preData, post, user, content, sentReply, entered, fresh);
             }
 
             if (outcome.ok) {
-                // 보내는 사이 더 쓴 글은 남긴다. 디시콘만 보냈으면 입력칸의 글은 보내지 않았으니 둔다.
+                // 보내는 사이 더 쓴 글은 남깁니다. 디시콘만 보냈으면 입력칸의 글은 보내지 않았으니 둡니다.
                 if (!useDccon) {
                     if (textarea.current?.value === raw) textarea.current.value = "";
                     if (drafts.get(key) === raw) drafts.delete(key);
                 }
-                // 보내는 사이 켠 글자콘, 답글 대상은 다음 댓글 것이라 보낸 것만 비운다. 디시콘은 finally에서 비운다.
+                // 보내는 사이 켠 글자콘, 답글 대상은 다음 댓글 것이라 보낸 것만 비웁니다. 디시콘은 finally에서 비웁니다.
                 if (txtcon) setTxtcon(false);
-                // 디시처럼 쓴 닉네임, 비밀번호를 기억한다. 만든 비밀번호도 저장해야 나중에 자기 댓글을 지울 수 있다.
+                // 디시처럼 쓴 닉네임, 비밀번호를 기억합니다. 만든 비밀번호도 저장해야 나중에 자기 댓글을 지울 수 있습니다.
                 if (nonmember) saveNonmember(nick, password);
-                // 답글 버튼은 누를 때마다 새 대상을 넣으므로, 그새 다른 글로 넘어갔거나 다른 댓글을 골랐으면 같지 않다.
+                // 답글 버튼은 누를 때마다 새 대상을 넣으므로, 그새 다른 글로 넘어갔거나 다른 댓글을 골랐으면 같지 않습니다.
                 usePreviewStore.setState((current) => (current.reply === sentReply ? {reply: NO_REPLY} : current));
                 refreshCommentsOf(preData);
             } else if (outcome.captcha === "page") {
@@ -280,7 +275,7 @@ export const WriteComment = () => {
             }
         } catch (e) {
             console.error("Comment submit failed:", e);
-            // 시간 초과 등으로 끊겨도 서버는 댓글을 올렸을 수 있다. 목록을 새로 받아 올라간 댓글이 보이게 해 다시 보내지 않게 한다. 입력한 글은 둔다.
+            // 시간 초과 등으로 끊겨도 서버는 댓글을 올렸을 수 있습니다. 목록을 새로 받아 올라간 댓글이 보이게 해 다시 보내지 않게 합니다. 입력한 글은 둡니다.
             refreshCommentsOf(preData);
             const timeout = isTimeoutError(e);
             useUiStore.getState().showToast(
@@ -290,12 +285,12 @@ export const WriteComment = () => {
         } finally {
             sendingKeys.delete(key);
             setSending(false);
-            // 성공, 실패, 취소 어느 끝이든 실어 둔 디시콘을 비운다. 다시 보내려면 팝업에서 다시 고른다.
+            // 다시 보내려면 팝업에서 다시 고릅니다.
             setDccon((current) => (current.list === pick.list ? NO_DCCON : current));
         }
     };
 
-    /** 글자콘 제한을 적용한다 - 값이 바뀔 때만 쓰고 조합이 끝난 뒤 부른다(커서 방지). */
+    /** 글자콘 제한을 적용합니다 - 값이 바뀔 때만 쓰고 조합이 끝난 뒤 부릅니다(커서 방지). */
     const applyTxtcon = (): void => {
         const element = textarea.current;
         if (!element) return;
@@ -305,7 +300,7 @@ export const WriteComment = () => {
         saveDraft(element.value);
     };
 
-    /** 글자콘을 끈다. 켤 때 잘린 글을 그대로 두었으면 원문으로 되돌린다. 토글 버튼과 디시콘 선택이 같이 쓴다. */
+    /** 글자콘을 끕니다. 켤 때 잘린 글을 그대로 두었으면 원문으로 되돌립니다. 토글 버튼과 디시콘 선택이 같이 씁니다. */
     const exitTxtcon = (): void => {
         const element = textarea.current;
         if (element && beforeTxtcon.current !== null && element.value === normalizeTxtcon(beforeTxtcon.current)) {
@@ -318,7 +313,7 @@ export const WriteComment = () => {
 
     const mode = reply.replyNo ? "답글" : txtcon ? "글자콘" : dccons.length > 0 ? "디시콘" : "댓글";
 
-    // focus는 버블하지 않으니 focusin으로 받는다.
+    // focus는 버블하지 않으니 focusin으로 받습니다.
     return (
         <div ref={box} className="pt-3 pr-14 pb-6 pl-8" onFocusIn={touchForm}>
             {nonmember && showInputs && (
@@ -407,7 +402,7 @@ export const WriteComment = () => {
                         <WithTooltip tip={txtcon ? "글자콘 취소" : "글자콘"}
                                      trigger={<button type="button" className={cn("btn btn-square size-9", txtcon ? "btn-primary" : "")}
                                                       onClick={() => {
-                                                          // 글자콘과 디시콘은 같이 쓸 수 없다.
+                                                          // 글자콘과 디시콘은 같이 쓸 수 없습니다.
                                                           setDccon(NO_DCCON);
 
                                                           if (txtcon) {
@@ -415,7 +410,6 @@ export const WriteComment = () => {
                                                               return;
                                                           }
 
-                                                          // 켜면서 잘리는 원문을 기억해 두었다가, 손대지 않고 끄면 되돌린다.
                                                           beforeTxtcon.current = textarea.current?.value ?? null;
                                                           applyTxtcon();
                                                           setTxtcon(true);
@@ -432,7 +426,7 @@ export const WriteComment = () => {
             {txtcon && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                     <span className="text-xs text-base-content/60">배경</span>
-                    {/* 고른 색을 다시 눌러도 그대로 둔다. */}
+                    {/* 고른 색을 다시 눌러도 그대로 둡니다. */}
                     <div className="flex gap-1" onKeyDown={rovingKeyDown}>
                         {TXTCON_BACKGROUNDS.map((bg) => <Swatch key={bg} color={bg} pressed={txtconColors.bg === bg}
                                                                 onClick={() => setTxtconColors((prev) => ({...prev, bg}))}/>)}
@@ -448,7 +442,7 @@ export const WriteComment = () => {
             <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-base-content/60">
                 <span>
                     {login ? (accountId ?? "회원 계정") : (
-                        // 닉네임을 지워도 버튼이 남아 다시 펼칠 수 있게 빈 닉네임은 할 일로 보인다.
+                        // 닉네임을 지워도 버튼이 남아 다시 펼칠 수 있게 빈 닉네임은 할 일로 보입니다.
                         <button type="button" className="text-link underline-offset-4 hover:underline" onClick={toggleInputs}>
                             {nick || "닉네임 입력"}
                         </button>
@@ -462,7 +456,7 @@ export const WriteComment = () => {
                     onSelect={(list, big) => {
                         if (txtcon) exitTxtcon();
                         setDcconOpen(false);
-                        // 고르자마자 바로 보낸다. 디시콘 상태는 submit이 보내는 동안만 담는다.
+                        // 고르자마자 바로 보냅니다.
                         void submit({list, big});
                     }}
                     onClose={() => setDcconOpen(false)}

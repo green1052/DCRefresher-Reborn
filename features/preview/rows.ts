@@ -5,7 +5,7 @@ import {postKey} from "@/core/preview/cache";
 import type {GalleryPreData} from "@/core/preview/types";
 import {useUiStore} from "@/stores/ui";
 
-/** 목록 행(또는 제목 칸)에서 미리보기 대상을 읽는다. 링크가 없거나 글 주소가 아니면 null이다. */
+/** 목록 행(또는 제목 칸)에서 미리보기 대상을 읽습니다. 링크가 없거나 글 주소가 아니면 null입니다. */
 export const buildPreData = (element: HTMLElement): GalleryPreData | null => {
     const anchor = element.querySelector<HTMLAnchorElement>("a:not(.reply_numbox)");
     if (!anchor) return null;
@@ -13,12 +13,12 @@ export const buildPreData = (element: HTMLElement): GalleryPreData | null => {
     const href = anchor.getAttribute("href");
     if (!href) return null;
 
-    // 잘못된 주소 하나가 던지면 목록 전체의 키보드 이동, 앞뒤 글 넘기기가 멈춘다.
+    // 잘못된 주소 하나가 던지면 목록 전체의 키보드 이동, 앞뒤 글 넘기기가 멈춥니다.
     const url = URL.parse(href, location.href);
     if (!url) return null;
-    // 운영자 '이슈' 행은 http:// 링크다. 출처가 다르면 pushState가 SecurityError를 던지므로 페이지 프로토콜로 맞춘다.
+    // 운영자 '이슈' 행은 http:// 링크입니다. 출처가 다르면 pushState가 SecurityError를 던지므로 페이지 프로토콜로 맞춥니다.
     if (url.host === location.host) url.protocol = location.protocol;
-    // 디시 글 주소만 연다. 이 주소로 이동(O 키, 키 반전 우클릭)하므로 javascript:나 다른 사이트 주소가 섞이면 안 된다.
+    // 디시 글 주소만 엽니다. 이 주소로 이동(O 키, 키 반전 우클릭)하므로 javascript:나 다른 사이트 주소가 섞이면 안 됩니다.
     if (!dcinsideHref(url)) return null;
     let gallery = url.searchParams.get("id") ?? undefined;
     let id = url.searchParams.get("no") ?? undefined;
@@ -32,7 +32,7 @@ export const buildPreData = (element: HTMLElement): GalleryPreData | null => {
 
     const row = element.closest<HTMLElement>(".ub-content") ?? element;
 
-    // 목록 아이콘의 마지막 클래스가 글 종류다 (isTextPost가 이미지 없는 글을 가를 때 쓴다). 아이콘이 없으면 텍스트 글로 본다.
+    // 목록 아이콘의 마지막 클래스가 글 종류입니다 (isTextPost가 이미지 없는 글을 가를 때 씁니다). 아이콘이 없으면 텍스트 글로 봅니다.
     const classes = row.querySelector(".icon_img")?.getAttribute("class");
 
     return {
@@ -44,12 +44,12 @@ export const buildPreData = (element: HTMLElement): GalleryPreData | null => {
         // 이미지, 텍스트, 동영상 개념글 (icon_recomimg, icon_recomtxt, icon_recomovie).
         recommend: classes?.includes("icon_recom") ?? false,
         type: classes?.split(" ").at(-1) ?? "icon_txt",
-        // 칸 글자는 [댓글 수] 또는 [댓글 수/음성 댓글 수]다.
+        // 칸 글자는 [댓글 수] 또는 [댓글 수/음성 댓글 수]입니다.
         commentCount: Number.parseInt(row.querySelector(".reply_num")?.textContent?.slice(1) ?? "", 10) || 0
     };
 };
 
-/** 차단 모듈이나 깡계 흐리게(userinfo)로 가린 행인지. 화면에는 남아 있지만 '가린 내용 보기' 중이 아니면 넘기기, 미니로 열지 않는다. */
+/** 차단 모듈이나 깡계 흐리게(userinfo)로 가린 행인지. 화면에는 남아 있지만 '가린 내용 보기' 중이 아니면 넘기기, 미니로 열지 않습니다. */
 export const isBlurHidden = (element: Element): boolean =>
     !useUiStore.getState().blockRevealed && element.closest(BLURRED_ROW_SELECTOR) !== null;
 
@@ -59,8 +59,8 @@ export interface ListRow {
 }
 
 /**
- * 화면에 보이는 목록 행을 글마다 하나씩 (안 보이는 행, 글로 열 수 없는 행은 뺀다).
- * 댓글 검색은 맞은 댓글마다 같은 글 행을 되풀이한다 - 글마다 첫 행만 남겨야 넘기기가 같은 글에 멈추거나 되돌아가지 않는다.
+ * 화면에 보이는 목록 행을 글마다 하나씩 (안 보이는 행, 글로 열 수 없는 행은 뺍니다).
+ * 댓글 검색은 맞은 댓글마다 같은 글 행을 되풀이합니다 - 글마다 첫 행만 남겨야 넘기기가 같은 글에 멈추거나 되돌아가지 않습니다.
  */
 export const listRows = (): ListRow[] => {
     const seen = new Set<string>();
@@ -78,8 +78,8 @@ export const listRows = (): ListRow[] => {
 };
 
 /**
- * 목록에서 앞(-1)/뒤(1) 글. 안 보이는 행(listRows)과 블러 행은 건너뛴다.
- * 미리보기는 본문(TEXT) 차단만 검사하므로 여기서 거르지 않으면 목록에서 숨긴 글이 그대로 열린다.
+ * 목록에서 앞(-1)/뒤(1) 글. 안 보이는 행(listRows)과 블러 행은 건너뜁니다.
+ * 미리보기는 본문(TEXT) 차단만 검사하므로 여기서 거르지 않으면 목록에서 숨긴 글이 그대로 열립니다.
  */
 export const adjacentPreData = (from: GalleryPreData, dir: number): GalleryPreData | null => {
     const rows = listRows();
@@ -87,10 +87,10 @@ export const adjacentPreData = (from: GalleryPreData, dir: number): GalleryPreDa
     const index = rows.findIndex(({pre}) => postKey(pre) === fromKey);
     if (index < 0) return null;
 
-    // 블러 행은 현재 위치를 찾은 뒤에 거른다. 지금 글이 블러 행이어도 제자리를 찾아야 한다.
+    // 블러 행은 현재 위치를 찾은 뒤에 거릅니다. 지금 글이 블러 행이어도 제자리를 찾아야 합니다.
     const ahead = dir > 0 ? rows.slice(index + 1) : rows.slice(0, index).reverse();
     return ahead.find(({row}) => !isBlurHidden(row))?.pre ?? null;
 };
 
-/** 목록에 이미지 아이콘이 없는 글인지 (텍스트 개념글 포함). blockImage 설정이 이런 글의 본문 이미지를 가린다. */
+/** 목록에 이미지 아이콘이 없는 글인지 (텍스트 개념글 포함). blockImage 설정이 이런 글의 본문 이미지를 가립니다. */
 export const isTextPost = (preData: GalleryPreData): boolean => preData.type === "icon_txt" || preData.type === "icon_recomtxt";

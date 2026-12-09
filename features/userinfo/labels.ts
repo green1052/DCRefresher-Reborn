@@ -3,7 +3,7 @@ import type {LabelsOf, SettingGroup, SettingLabel} from "@/core/module/types";
 import type meta from "./meta";
 import type {BadgeColor} from "./meta";
 
-/** 배지 이름. 배지 색 설정(`${key}Color`)의 이름, 설명이 된다. */
+/** 배지 이름. 배지 색 설정(`${key}Color`)의 이름, 설명이 됩니다. */
 const BADGE_NAMES = {
     uid: "아이디/IP",
     ratio: "글댓비",

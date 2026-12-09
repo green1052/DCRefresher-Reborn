@@ -5,7 +5,7 @@ import { type ComponentChild as ReactNode } from "preact";
 
 import {type ToastData, useUiStore} from "@/stores/ui";
 
-// daisyUI .toast(우하단 고정) 위에 .alert-soft로 그린다 - 화면에 3개까지, 시간이 지나면 저절로 닫힌다.
+// daisyUI .toast 위에 .alert-soft로 그립니다 - 시간이 지나면 저절로 닫힙니다.
 const LIMIT = 3;
 let nextId = 1;
 
@@ -38,11 +38,11 @@ export const ToastHost = () => {
         setToasts((list) => list.filter((toast) => toast.id !== id));
     };
 
-    // showToast는 오버레이가 뜨기 전에도 불리니 스토어에 쌓아 Viewport가 붙은 뒤 effect로 넘긴다.
+    // showToast는 오버레이가 뜨기 전에도 불리니 스토어에 쌓아 ToastHost가 붙은 뒤 effect로 넘깁니다.
     const queued = useUiStore((s) => s.toasts);
     useEffect(() => {
         if (queued.length === 0) return;
-        // 렌더 뒤 effect 전에 새로 쌓인 것은 남겨 두어 다음 effect에서 넘긴다.
+        // 렌더 뒤 effect 전에 새로 쌓인 것은 남겨 두어 다음 effect에서 넘깁니다.
         useUiStore.setState((s) => ({toasts: s.toasts.slice(queued.length)}));
         const added: ManagedToast[] = queued.map(({content, type, autoClose, action}) => ({
             id: nextId++,
@@ -51,11 +51,11 @@ export const ToastHost = () => {
             autoClose,
             action
         }));
-        // 오류는 하던 말을 끊고 바로 보여 준다.
+        // 오류는 하던 말을 끊고 바로 보여 줍니다.
         const interrupting = added.some((toast) => toast.level === "error");
         setToasts((list) => {
             const next = [...added, ...(interrupting ? [] : list)].slice(0, LIMIT);
-            // 밀려나거나 끊긴 토스트의 타이머를 거둔다 - 창에 없는 토스트의 타이머가 남지 않게.
+            // 밀려나거나 끊긴 토스트의 타이머를 거둡니다.
             for (const [id, timer] of timers.current) {
                 if (!next.some((toast) => toast.id === id)) {
                     clearTimeout(timer);
@@ -75,7 +75,7 @@ export const ToastHost = () => {
     }, []);
 
     return (
-        // daisyUI .toast(우하단 고정, 자식 입장 애니메이션). 뷰포트는 클릭을 통과시키고 토스트만 받는다 - 다이얼로그 위에 둬 창이 떠 있어도 눌리게.
+        // daisyUI .toast(우하단 고정, 자식 입장 애니메이션). 뷰포트는 클릭을 통과시키고 토스트만 받습니다 - 다이얼로그 위에 둬 창이 떠 있어도 눌리게.
         <div className="toast pointer-events-none z-60 max-w-90 flex-col-reverse items-end">
             {toasts.map((toast) => (
                 <div key={toast.id} data-slot="toast"

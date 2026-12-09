@@ -16,7 +16,7 @@
 ## 명령
 
 ```sh
-bun install            # 의존성 설치 (postinstall이 wxt prepare로 .wxt 타입을 만든다)
+bun install            # 의존성 설치 (postinstall의 wxt prepare가 .wxt 타입을 만듭니다)
 bun run dev            # Chrome 개발 모드 (dev:firefox는 Firefox)
 bun run compile        # 타입 검사 (tsc --noEmit)
 bun run test           # 유닛 테스트 (vitest)
@@ -24,6 +24,6 @@ bun run build          # .output/chrome-mv3 (build:firefox는 .output/firefox-mv
 bun run zip            # 배포용 zip (zip:firefox는 Firefox zip + 소스 zip)
 ```
 
-커밋 전에 `bun run compile`, `bun run test`, `bun run build`가 통과해야 하고 
+커밋 전에 `bun run compile`, `bun run test`, `bun run build`가 통과해야 합니다.
 
 [구조](architecture.md)를 보고, 기능을 더할 거라면 [모듈](modules.md)의 [새 모듈 만들기](modules.md#새-모듈-만들기-차례대로)로 갑니다.

@@ -12,8 +12,8 @@ const TXTCON_MAX_LEN = 20;
 const TXTCON_MAX_LINES = 4;
 const TXTCON_MAX_LINE_LEN = 5;
 
-// 컬러 이모지로 그려지는 BMP 문자. 글자 수에 1을 더 센다.
-// 유니코드 집합 연산이 든 정규식은 만드는 데 비용이 있어 글자콘을 처음 셀 때 만든다. 모든 디시 페이지가 이 파일을 불러온다.
+// 컬러 이모지로 그려지는 BMP 문자. 글자 수에 1을 더 셉니다.
+// 유니코드 집합 연산이 든 정규식은 만드는 데 비용이 있어 글자콘을 처음 셀 때 만듭니다. 모든 디시 페이지가 이 파일을 불러옵니다.
 let bmpEmoji: RegExp | undefined;
 
 /** 글자 수: UTF-16 코드 유닛 + BMP 컬러 이모지 가산 (줄바꿈 제외). */
@@ -23,12 +23,12 @@ const txtconLength = (text: string): number => {
     return plain.length + (plain.match((bmpEmoji ??= /[\p{Emoji_Presentation}--[\u{10000}-\u{10FFFF}]]/gv))?.length ?? 0);
 };
 
-// 디시 txtcon_clusters 대신 브라우저 grapheme 분할을 쓴다. 국기, 스킨톤, ZWJ 같은 흔한 글자는 결과가 같고, 분해형 한글 자모 등만 다르다.
+// 디시 txtcon_clusters 대신 브라우저 grapheme 분할을 씁니다. 국기, 스킨톤, ZWJ 같은 흔한 글자는 결과가 같고, 분해형 한글 자모 등만 다릅니다.
 let segmenter: Intl.Segmenter | undefined;
-/** 글자콘의 '한 글자'(grapheme) 단위로 나눈다. 분할기도 bmpEmoji처럼 처음 쓸 때 만든다. */
+/** 분할기도 bmpEmoji처럼 처음 쓸 때 만듭니다. */
 export const graphemes = (text: string): string[] => Array.from((segmenter ??= new Intl.Segmenter()).segment(text), ({segment}) => segment);
 
-/** 직접 넣은 줄바꿈은 두고 각 줄을 5글자씩 나눈다. 입력 제한과 표시(features/preview/ui/fitTxtcon.ts)가 같이 쓴다. */
+/** 입력 제한과 표시(features/preview/ui/fitTxtcon.ts)가 같이 씁니다. */
 export const wrapTxtcon = (text: string): string =>
     text
         .replace(/\r\n?/g, "\n")
@@ -40,7 +40,7 @@ export const wrapTxtcon = (text: string): string =>
 export const normalizeTxtcon = (value: string): string => {
     let text = value
         .replace(/\r\n?/g, "\n")
-        // 이모지 구간 밖의 4바이트 문자와 아랍 표현형은 '+'로 바꾼다.
+        // 이모지 구간 밖의 4바이트 문자와 아랍 표현형은 '+'로 바꿉니다.
         .replace(/[[\u{10000}-\u{10FFFF}]--[\u{1F000}-\u{1FAFF}]]/gv, "+")
         .replace(/[\uFB50-\uFDFF\uFE70-\uFEFE]/g, "+")
         // 공백류는 일반 공백, 안 보이는 채움 문자는 제거.
@@ -55,15 +55,15 @@ export const normalizeTxtcon = (value: string): string => {
         .slice(0, TXTCON_MAX_LINES)
         .join("\n");
 
-    // 결과는 4줄×5글자와 줄바꿈 3개, 즉 23 grapheme을 넘을 수 없으니 미리 자른다.
-    // 그래야 한 글자씩 빼며 전체를 다시 나누는 아래 루프가 긴 붙여넣기에서 O(n²)가 되지 않는다.
+    // 결과는 4줄×5글자와 줄바꿈 3개, 즉 23 grapheme을 넘을 수 없으니 미리 자릅니다.
+    // 그래야 한 글자씩 빼며 전체를 다시 나누는 아래 루프가 긴 붙여넣기에서 O(n²)가 되지 않습니다.
     text = graphemes(text).slice(0, (TXTCON_MAX_LINE_LEN + 1) * TXTCON_MAX_LINES).join("");
 
-    // 5글자씩 나눈 줄 수가 넘치면 뒤에서부터 뺀다.
+    // 5글자씩 나눈 줄 수가 넘치면 뒤에서부터 뺍니다.
     while (wrapTxtcon(text).split("\n").length > TXTCON_MAX_LINES) text = Array.from(text).slice(0, -1).join("");
 
-    // 20자 제한. 코드포인트 단위로 앞에서부터 채우다가 넘치면 멈춘다.
-    // 넘치는 글자만 건너뛰고 계속하면 가운데가 빠지고, 뒤의 ZWJ, 결합 문자가 엉뚱한 글자에 붙는다.
+    // 20자 제한. 코드포인트 단위로 앞에서부터 채우다가 넘치면 멈춥니다.
+    // 넘치는 글자만 건너뛰고 계속하면 가운데가 빠지고, 뒤의 ZWJ, 결합 문자가 엉뚱한 글자에 붙습니다.
     let count = 0;
     let output = "";
     for (const char of text) {
@@ -77,7 +77,7 @@ export const normalizeTxtcon = (value: string): string => {
     return output;
 };
 
-/** 글자콘 작성 (txtcon.js txtcon_submit). 첫 전송은 grecaptchaToken 없이 보낸다. */
+/** 글자콘 작성 (txtcon.js txtcon_submit). 첫 전송은 grecaptchaToken 없이 보냅니다. */
 export const submitTxtcon = async (
     preData: GalleryPreData,
     postInfo: PostInfo,
@@ -107,7 +107,7 @@ export const submitTxtcon = async (
         password: user.pw || undefined,
         code: captcha || undefined,
         ...form.checks,
-        // 갤닉은 댓글(submitComment)처럼 쓰지 않는다.
+        // 갤닉은 댓글(submitComment)처럼 쓰지 않습니다.
         ...(form.gallNickName !== undefined && {gall_nick_name: form.gallNickName, use_gall_nick: "N"}),
         "g-recaptcha-response": "",
         "g-recaptcha-token": grecaptchaToken || undefined,

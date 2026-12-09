@@ -26,13 +26,13 @@ const featureById = new Map(features.map((feature) => [feature.id, feature]));
 const resolveEnables = (stored: Record<string, unknown>): Record<string, boolean> =>
     Object.fromEntries(features.map((feature) => [feature.id, isModuleEnabled(feature, stored)]));
 
-// 쓰기가 읽고-고쳐-쓰기라 동시에 바꾸면 둘 다 옛 값을 읽어 앞의 쓰기를 덮는다. 한 줄로 세운다.
-// 옵션, 팝업 창은 확장 출처를 같이 쓰므로 Web Locks로 창 여러 개에 걸쳐 세운다 (설정 정리가 다른 창의 변경을 덮지 않게).
+// 쓰기가 읽고-고쳐-쓰기라 동시에 바꾸면 둘 다 옛 값을 읽어 앞의 쓰기를 덮습니다. 한 줄로 세웁니다.
+// 옵션, 팝업 창은 확장 출처를 같이 쓰므로 Web Locks로 창 여러 개에 걸쳐 세웁니다 (설정 정리가 다른 창의 변경을 덮지 않게).
 const enqueue = (write: () => Promise<void>): Promise<void> => navigator.locks.request(LIST_LOCKS.moduleSettings, write);
 
 /**
- * 옵션, 팝업용 모듈 상태. 저장소에 직접 읽고 쓰며, 열린 디시 탭의 레지스트리가 저장소를 감시해 반영한다.
- * 그래서 디시 탭이 없어도 설정할 수 있다.
+ * 옵션, 팝업용 모듈 상태. 저장소에 직접 읽고 쓰며, 열린 디시 탭의 레지스트리가 저장소를 감시해 반영합니다.
+ * 그래서 디시 탭이 없어도 설정할 수 있습니다.
  */
 export const useModulesStore = create<ModulesState>((set) => ({
     enables: resolveEnables({}),
@@ -56,13 +56,13 @@ export const useModulesStore = create<ModulesState>((set) => ({
 }));
 
 /**
- * 켜진 모듈의 extensionPageVars를 이 페이지(옵션, 팝업)의 <html>에 넣는다. 설정 전체를 구독하므로 훅으로 App에서 부르면 설정 하나를 바꿀 때마다 화면 전체를 다시 그린다.
+ * 켜진 모듈의 extensionPageVars를 이 페이지(옵션, 팝업)의 <html>에 넣습니다. 설정 전체를 구독하므로 훅으로 App에서 부르면 설정 하나를 바꿀 때마다 화면 전체를 다시 그립니다.
  */
 export const ExtensionPageVars = (): null => {
     const enables = useModulesStore((state) => state.enables);
     const values = useModulesStore((state) => state.values);
 
-    // 화면을 그리기 전에 넣는다. useEffect면 첫 프레임이 기본 폰트로 그려졌다가 바뀐다.
+    // 화면을 그리기 전에 넣습니다. useEffect면 첫 프레임이 기본 폰트로 그려졌다가 바뀝니다.
     useLayoutEffect(() => {
         const root = document.documentElement.style;
         const vars = features.flatMap((feature) =>
@@ -78,15 +78,15 @@ export const ExtensionPageVars = (): null => {
 };
 
 /**
- * 없어진 모듈, 설정의 값과 없어진 모듈의 캐시를 저장소에서 지운다. 남겨 두면 설정은 백업, 내보내기에 계속 실려 다니고, 캐시는 공간만 차지한다.
- * 지울 게 있을 때만 쓰고, 설정 쓰기와 같은 enqueue 줄에 세워 옵션에서 바꾼 값을 덮지 않는다.
+ * 없어진 모듈, 설정의 값과 없어진 모듈의 캐시를 저장소에서 지웁니다. 남겨 두면 설정은 백업, 내보내기에 계속 실려 다니고, 캐시는 공간만 차지합니다.
+ * 지울 게 있을 때만 쓰고, 설정 쓰기와 같은 enqueue 줄에 세워 옵션에서 바꾼 값을 덮지 않습니다.
  */
 const pruneStaleSettings = async (): Promise<void> => {
     const ids = new Set(features.map((feature) => feature.id));
 
     await enqueue(async () => {
         const withSchema = features.filter((feature) => feature.settings);
-        // on/off와 설정을 한 번에 읽는다. get(null)은 수백 KB짜리 IP DB까지 읽으니 나머지는 키 이름만 읽는다.
+        // on/off와 설정을 한 번에 읽습니다. get(null)은 수백 KB짜리 IP DB까지 읽으니 나머지는 키 이름만 읽습니다.
         const [{enables, settings}, keys] = await Promise.all([readModuleStorage(withSchema.map((feature) => feature.id)), browser.storage.local.getKeys()]);
         const staleIds = new Set(Object.keys(enables).filter((id) => !ids.has(id)));
         for (const key of keys) {
@@ -103,14 +103,14 @@ const pruneStaleSettings = async (): Promise<void> => {
             const stored = settings.get(feature.id);
             if (!isRecord(stored)) continue;
             const kept = Object.entries(stored).filter(([key]) => Object.hasOwn(feature.settings!, key));
-            // 저장소 값 그대로(검사 전)라 항목(moduleSettingsStorage) 대신 키로 쓴다. 남은 키는 손대지 않는다.
+            // 저장소 값 그대로(검사 전)라 항목(moduleSettingsStorage) 대신 키로 씁니다. 남은 키는 손대지 않습니다.
             if (kept.length !== Object.keys(stored).length) await storage.setItem(moduleSettingsKey(feature.id), Object.fromEntries(kept));
         }
     });
 };
 
-// 저장한 값은 감시로 되돌아온다. 이미 반영한 값이면 상태를 바꾸지 않는다 (바꾸면 구독하는 화면이 같은 값으로 한 번 더 그린다).
-// 비교는 키 정렬 canonical로 한다 - JSON.stringify는 키 순서가 다르면 같은 값도 다르다고 한다.
+// 저장한 값은 감시로 되돌아옵니다. 이미 반영한 값이면 상태를 바꾸지 않습니다 (바꾸면 구독하는 화면이 같은 값으로 한 번 더 그립니다).
+// 비교는 키 정렬 canonical로 합니다 - JSON.stringify는 키 순서가 다르면 같은 값도 다르다고 합니다.
 const setEnables = (stored: unknown): void => {
     const enables = resolveEnables(enablesOf(stored));
     if (canonical(enables) !== canonical(useModulesStore.getState().enables)) useModulesStore.setState({enables});
@@ -120,7 +120,7 @@ const setValues = (feature: AnyModuleMeta, stored: unknown): void => {
     if (canonical(values) !== canonical(useModulesStore.getState().values[feature.id])) useModulesStore.setState((state) => ({values: {...state.values, [feature.id]: values}}));
 };
 
-/** 설정이 있는 모듈. 설정 키로 찾는다. */
+/** 설정이 있는 모듈. 설정 키로 찾습니다. */
 const withSettings = new Map<string, AnyModuleMeta>(features.filter((feature) => feature.settings).map((feature) => [moduleSettingsKey(feature.id), feature]));
 
 // on/off와 모든 모듈 설정. 없으면 null → 기본값.
@@ -131,10 +131,10 @@ const sync = storageSync([MODULES_KEY, ...[...withSettings.values()].map((featur
 });
 const persist = (write: () => Promise<void>): Promise<void> => sync.save(() => enqueue(write), "모듈 설정을 저장하지 못했습니다.");
 
-/** 옵션, 팝업에서 저장소 값을 읽고 변경을 감시한다. 여러 번 불러도 한 번만 한다. */
+/** 옵션, 팝업에서 저장소 값을 읽고 변경을 감시합니다. 여러 번 불러도 한 번만 합니다. */
 export const initModulesStore = once(async () => {
     await sync.start();
 
-    // 화면을 그리는 데는 필요 없으니 기다리지 않는다.
+    // 화면을 그리는 데는 필요 없으니 기다리지 않습니다.
     pruneStaleSettings().catch(console.error);
 });

@@ -3,7 +3,7 @@ import {defineModuleMeta} from "@/core/module/define";
 import type {ModuleContext, SettingSchema, SettingsSchema} from "@/core/module/types";
 import {BOARD_PAGE} from "@/core/pages";
 
-/** 배지 색 기본값. 키마다 `${key}Color` 설정이 생긴다 (IP는 분류가 키). */
+/** 배지 색 기본값. 키마다 `${key}Color` 설정이 생깁니다 (IP는 분류가 키). */
 export const BADGE_COLORS = {
     uid: "#999999",
     ratio: "#999999",

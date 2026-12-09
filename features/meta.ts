@@ -4,14 +4,14 @@ import type {AnyModuleLabels, AnyModuleMeta, ModuleInfo} from "@/core/module/typ
 const modules = import.meta.glob<AnyModuleMeta>("./*/meta.ts", {eager: true, import: "default"});
 const labels = import.meta.glob<AnyModuleLabels>("./*/labels.ts", {eager: true, import: "default"});
 
-// labels.ts가 없으면 id로 그린다 (옵션, 팝업이 같이 불러오므로 최상위에서 던지지 않는다).
+// labels.ts가 없으면 id로 그립니다 (옵션, 팝업이 같이 불러오므로 최상위에서 던지지 않습니다).
 const metas: ModuleInfo[] = Object.entries(modules).map(([path, meta]) => {
     const label = labels[path.replace(/meta\.ts$/, "labels.ts")] ?? {name: meta.id, description: ""};
     return {
         ...meta,
         name: label.name,
         description: label.description,
-        // 옵션 화면은 설정마다 스키마와 표시 문구를 같이 그린다.
+        // 옵션 화면은 설정마다 스키마와 표시 문구를 같이 그립니다.
         settings: meta.settings && Object.fromEntries(Object.entries(meta.settings).map(([key, schema]) => [key, {...schema, ...label.settings?.[key] ?? {name: key, desc: ""}}])),
         labels: label
     };

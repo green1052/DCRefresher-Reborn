@@ -53,11 +53,11 @@ Chromium 140, Firefox 144 이상. 툴바 아이콘의 팝업에서 모듈을 켜
 
 ## 문제 해결
 
-- 그 밖의 문제는 [이슈](https://github.com/green1052/DCRefresher-Reborn/issues/new/choose)로 알려 주세요. 옵션 → **정보** → **진단 정보 복사** 결과를 붙여 주시면 원인을 찾기 쉽습니다.
+[위키의 문제 해결](https://github.com/green1052/DCRefresher-Reborn/wiki#문제-해결)에도 없으면 [이슈](https://github.com/green1052/DCRefresher-Reborn/issues/new/choose)에 옵션 → **정보** → **진단 정보 복사** 결과를 붙여 주세요.
 
 ## 개발
 
-자세한 내용은 [개발 문서](docs/README.md)를 참조해주세요.
+자세한 내용은 [개발 문서](docs/README.md)를 참조하세요.
 
 ## 바로가기
 
