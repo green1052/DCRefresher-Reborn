@@ -19,7 +19,7 @@
         "@webext-core/messaging": "^4.0.2",
         "cn": "^0.5.2",
         "dompurify": "^3.5.1",
-        "ky": "^2.2.0",
+        "ky": "^2.3.0",
         "lucide-preact": "^1.89.0",
         "p-limit": "^7.3.3",
         "preact": "^11.3.0",
