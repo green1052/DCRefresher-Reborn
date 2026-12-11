@@ -9,7 +9,7 @@
         "cn": "^0.5.2",
         "dompurify": "^3.5.1",
         "ky": "^2.3.0",
-        "lucide-preact": "^1.89.0",
+        "lucide-preact": "^1.90.0",
         "p-limit": "^7.3.3",
         "preact": "^11.3.0",
         "quick-lru": "^8.0.0",
@@ -717,7 +717,7 @@
 
     "lodash.once": ["lodash.once@4.1.1", "", {}, "sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg=="],
 
-    "lucide-preact": ["lucide-preact@1.89.0", "", { "peerDependencies": { "preact": "^10.27.2 || ^11.0.0-0" } }, "sha512-w+XHTknq9Q/2Q8cYaX2BNnMXThhFG4iIbAcgD/sxayxfDSxKmwnoOjtA8zTzf+7H6j0Jmu49c2y72ADFM71SHw=="],
+    "lucide-preact": ["lucide-preact@1.90.0", "", { "peerDependencies": { "preact": "^10.27.2 || ^11.0.0-0" } }, "sha512-XhuUwMctHYLAZEkVBIWLXZwFIt9tWS0IX5S3yGu5MxFXbIN3tfrIxaXBci9cx4qeEJJaVaho21b0tixQ2iIO+g=="],
 
     "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
 
