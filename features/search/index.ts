@@ -215,6 +215,8 @@ export default defineModule(meta, {
 
             const target = Number(document.querySelector<HTMLInputElement>("#list_num")?.value) || 50;
             const own = Array.from(list.querySelectorAll<HTMLElement>(":scope > tr")).filter(counted);
+            // 이미 있는 글 번호. 행마다 querySelector로 찾으면 행 수의 제곱만큼 돕니다.
+            const present = new Set(Array.from(list.querySelectorAll<HTMLElement>(":scope > tr[data-no]"), (row) => row.dataset.no));
             // 제목·제목+내용 검색 결과는 디시가 표 밖(#kakao_seach_list)에 그려 표가 비어 있습니다. 이을 행이 없으면 다음 검색 구간을 받지 않습니다.
             // shortcut: 제목 검색 결과는 잇지 않습니다. 디시가 결과를 표 안에 다시 그리면 이 가드를 뗍니다.
             if (searching && own.length === 0) return;
@@ -226,7 +228,7 @@ export default defineModule(meta, {
             const key = `${here}|${own.map((row) => row.dataset.no).join(",")}`;
             if (!searching && lastFill?.key === key && Date.now() - lastFill.at < REUSE_TTL) {
                 // 1쪽에 올라온 다른 사람 글은 이미 이 목록에 있습니다.
-                const rows = lastFill.rows.filter((row) => !list.querySelector(`:scope > tr[data-no="${CSS.escape(row.dataset.no ?? "")}"]`));
+                const rows = lastFill.rows.filter((row) => !present.has(row.dataset.no));
                 list.append(...rows);
                 paging.innerHTML = lastFill.paging;
                 if (filter) keepWriterFilter(paging, filter);
@@ -276,8 +278,11 @@ export default defineModule(meta, {
 
                     // 붙이면 노드가 옮겨 가므로 복제해 붙입니다. 캐시의 행은 다른 모듈이 고치지 않은 채로 다시 이을 때 씁니다.
                     for (const cached of page.rows) {
-                        // 목록 쪽은 그새 새 글이 올라와 앞 쪽의 행이 다음 쪽에 다시 옵니다.
-                        if (!searching && cached.dataset.no && list.querySelector(`:scope > tr[data-no="${CSS.escape(cached.dataset.no)}"]`)) continue;
+                        // 목록 쪽은 그새 새 글이 올라와 앞 쪽의 행이 다음 쪽에 다시 옵니다. 이어 붙인 행도 적어 둡니다.
+                        if (!searching && cached.dataset.no) {
+                            if (present.has(cached.dataset.no)) continue;
+                            present.add(cached.dataset.no);
+                        }
                         const row = document.importNode(cached, true);
                         // 결과가 없는 구간의 표는 디시가 empty를 붙여 칸을 250px로 키웁니다. 그대로 두면 이어 붙인 행마다 그 높이가 됩니다.
                         const empty = list.closest<HTMLElement>("table.empty");

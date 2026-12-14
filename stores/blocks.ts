@@ -69,8 +69,11 @@ export const useBlocksStore = create<BlocksState>((set, get) => ({
 
     setDefault: async (type, mode) => {
         set((state) => ({defaults: {...state.defaults, [type]: mode}}));
-        // 기본 모드 쓰기도 목록과 같은 잠금으로 줄 세웁니다 (가져오기가 두 값을 함께 씁니다).
-        await saveOrReload(defaultsQueue(() => blockDefaultsStorage().setValue(get().defaults)), lists.load, "차단 목록을 저장하지 못했습니다.");
+        // 기본 모드 쓰기도 목록과 같은 잠금으로 줄 세웁니다 (가져오기가 두 값을 함께 씁니다). 잠금 안에서 읽은 값에 이 유형만 덮어 다른 옵션 탭이 바꾼 유형을 지우지 않습니다.
+        await saveOrReload(defaultsQueue(async () => {
+            const stored = normalizeDefaults(await blockDefaultsStorage().getValue());
+            await blockDefaultsStorage().setValue({...stored, [type]: mode});
+        }), lists.load, "차단 목록을 저장하지 못했습니다.");
     }
 }));
 

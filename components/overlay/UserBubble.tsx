@@ -403,7 +403,10 @@ const Bubble = ({bubble, selected, onBlockPackage, onDcconInfo}: BubbleProps) =>
 export const BubbleHost = (actions: BubbleActions) => {
     const bubble = useUiStore((s) => s.bubble);
     const selected = useUiStore((s) => s.selected);
-    return bubble && selected ? <Bubble bubble={bubble} selected={selected} {...actions}/> : null;
+    if (!bubble || !selected) return null;
+    // 작성자가 바뀌면 다시 마운트해 useReturnFocus가 연 요소를 새로 잡습니다 (닫을 때 첫 작성자에게 포커스를 돌려주지 않게).
+    const key = [selected.nick, selected.uid, selected.ip, selected.dccon, selected.gallery].join("|");
+    return <Bubble key={key} bubble={bubble} selected={selected} {...actions}/>;
 };
 
 

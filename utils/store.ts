@@ -1,6 +1,6 @@
 import {Component, createElement} from "preact";
 import type {ComponentChild, ComponentType} from "preact";
-import {useEffect, useState} from "preact/hooks";
+import {useLayoutEffect, useState} from "preact/hooks";
 import {createStore} from "zustand/vanilla";
 import type {StoreApi} from "zustand/vanilla";
 
@@ -11,7 +11,8 @@ import type {StoreApi} from "zustand/vanilla";
  */
 export function useSyncExternalStore<T>(subscribe: (onStoreChange: () => void) => () => void, getSnapshot: () => T): T {
     const [snapshot, setSnapshot] = useState(getSnapshot);
-    useEffect(() => {
+    // paint 뒤에 구독하는 useEffect 대신 레이아웃 시점에 걸어 첫 화면이 옛 값을 그리지 않습니다.
+    useLayoutEffect(() => {
         const notify = (): void => setSnapshot((previous) => {
             const next = getSnapshot();
             return Object.is(previous, next) ? previous : next;
