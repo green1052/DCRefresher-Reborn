@@ -18,9 +18,8 @@ const DCCON_FAIL_MESSAGES: Record<string, string> = {
     fail: "디시콘 입력에 실패하였습니다."
 };
 
-/** 'false'가 아니면 성공으로 보되 실패 코드, 빈 응답, HTML은 거릅니다 - 성공으로 잘못 보면 입력한 글을 지웁니다. */
-const isCommentPosted = ({result}: SubmitResult): boolean =>
-    result !== "false" && result !== "" && !result.trimStart().startsWith("<") && !Object.hasOwn(FAIL_MESSAGES, result) && !Object.hasOwn(DCCON_FAIL_MESSAGES, result);
+/** 글 댓글의 성공은 새 댓글 번호('true'도)만 봅니다. 빈 응답, HTML, 모르는 코드는 실패입니다 - 성공으로 잘못 보면 입력한 글을 지웁니다. */
+const isCommentPosted = ({result}: SubmitResult): boolean => /^\d+$/.test(result) || result === "true";
 
 /** 보낼 댓글. 디시콘이 있으면 디시콘을, txtcon(색)이 있으면 글자콘을, 아니면 글을 보냅니다. */
 interface CommentContent {

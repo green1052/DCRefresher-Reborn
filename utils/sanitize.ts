@@ -27,7 +27,7 @@ const keepFormatting = (node: HTMLElement | SVGElement): void => {
 const IFRAME_ALLOW = new Set(["autoplay", "encrypted-media", "fullscreen", "picture-in-picture"]);
 
 // 동영상은 클릭 재생, 디시콘, 움짤은 자동 반복. 이미지, iframe은 lazy, 링크는 새 탭, # 앵커는 주소를 뗍니다.
-const onAttributes = (node: Element): void => {
+export const onAttributes = (node: Element): void => {
     // MathML(<math>) 같은 나머지 요소는 서식만 골라 지울 수 없어(HTMLElement, SVGElement가 아님) style을 통째로 지웁니다.
     if (node.hasAttribute("style")) {
         if (node instanceof HTMLElement || node instanceof SVGElement) keepFormatting(node);
@@ -64,8 +64,11 @@ const onAttributes = (node: Element): void => {
 
 // 디시 편집기로 넣은 유튜브는 <embed src="https://www.youtube.com/embed/...">입니다. DOMPurify는 embed를 버리므로 같은 주소의 iframe으로 바꿉니다.
 const YOUTUBE_EMBED = /<embed\s[^>]*?src="(https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[^"]+)"[^>]*>/gi;
-const embedYoutube = (html: string): string =>
-    html.includes("<embed") ? html.replace(YOUTUBE_EMBED, "<iframe src=\"$1\" width=\"560\" height=\"315\" allowfullscreen></iframe>") : html;
+/** 따옴표를 풀리는 HTML 개체. src를 새 태그의 속성 값으로 그대로 옮기므로, 있으면 바꾸지 않습니다(DOMPurify가 embed를 버립니다). */
+const QUOTE_ENTITY = /&(?:quot|#0*34|#x0*22);?/i;
+
+export const embedYoutube = (html: string): string =>
+    html.includes("<embed") ? html.replace(YOUTUBE_EMBED, (embed, src: string) => (QUOTE_ENTITY.test(src) ? embed : `<iframe src="${src}" width="560" height="315" allowfullscreen></iframe>`)) : html;
 
 // 확장 UI·가림 상태 지키기: <style>은 shadow 전체에 걸리고, 폼·feImage·background는 가짜 UI·원격 이미지를 만들 수 있고, popover와 data-* 표시는 확장이 씁니다.
 const FORBIDDEN = ["style", "form", "input", "textarea", "select", "feimage"];
