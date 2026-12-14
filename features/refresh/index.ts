@@ -101,11 +101,11 @@ const createListLoader = (ctx: Ctx, state: RefreshState, unseen: UnseenCounter, 
         try {
             state.lastRefresh = Date.now();
 
-            // ky 재시도는 Retry-After를 기다려 요청이 묶이므로 자동 새로고침은 retry 없이 armNext가 주기를 늘립니다.
+            // ky 재시도는 Retry-After를 기다려 요청이 묶이므로 자동 새로고침은 retry 없이 armNext가 주기를 늘립니다. 수동 새로고침은 한 번 다시 시도합니다.
             const response = await http.get(listUrl(target), {
                 signal: controller.signal,
                 totalTimeout: LIST_TIMEOUT,
-                ...(force ? {} : {retry: 0})
+                retry: force ? 1 : 0
             }).text();
 
             // 목록이 그대로면 파싱, 교체를 건너뜁니다 - 응답 전체는 요청마다 바뀌는 값(s_key)이 있어 목록 표의 tbody만 비교합니다.
@@ -511,7 +511,8 @@ const createUnseenCounter = (ctx: Ctx) => {
         }
 
         // 돌아오면 focus와 visibilitychange가 함께 옵니다(페이지 안 iframe으로 포커스가 옮겨도 blur가 옵니다). 떠났다 돌아온 첫 번만 선을 고칩니다.
-        if (away) readMark = ctx.settings.readMark && unseen > 0 ? leftAt : undefined;
+        // 새 글이 없으면 선을 그대로 둡니다 - 잠깐 나갔다 오는 것만으로 지워지지 않습니다.
+        if (away && unseen > 0) readMark = ctx.settings.readMark ? leftAt : undefined;
         if (hiddenAway) returnedFrom = leftAt;
         away = false;
         hiddenAway = false;

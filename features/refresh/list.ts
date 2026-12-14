@@ -63,11 +63,17 @@ const keepDeletedRows = (oldRows: HTMLTableRowElement[], newKeys: Set<string>, n
         next = copy;
     }
 
-    while (newList.children.length > Math.max(oldRows.length, received)) newList.lastElementChild?.remove();
+    // 옛 행 수보다 길면 밑에서 뗍니다. 옛 목록에 있던 행은 떼지 않습니다 - 보관 행이 끼면 목록은 그만큼 길어지고, 밑은 살아 있는 글입니다.
+    const kept = new Set(oldRows.map(rowKey));
+    while (newList.children.length > Math.max(oldRows.length, received)) {
+        const last = newList.lastElementChild as HTMLElement | null;
+        if (!last || kept.has(rowKey(last))) break;
+        last.remove();
+    }
 };
 
 /** 새 목록이 옛 목록의 한 자리에 count개 끼어들고 아래가 그만큼 잘렸으면 그 자리와 개수, 아니면 null. */
-const insertionOf = (oldKeys: string[], newKeys: string[]): { at: number; count: number } | null => {
+export const insertionOf = (oldKeys: string[], newKeys: string[]): { at: number; count: number } | null => {
     let at = 0;
     while (at < oldKeys.length && at < newKeys.length && oldKeys[at] === newKeys[at]) at++;
     const count = at === oldKeys.length || at === newKeys.length ? Math.max(newKeys.length - oldKeys.length, 0) : newKeys.indexOf(oldKeys[at]!, at + 1) - at;
