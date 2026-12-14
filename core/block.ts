@@ -11,7 +11,7 @@ interface Compiled {
 // 항목 객체 → 컴파일 결과 (잘못된 패턴은 null). 스토어는 항목이 바뀌면 새 객체를 만들므로 따로 무효화할 필요가 없습니다.
 const regexCache = new WeakMap<BlockEntry, Compiled | null>();
 
-const compile = (entry: BlockEntry): Compiled | null => {
+export const compile = (entry: BlockEntry): Compiled | null => {
     let compiled = regexCache.get(entry);
     if (compiled === undefined) {
         try {

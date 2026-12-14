@@ -27,7 +27,7 @@ const DEFAULT_FONTS = "Pretendard";
 const GENERIC_FAMILIES = new Set(["serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "math", "emoji", "fangsong", "ui-serif", "ui-sans-serif", "ui-monospace", "ui-rounded"]);
 
 /** "A, B" → `"A", "B", sans-serif`. 따옴표로 감싸 입력이 CSS로 새어 나가지 않게 합니다. */
-const toFontFamily = (value: string): string => {
+export const toFontFamily = (value: string): string => {
     const fonts = value
         // 제어문자(줄바꿈 등)는 CSS 문자열을 끝내 뒷부분이 규칙으로 읽힙니다.
         .replace(/\p{Cc}/gu, "")
