@@ -66,8 +66,9 @@ export const writeSettings = async (data: Record<string, unknown>, mode: "replac
         console.error(e);
     }
     try {
-        await browser.storage.local.remove(removed);
+        // 먼저 쓰고 그다음 지웁니다 - 반대로 하면 사이에 콘텐츠 스크립트가 빈 목록을 봅니다. null은 지우기가 아니라 빈 값으로 남으니(Firefox) remove를 따로 합니다.
         await browser.storage.local.set(next);
+        await browser.storage.local.remove(removed);
     } catch (e) {
         // 건드린 키만 되돌립니다 - 전체를 다시 쓰면 그사이 다른 탭의 쓰기를 지웁니다.
         const touched = [...removed, ...Object.keys(next)];

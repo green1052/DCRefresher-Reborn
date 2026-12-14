@@ -8,6 +8,7 @@ import {LIST_REPLACED_EVENT, onMessage, sendMessage} from "@/core/messaging/prot
 import {type BackgroundModule, hasTab, runInPage, startBackgroundModules} from "@/core/module/background";
 import {CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "@/core/pages";
 import {BLOCK_TYPES, backupStorage, blockListKey, dbMetaStorage} from "@/core/storage/items";
+import {LOCK_PORT} from "@/core/storage/sync";
 import {friendlyMessage} from "@/utils/error";
 import {isRecord} from "@/utils/misc";
 
@@ -164,6 +165,23 @@ export default defineBackground({type: "module", main: () => {
 
         // 실패하면 콘텐츠 스크립트가 다음 목록 교체 때 다시 요청하도록 던집니다.
         await runInPage(sender, installListBridge, [LIST_REPLACED_EVENT]);
+    });
+
+    // ===== 목록 잠금 대행 =====
+    // 디시 탭은 확장 출처의 Web Locks에 닿지 못합니다. 배경이 제 이름으로 잡고 포트가 열려 있는 동안만 쥡니다 - 탭이 닫히거나 무효화되면 포트가 끊겨 저절로 놓습니다.
+    browser.runtime.onConnect.addListener((port) => {
+        if (!port.name.startsWith(LOCK_PORT)) return;
+        const waiting = new AbortController();
+        let gone = false;
+        port.onDisconnect.addListener(() => {
+            gone = true;
+            waiting.abort();
+        });
+        void navigator.locks.request(port.name.slice(LOCK_PORT.length), {signal: waiting.signal}, async () => {
+            if (gone) return;
+            port.postMessage("held");
+            await new Promise<void>((resolve) => port.onDisconnect.addListener(() => resolve()));
+        }).catch(() => port.disconnect());
     });
 
     // ===== IP DB =====

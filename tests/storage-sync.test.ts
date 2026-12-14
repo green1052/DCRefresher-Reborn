@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import {afterEach, beforeEach, describe, expect, test, vi, type Mock} from "vitest";
+import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {fakeBrowser} from "wxt/testing/fake-browser";
 import {storage, type StorageItemKey} from "wxt/utils/storage";
 import {storageSync, typedListSync} from "@/core/storage/sync";
+import {stubLocks} from "@/tests/helpers";
 
 const KEY_A = "local:test:a";
 const KEY_B = "local:test:b";
@@ -13,25 +14,13 @@ const DEFAULTS_KEY: StorageItemKey = "local:test:defaults";
 const normalize = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 
 /** 스토어(get, set)와 저장소를 잇는 한 창분의 동기화. */
-const createWindow = (options: {lock?: string; extra?: Partial<Record<StorageItemKey, (value: unknown) => void>>} = {}) => {
+const createWindow = (options: {lock?: string; extra?: Partial<Record<StorageItemKey, (value: unknown) => void>>} = {}, make: typeof typedListSync = typedListSync) => {
     let lists: Record<string, string[]> = {a: [], b: []};
     const set = vi.fn((next: Record<string, string[]>) => {
         lists = next;
     });
-    const sync = typedListSync<string, string[]>({types: ["a", "b"], keyOf: listKey, normalize, get: () => lists, set, failure: "save failed", ...options});
+    const sync = make<string, string[]>({types: ["a", "b"], keyOf: listKey, normalize, get: () => lists, set, failure: "save failed", ...options});
     return {sync, set, lists: () => lists};
-};
-
-/** 브라우저의 navigator.locks: 같은 이름의 요청은 앞의 요청이 끝나야 callback을 부릅니다. */
-const stubLocks = (): Mock<(name: string, callback: () => Promise<unknown>) => Promise<unknown>> => {
-    const tails = new Map<string, Promise<unknown>>();
-    const request = vi.fn((name: string, callback: () => Promise<unknown>): Promise<unknown> => {
-        const run = (tails.get(name) ?? Promise.resolve()).then(callback, callback);
-        tails.set(name, run.catch(() => undefined));
-        return run;
-    });
-    Object.defineProperty(navigator, "locks", {value: {request}, configurable: true});
-    return request;
 };
 
 /** 기다리게 할 쓰기. finish를 부르면 끝납니다. */
@@ -99,23 +88,47 @@ describe("typedListSync", () => {
         expect(lists().a).toEqual(["x", "y"]);
     });
 
-    test("two windows writing under the same Web Locks name don't overwrite each other", async () => {
-        const request = stubLocks();
+    test("a content script takes the lock through the background, so two tabs writing under one name don't overwrite each other", async () => {
+        const {request, connect} = stubLocks();
         const first = createWindow({lock: "refresher:blocks"});
         const second = createWindow({lock: "refresher:blocks"});
         await Promise.all([first.sync.update("a", (list) => [...list, "x"]), second.sync.update("a", (list) => [...list, "y"])]);
+        // A DC tab can't reach the extension origin's Web Locks, so the background holds the same name for it.
+        expect(connect.mock.calls.map(([info]) => info.name)).toEqual(["refresher:lock:refresher:blocks", "refresher:lock:refresher:blocks"]);
         expect(request.mock.calls.map(([name]) => name)).toEqual(["refresher:blocks", "refresher:blocks"]);
         expect(await storage.getItem(listKey("a"))).toEqual(["x", "y"]);
     });
 
-    test("a Firefox content script skips the lock and still runs updates one at a time", async () => {
-        vi.stubEnv("BROWSER", "firefox");
-        expect(location.protocol).not.toBe("moz-extension:");
-        const request = stubLocks();
-        const {sync} = createWindow({lock: "refresher:blocks"});
-        await Promise.all([sync.update("a", (list) => [...list, "x"]), sync.update("a", (list) => [...list, "y"])]);
-        expect(request).not.toHaveBeenCalled();
-        expect(await storage.getItem(listKey("a"))).toEqual(["x", "y"]);
+    test("a lock port closed before the lock is granted fails the write instead of writing without the lock", async () => {
+        const {connect} = stubLocks();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+        connect.mockImplementation((() => ({
+            onMessage: {addListener: () => undefined, removeListener: () => undefined},
+            onDisconnect: {addListener: (listener: () => void) => listener(), removeListener: () => undefined},
+            postMessage: () => undefined,
+            disconnect: () => undefined
+        })) as never);
+        const {sync, lists} = createWindow({lock: "refresher:blocks"});
+
+        await expect(sync.update("a", (list) => [...list, "x"])).rejects.toThrow("잠금 포트가 닫혔습니다");
+
+        expect(await storage.getItem(listKey("a"))).toBeNull();
+        expect(lists().a).toEqual([]);
+    });
+
+    test("an extension page (options) takes the Web Lock itself and opens no port", async () => {
+        // The page kind is read once at import, so load a fresh copy that sees an extension page.
+        vi.resetModules();
+        vi.stubGlobal("location", {protocol: "moz-extension:"});
+        const {request, connect} = stubLocks();
+        const {typedListSync: freshSync} = await import("@/core/storage/sync");
+        const {sync} = createWindow({lock: "refresher:blocks"}, freshSync);
+
+        await sync.update("a", (list) => [...list, "x"]);
+
+        expect(connect).not.toHaveBeenCalled();
+        expect(request.mock.calls.map(([name]) => name)).toEqual(["refresher:blocks"]);
+        expect(await storage.getItem(listKey("a"))).toEqual(["x"]);
     });
 
     test("a failed write rolls the store back to the stored list", async () => {

@@ -70,11 +70,43 @@ export const canonical = (value: unknown): string =>
 /** 수가 다르면 직렬화해 볼 것도 없이 다른 값입니다 (목록이 수천 개면 canonical이 탭마다 몇 ms 걸립니다). */
 const sizeOf = (value: unknown): number | undefined => (Array.isArray(value) ? value.length : isRecord(value) ? Object.keys(value).length : undefined);
 
-/** 쓰기를 Web Locks로 줄 세웁니다. 파이어폭스 콘텐츠 스크립트는 콜백이 Xray 경계에서 실패하므로 p-limit으로만 줄을 세웁니다. */
+/** 디시 탭이 배경에 대행을 부탁하는 잠금 포트 이름의 앞부분. 뒤에 Web Locks 이름이 붙습니다. */
+export const LOCK_PORT = "refresher:lock:";
+
+/** 옵션, 팝업 페이지는 배경과 같은 출처라 Web Locks를 직접 잡습니다. */
+const EXTENSION_PAGE = typeof location !== "undefined" && /^(?:moz|chrome)-extension:$/.test(location.protocol);
+
+/** 배경이 제 이름으로 잠금을 쥔 뒤 그동안 write를 돌립니다. 포트가 끊기면(탭 닫힘, 무효화) 배경이 저절로 놓습니다. */
+const leaseLock = async (name: string, write: () => Promise<void>): Promise<void> => {
+    const port = browser.runtime.connect({name: LOCK_PORT + name});
+    try {
+        await new Promise<void>((resolve, reject) => {
+            const done = (error?: Error): void => {
+                clearTimeout(timer);
+                port.onMessage.removeListener(held);
+                port.onDisconnect.removeListener(gone);
+                if (error) reject(error);
+                else resolve();
+            };
+            const held = (message: unknown): void => {
+                if (message === "held") done();
+            };
+            const gone = (): void => done(new Error("잠금 포트가 닫혔습니다."));
+            const timer = setTimeout(() => done(new Error("배경이 잠금을 주지 않습니다.")), 10_000);
+            port.onMessage.addListener(held);
+            port.onDisconnect.addListener(gone);
+        });
+        await write();
+    } finally {
+        port.disconnect();
+    }
+};
+
+/** 쓰기를 줄 세웁니다. lock이 없으면 이 탭 안에서만(p-limit) 섭니다. 디시 탭은 확장 출처의 잠금에 닿지 못하니 배경이 대신 잡아 줍니다 - 옵션의 가져오기와 디시 탭의 차단 추가가 한 줄에 섭니다. */
 export const writeQueue = (lock?: string): ((write: () => Promise<void>) => Promise<void>) => {
-    const usable = lock && !(import.meta.env.BROWSER === "firefox" && location.protocol !== "moz-extension:") ? lock : undefined;
     const queue = pLimit(1);
-    return usable ? (write) => navigator.locks.request(usable, write) : (write) => queue(write);
+    if (!lock) return (write) => queue(write);
+    return EXTENSION_PAGE ? (write) => navigator.locks.request(lock, write) : (write) => queue(() => leaseLock(lock, write));
 };
 
 /** 유형마다 키 하나에 저장하는 목록(차단, 메모)을 스토어와 양방향으로 맞춥니다. 값이 같으면 스토어를 건드리지 않습니다. */

@@ -65,12 +65,12 @@ vitest.config.ts         WxtVitest 플러그인 (가짜 브라우저)
 - 차단 항목의 `mode`가 비어 있으면 기기의 기본 차단 모드를 따릅니다(내보낼 때 기본 모드가 다르면 항목에 적음). 설정을 없애거나 바꿀 때 옛 값 이전 코드는 두지 않습니다(`pruneStaleSettings`가 지움).
 - 복원, 합치기, 가져오기, 초기화의 쓰기 규칙은 `core/settings-transfer.ts`에 있고 직전 값을 `backupStorage.undo`에 남깁니다. `storage.local`을 직접 다룰 때는 `rawKey(MODULES_KEY)`로 키를 만듭니다.
 - `stores/`의 zustand 스토어를 콘텐츠 스크립트와 옵션, 팝업이 같이 씁니다. 차단(`blocks.ts`), 메모(`memos.ts`)는 `typedListSync`로 저장소와 묶여 있고, 그리기 전에 `initBlocksStore()`, `initMemosStore()`가 끝나야 합니다(안 그러면 빈 목록이 저장소를 덮음).
-- **`update(type, change)`의 `change`는 순수해야 합니다**(스토어와 저장소에 두 번 불림). 목록 쓰기는 Web Locks으로 줄을 세우는데 **같은 출처끼리만 섭니다**(디시 탭과 옵션 페이지 사이는 안 섬 - 교차 출처 쓰기는 배경을 거치게 하세요). 파이어폭스 콘텐츠 스크립트는 탭 안에서만 줄을 세웁니다.
+- **`update(type, change)`의 `change`는 순수해야 합니다**(스토어와 저장소에 두 번 불림). 목록 쓰기는 Web Locks으로 줄을 세웁니다. 옵션·팝업 페이지는 배경과 같은 출처라 직접 잡고, 디시 탭은 확장 출처의 잠금에 닿지 못하니 배경이 포트(`refresher:lock:<이름>`)로 대신 잡습니다 - 둘이 한 줄에 서서 옵션의 가져오기와 디시 탭의 차단 추가가 서로를 지우지 않습니다. lock을 넘기지 않으면 탭 안에서만(p-limit) 섭니다.
 
 ## HTTP
 
 `core/http/client.ts`의 `http`(일반)와 `ajax`(디시 ajax)를 씁니다. Firefox 콘텐츠 스크립트에서는 `content.fetch`로 보냅니다.
 
-- 시간 제한, 전체 제한은 기본으로 없습니다(`timeout: false`, `totalTimeout: false`). 필요한 호출만 잡습니다(글 목록 `LIST_TIMEOUT` 30초). `AbortSignal.timeout`은 파이어폭스 샌드박스에서 던집니다. 재시도는 하지 않습니다(`retry: 0`).
+- 시간 제한은 기본 30초입니다(`REQUEST_TIMEOUT`). 더 걸리는 받기(DB 120초)는 호출에서 늘립니다(글 목록은 `LIST_TIMEOUT` 30초). `AbortSignal.timeout`은 파이어폭스 샌드박스에서 던집니다. 재시도는 하지 않습니다(`retry: 0`) - 수동 새로고침만 한 번 다시 시도합니다.
 - 갤러리 종류는 `core/http/urls.ts`의 `galleryKind(url)`로 다루고 경로와 `_GALLTYPE_` 표는 그 파일에만 둡니다.
 - 폼 본문은 `formBody({...})`(`null`, `undefined`, `false`는 빠짐). CSRF는 `csrfBody({...})`(`core/http/cookie.ts`). 끊은 요청은 `isAbortError(e)`(`utils/error.ts`)로 봅니다.
