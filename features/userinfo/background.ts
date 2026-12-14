@@ -32,8 +32,14 @@ const flush = (): void => {
         const received = Object.fromEntries([...batch].map(([uid, activity]) => [uid, {...activity, date}]));
         await ratioStorage.setValue({ratio: trimRatios({...current.ratio, ...received})});
     })().catch((e) => {
-        // 저장에 실패해도 모은 배치를 버리지 않고 다음 저장에 합칩니다.
+        // 저장에 실패해도 모은 배치를 버리지 않고 다음 저장에 합칩니다. 다음 결과가 안 오면 워커가 멈춰 배치가 사라지니 타이머를 다시 겁니다.
         pending = new Map([...batch, ...pending]);
+        if (flushTimer === undefined) {
+            flushTimer = setTimeout(() => {
+                flushTimer = undefined;
+                flush();
+            }, FLUSH_MS);
+        }
         console.error(e);
     });
 };

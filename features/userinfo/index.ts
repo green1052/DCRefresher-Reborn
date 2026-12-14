@@ -1,3 +1,4 @@
+import pLimit from "p-limit";
 import QuickLRU from "quick-lru";
 import {storage} from "wxt/utils/storage";
 
@@ -121,8 +122,11 @@ const process = (ctx: Ctx, {colors, view, ratios}: BadgeState, element: HTMLElem
     if (lowActivity && action === "tag") badges.push(buildBadgeSpan("[깡계]", colors.ratioAlarm, `글댓합 ${ctx.settings.alarmRatio}개 이하`));
     // 글 보기 머리는 가리지 않습니다. 머리만 가리면 본문은 그대로 보입니다 (배지 색으로만 알립니다).
     if (lowActivity && (action === "blur" || action === "hide") && !element.closest(".gallview_head")) {
-        (element.closest<HTMLElement>(WRITER_ROW_SELECTOR) ?? element).classList.add(LOW_ACTIVITY_CLASSES[action]);
-        notifyRowsHidden();
+        const row = element.closest<HTMLElement>(WRITER_ROW_SELECTOR) ?? element;
+        const css = LOW_ACTIVITY_CLASSES[action];
+        // 새로 가린 줄만 알립니다 - 알림마다 차단 모듈이 댓글 목록 전체를 다시 접습니다.
+        if (!row.classList.contains(css)) notifyRowsHidden();
+        row.classList.add(css);
     }
 
     if (badges.length > 0) {
@@ -266,6 +270,7 @@ export default defineModule(meta, {
 
         // 조회 중인 uid. 응답이 새로고침 주기보다 늦어도 다음 새로고침이 같은 요청을 또 보내지 않게 합니다.
         const pending = new Set<string>();
+        const lookups = pLimit(3);
 
         // 새 글 작성자의 글댓비를 조회합니다 (1시간 캐시, 앞 10개만). 새로고침 모듈이 목록에 새 글을 넣을 때 부릅니다.
         const checkNewPosts = (elements: HTMLElement[]): void => {
@@ -277,7 +282,8 @@ export default defineModule(meta, {
             for (const uid of stale) pending.add(uid);
 
             // 실패(undefined)는 uid마다 흡수해 나머지는 저장합니다. 다른 탭이 받는 중(null)이면 다음 주기에 공유 캐시로 받습니다(버블·미리보기가 받은 값도 같이 씁니다).
-            void Promise.all(stale.map(async (uid) => [uid, await getGallogActivityUnlessBusy(uid)] as const)).then(async (results) => {
+            // 한 번에 3개까지 - 새 글 10개를 한꺼번에 보내면 디시가 요청을 거립니다.
+            void Promise.all(stale.map(async (uid) => [uid, await lookups(() => getGallogActivityUnlessBusy(uid))] as const)).then(async (results) => {
                 for (const [uid, info] of results) {
                     if (info === undefined) failedRatios.set(uid, true);
                 }
