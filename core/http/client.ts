@@ -10,10 +10,11 @@ const baseFetch: Fetch = pageWindow
     })
     : globalThis.fetch.bind(globalThis);
 
-// 시간 제한은 기본으로 없습니다 - 필요한 호출만 신호나 제한을 답니다 (docs/architecture.md).
+/** 요청 하나의 기본 제한. 멈춘 요청은 대기·캐시(갤로그 비율, DB 갱신)를 함께 멈추니 기본으로 둡니다. 더 걸리는 받기(DB)는 호출에서 늘립니다. */
+export const REQUEST_TIMEOUT = 30_000;
+
 export const http: KyInstance = ky.create({
-    timeout: false,
-    totalTimeout: false,
+    timeout: REQUEST_TIMEOUT,
     fetch: baseFetch,
     retry: 0
 });

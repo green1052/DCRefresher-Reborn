@@ -10,8 +10,11 @@ import type {BanList, DatabaseMeta} from "@/core/storage/types";
 import {onBfcacheRestore} from "@/utils/dom";
 import {isRecord, once} from "@/utils/misc";
 
+/** IP DB는 수 MB라 일반 요청보다 깁니다. 제한이 없으면 멈춘 요청에 옵션의 "갱신"과 알람이 계속 매달립니다. */
+const DB_TIMEOUT = 120_000;
+
 /** 서버가 1시간 캐시를 주므로 no-cache로 확인 뒤 씁니다. */
-const get = (url: string): Promise<string> => http.get(url, {retry: 0, cache: "no-cache", totalTimeout: false}).text();
+const get = (url: string): Promise<string> => http.get(url, {cache: "no-cache", timeout: DB_TIMEOUT}).text();
 
 /** 같은 버전이면 본문은 안 받습니다(탭마다 다시 풀지 않게). */
 export const updateDatabase = async (force = false): Promise<void> => {
@@ -65,8 +68,7 @@ let bansRequested = false;
 let banVersion = 0;
 /** 읽어 둔 DB의 버전+형식. bfcache 복원 때 같으면 다시 풀지 않습니다. */
 let loadedStamp = "";
-const stampOf = (meta: DatabaseMeta | null): string => `${meta?.version ?? ""}
-${meta?.format ?? ""}`;
+const stampOf = (meta: DatabaseMeta | null): string => `${meta?.version ?? ""}\n${meta?.format ?? ""}`;
 
 // DB를 읽을 때마다 올리는 번호. vanilla 스토어에 둬 preact가 배경 번들에 딸려 가지 않게 합니다.
 const versionStore = createStore(() => 0);
