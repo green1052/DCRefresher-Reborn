@@ -9,13 +9,7 @@ import {type ToastData, useUiStore} from "@/stores/ui";
 const LIMIT = 3;
 let nextId = 1;
 
-interface ManagedToast {
-    id: number;
-    title: string;
-    level: ToastData["type"];
-    autoClose: number;
-    action?: ToastData["action"];
-}
+type ManagedToast = ToastData & {id: number};
 
 const ALERT_CLASS: Record<ToastData["type"], string> = {info: "alert-info", warning: "alert-warning", error: "alert-error"};
 
@@ -44,15 +38,9 @@ export const ToastHost = () => {
         if (queued.length === 0) return;
         // 렌더 뒤 effect 전에 새로 쌓인 것은 남겨 두어 다음 effect에서 넘깁니다.
         useUiStore.setState((s) => ({toasts: s.toasts.slice(queued.length)}));
-        const added: ManagedToast[] = queued.map(({content, type, autoClose, action}) => ({
-            id: nextId++,
-            title: content,
-            level: type,
-            autoClose,
-            action
-        }));
+        const added: ManagedToast[] = queued.map((toast) => ({...toast, id: nextId++}));
         // 오류는 하던 말을 끊고 바로 보여 줍니다.
-        const interrupting = added.some((toast) => toast.level === "error");
+        const interrupting = added.some((toast) => toast.type === "error");
         setToasts((list) => {
             const next = [...added, ...(interrupting ? [] : list)].slice(0, LIMIT);
             // 밀려나거나 끊긴 토스트의 타이머를 거둡니다.
@@ -79,9 +67,9 @@ export const ToastHost = () => {
         <div className="toast pointer-events-none z-60 max-w-90 flex-col-reverse items-end">
             {toasts.map((toast) => (
                 <div key={toast.id} data-slot="toast"
-                     className={cn("alert alert-soft text-base-content pointer-events-auto max-w-90 shadow-lg", ALERT_CLASS[toast.level])}>
-                    {TOAST_ICONS[toast.level]}
-                    <p className="flex-1">{toast.title}</p>
+                     className={cn("alert alert-soft text-base-content pointer-events-auto max-w-90 shadow-lg", ALERT_CLASS[toast.type])}>
+                    {TOAST_ICONS[toast.type]}
+                    <p className="flex-1">{toast.content}</p>
                     {toast.action && (
                         <button type="button" className="btn btn-ghost btn-xs text-link" onClick={() => {
                             close(toast.id);
