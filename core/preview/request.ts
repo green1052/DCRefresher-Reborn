@@ -280,6 +280,27 @@ const serviceCodeOf = (form: PostInfo["commentForm"]): string | null => {
     }
 };
 
+/** 댓글 작성·수정이 같이 보내는 폼 값입니다. service_code를 못 만든 채 보내면 서버가 모호한 오류만 주므로 그땐 null입니다. */
+const commentFormFields = (preData: GalleryPreData, postInfo: PostInfo): Record<string, string | undefined> | null => {
+    const form = postInfo.commentForm;
+    const code = serviceCodeOf(form);
+    if (!code) return null;
+
+    // 글이 정한 comment_id/no를 씁니다. 없으면 이 글입니다.
+    const gallery = postInfo.commentId ?? preData.gallery;
+    const no = postInfo.commentNo ?? preData.id;
+    return {
+        t_vch2: "",
+        t_vch2_chk: "",
+        ...Object.fromEntries(form.fields.filter(([name]) => !["service_code", "gallery_no", "clickbutton"].includes(name))),
+        service_code: code,
+        c_gall_id: gallery,
+        c_gall_no: no,
+        id: gallery,
+        no
+    };
+};
+
 /** 첫 전송은 디시처럼 grecaptchaToken 없이 보냅니다. */
 export const submitComment = async (
     preData: GalleryPreData,
@@ -297,25 +318,12 @@ export const submitComment = async (
         turnstile?: Record<string, string>;
     }
 ): Promise<SubmitResult> => {
-    const form = postInfo.commentForm;
+    const fields = commentFormFields(preData, postInfo);
+    if (!fields) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 작성해 주세요."};
 
-    const code = serviceCodeOf(form);
-    // service_code를 못 만든 채 보내면 서버가 모호한 오류만 주므로 보내지 않고 알립니다.
-    if (!code) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 작성해 주세요."};
-
-    // 글이 정한 comment_id/no를 씁니다. 없으면 이 글입니다.
-    const gallery = postInfo.commentId ?? preData.gallery;
-    const no = postInfo.commentNo ?? preData.id;
     // 같은 이름 폼 필드는 아래 값으로 바뀝니다. 디시콘 댓글만 CSRF 토큰도 보냅니다.
     const params = await (typeof memo === "string" ? formBody : csrfBody)({
-        t_vch2: "",
-        t_vch2_chk: "",
-        ...Object.fromEntries(form.fields.filter(([name]) => !["service_code", "gallery_no", "clickbutton"].includes(name))),
-        service_code: code,
-        c_gall_id: gallery,
-        c_gall_no: no,
-        id: gallery,
-        no,
+        ...fields,
         c_no: commentNo || undefined,
         reply_no: replyNo || undefined,
         name: user.name,
@@ -353,20 +361,11 @@ export const modifyComment = async (
         turnstile?: Record<string, string>;
     }
 ): Promise<SubmitResult> => {
-    const code = serviceCodeOf(postInfo.commentForm);
-    if (!code) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 수정해 주세요."};
+    const fields = commentFormFields(preData, postInfo);
+    if (!fields) return {result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 수정해 주세요."};
 
-    const gallery = postInfo.commentId ?? preData.gallery;
-    const no = postInfo.commentNo ?? preData.id;
     const body = await csrfBody({
-        t_vch2: "",
-        t_vch2_chk: "",
-        ...Object.fromEntries(postInfo.commentForm.fields.filter(([name]) => !["service_code", "gallery_no", "clickbutton"].includes(name))),
-        service_code: code,
-        c_gall_id: gallery,
-        c_gall_no: no,
-        id: gallery,
-        no,
+        ...fields,
         mode: "com_modify",
         comment_no: commentNo,
         memo,
