@@ -69,11 +69,7 @@ const createPreviewHistory = (ctx: Ctx) => {
 
     return {
         restore,
-        /** 창을 처음 열 때 저장하는 원위치. */
-        remember: (back: SavedHistory): void => {
-            savedHistory = back;
-        },
-        /** popstate로 다시 열 때 앞 갈래가 저장한 원위치로 바꿉니다. */
+        /** 창을 처음 열 때 저장하는 원위치. popstate로 다시 열 때는 앞 갈래가 저장한 원위치로 바꿉니다. */
         setBack: (back: SavedHistory | null): void => {
             savedHistory = back;
         },
@@ -352,7 +348,7 @@ const controller = (ctx: Ctx) => {
         const mySignal = store.getState().signalId;
 
         // 이미 열린 창에서 다음 글로 넘어갈 때는 처음 저장한 위치를 유지합니다. 덮어쓰면 닫을 때 미리보기 주소로 되돌아갑니다.
-        if (!historySkip && !st.visible) nav.remember({title: document.title, url: location.href, state: history.state});
+        if (!historySkip && !st.visible) nav.setBack({title: document.title, url: location.href, state: history.state});
         // 글 주소를 기록에 쌓으면 브라우저가 방문한 글로 쳐 목록 링크가 :visited 색이 됩니다 (미리보기로 읽은 글 표시).
         if (ctx.settings.colorPreviewLink) {
             const newTitle = `${preData.title ?? document.title} - ${galName()}`;
