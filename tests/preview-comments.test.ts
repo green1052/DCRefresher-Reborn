@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 // @/core/http/urls reads location when it loads, which the node environment lacks.
 import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
-import {fetchComments} from "@/core/preview/request";
-import type {DcinsideComment, GalleryPreData, PostInfo} from "@/core/preview/types";
+import {fetchComments, modifyComment, submitComment} from "@/core/preview/request";
+import {urls} from "@/core/http/urls";
+import type {DcinsideComment, DcinsideDccon, GalleryPreData, PostInfo} from "@/core/preview/types";
 
-// Only the network is replaced (formBody stays, it builds the request): post(url, {body, signal}) answers with json(), as ky does.
-type Post = (url: string, options: {body: URLSearchParams; signal: AbortSignal}) => {json: () => Promise<unknown>};
+// Only the network is replaced (formBody stays, it builds the request): post(url, {body, signal}) answers with json() and text(), as ky does.
+type Post = (url: string, options: {body: URLSearchParams; signal: AbortSignal}) => {json: () => Promise<unknown>; text?: () => Promise<string>};
 const {post} = vi.hoisted(() => ({post: vi.fn<Post>()}));
 vi.mock("@/core/http/client", async (importOriginal) => ({...(await importOriginal<typeof import("@/core/http/client")>()), ajax: {post}}));
+// service_code is recomputed from dValue, which dcinside stores in its own shuffled base64 (decodeD). The shuffle is not what these tests are about, so decodeD is the identity and dValue is given decoded.
+vi.mock("@/core/preview/dcinside-js", async (importOriginal) => ({...(await importOriginal<typeof import("@/core/preview/dcinside-js")>()), decodeD: (value: string) => value}));
 
 const preData = (commentCount: number): GalleryPreData => ({gallery: "comedy", id: "1234", link: "https://gall.dcinside.com/comedy", notice: false, recommend: false, type: "", commentCount});
 const postInfo: Pick<PostInfo, "commentId" | "commentNo" | "esno"> = {esno: "token"};
@@ -22,7 +25,9 @@ const numbers = (count: number): number[] => Array.from({length: count}, (_, ind
 
 /** What each comment_page gets. */
 const pages = new Map<number, unknown>();
-const answer = (_url: string, {body}: {body: URLSearchParams}): {json: () => Promise<unknown>} => ({json: () => Promise.resolve(pages.get(Number(body.get("comment_page"))))});
+const answer = (_url: string, {body}: {body: URLSearchParams}): {json: () => Promise<unknown>; text: () => Promise<string>} => ({    json: () => Promise.resolve(pages.get(Number(body.get("comment_page")))),
+    text: () => Promise.resolve("true")
+});
 /** The comment_page of every request, in the order they were sent. */
 const requestedPages = (): number[] => post.mock.calls.map(([, {body}]) => Number(body.get("comment_page")));
 
@@ -170,5 +175,122 @@ describe("fetchComments", () => {
 
         expect(await fetchComments(preData(0), postInfo, signal(), "12")).toEqual({list: [], allowReply: false, truncated: false});
         expect(requestedPages()).toEqual([1]);
+    });
+});
+
+describe("submitComment, modifyComment", () => {
+    /** A parsed comment form: its hidden inputs (ci_t, and the ones the request sets itself), the service_code whose last 10 characters dValue recomputes, and that dValue, decoded. */
+    const commentForm: PostInfo["commentForm"] = {
+        fields: [["ci_t", "form-token"], ["service_code", "0123456789abcdefghij"], ["gallery_no", "1"], ["clickbutton", ""], ["unused", "x"]],
+        serviceCode: "0123456789abcdefghij",
+        dValue: "5,365,333,301,269,237",
+        checks: {}
+    };
+    /** A post whose comments are written in another gallery (comment_id), as a mini gallery's are. */
+    const writing: PostInfo = {esno: "token", commentId: "mini", commentNo: "77", commentForm};
+    const dccon = (package_idx: string, detail_idx: string): DcinsideDccon => ({package_idx, detail_idx, list_img: "", title: ""});
+    /** The body of the one request that was sent: [name, value] in the order they were given. */
+    const sentFields = (): [string, string][] => [...(post.mock.calls.at(0)?.[1].body.entries() ?? [])];
+
+    beforeEach(() => {
+        post.mockImplementation(() => ({json: () => Promise.resolve(undefined), text: () => Promise.resolve("true")}));
+    });
+
+    test("a text comment goes to the comment url: the form fields, then the post's own comment gallery and number, in dcinside's order", async () => {
+        await submitComment(preData(3), writing, {
+            user: {name: "nick", pw: "1234"},
+            memo: "hello",
+            commentNo: null,
+            replyNo: "5",
+            bigDccon: false,
+            captcha: "captcha",
+            rcKey: "new",
+            turnstile: {"cf-turnstile-response": "ts"}
+        });
+
+        expect(post.mock.calls[0]?.[0]).toBe(urls.comments_submit);
+        expect(sentFields()).toEqual([
+            ["t_vch2", ""],
+            ["t_vch2_chk", ""],
+            ["ci_t", "form-token"],
+            ["unused", "x"],
+            ["service_code", "0123456789\u0001BBBBB"],
+            ["c_gall_id", "mini"],
+            ["c_gall_no", "77"],
+            ["id", "mini"],
+            ["no", "77"],
+            ["reply_no", "5"],
+            ["name", "nick"],
+            ["password", "1234"],
+            ["use_gall_nick", "N"],
+            ["code", "captcha"],
+            ["g-recaptcha-response", ""],
+            ["memo", "hello"],
+            ["rc_key", "new"],
+            ["cf-turnstile-response", "ts"]
+        ]);
+    });
+
+    test("a dccon comment adds the dccon indexes and goes to the dccon url", async () => {
+        await submitComment(preData(3), writing, {user: {name: "nick"}, memo: [dccon("1", "2"), dccon("3", "4")], commentNo: "9", replyNo: null, bigDccon: true, grecaptchaToken: "token"});
+
+        expect(post.mock.calls[0]?.[0]).toBe(urls.dccon_comments_submit);
+        expect(sentFields()).toEqual([
+            ["ci_t", "form-token"],
+            ["t_vch2", ""],
+            ["t_vch2_chk", ""],
+            ["unused", "x"],
+            ["service_code", "0123456789\u0001BBBBB"],
+            ["c_gall_id", "mini"],
+            ["c_gall_no", "77"],
+            ["id", "mini"],
+            ["no", "77"],
+            ["c_no", "9"],
+            ["name", "nick"],
+            ["use_gall_nick", "N"],
+            ["g-recaptcha-response", ""],
+            ["g-recaptcha-token", "token"],
+            ["bigdccon", "1"],
+            ["input_type", "comment"],
+            ["double_con_chk", "1"],
+            ["package_idx", "1,3"],
+            ["detail_idx", "2,4"]
+        ]);
+    });
+
+    test("a modification adds mode com_modify and the comment number, and goes to the comment url", async () => {
+        await modifyComment(preData(3), writing, {commentNo: "9", memo: "edited", rcKey: "new", turnstile: {"cf-turnstile-response": "ts"}});
+
+        expect(post.mock.calls[0]?.[0]).toBe(urls.comments_submit);
+        expect(sentFields()).toEqual([
+            ["ci_t", "form-token"],
+            ["t_vch2", ""],
+            ["t_vch2_chk", ""],
+            ["unused", "x"],
+            ["service_code", "0123456789\u0001BBBBB"],
+            ["c_gall_id", "mini"],
+            ["c_gall_no", "77"],
+            ["id", "mini"],
+            ["no", "77"],
+            ["mode", "com_modify"],
+            ["comment_no", "9"],
+            ["memo", "edited"],
+            ["rc_key", "new"],
+            ["bwa", ""],
+            ["g-recaptcha-response", ""],
+            ["cf-turnstile-response", "ts"]
+        ]);
+    });
+
+    test("neither sends anything, each with its own message, when service_code cannot be computed", async () => {
+        const noDValue: PostInfo = {...writing, commentForm: {...commentForm, dValue: undefined}};
+
+        expect(await submitComment(preData(3), noDValue, {user: {name: "nick"}, memo: "hello", commentNo: null, replyNo: null, bigDccon: false})).toEqual({
+            result: "false",
+            message: "댓글 폼을 읽지 못했습니다. 원문에서 작성해 주세요."
+        });
+        expect(await modifyComment(preData(3), noDValue, {commentNo: "9", memo: "edited", rcKey: "new"})).toEqual({result: "false", message: "댓글 폼을 읽지 못했습니다. 원문에서 수정해 주세요."});
+
+        expect(post).not.toHaveBeenCalled();
     });
 });
