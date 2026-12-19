@@ -34,14 +34,18 @@ const flush = (): void => {
     })().catch((e) => {
         // 저장에 실패해도 모은 배치를 버리지 않고 다음 저장에 합칩니다. 다음 결과가 안 오면 워커가 멈춰 배치가 사라지니 타이머를 다시 겁니다.
         pending = new Map([...batch, ...pending]);
-        if (flushTimer === undefined) {
-            flushTimer = setTimeout(() => {
-                flushTimer = undefined;
-                flush();
-            }, FLUSH_MS);
-        }
         console.error(e);
     });
+};
+
+/** 모은 배치를 잠시 뒤 저장합니다. 이미 거려 있으면 두지 않습니다. */
+const scheduleFlush = (): void => {
+    if (flushTimer === undefined) {
+        flushTimer = setTimeout(() => {
+            flushTimer = undefined;
+            flush();
+        }, FLUSH_MS);
+    }
 };
 
 /** 글댓비(userinfo): 같은 사람을 여러 탭이 동시에 받지 않게 조회권을 나눠 주고 결과를 1시간 공유합니다. */
@@ -58,12 +62,7 @@ export default defineBackgroundModule(meta, {
             if (activity) {
                 shared.set(uid, activity);
                 pending.set(uid, activity);
-                if (flushTimer === undefined) {
-                    flushTimer = setTimeout(() => {
-                        flushTimer = undefined;
-                        flush();
-                    }, FLUSH_MS);
-                }
+                scheduleFlush();
             }
             inflight.delete(uid);
         });
