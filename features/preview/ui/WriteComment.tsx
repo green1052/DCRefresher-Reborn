@@ -6,7 +6,7 @@ import {TooltipButton, WithTooltip} from "@/components/WithTooltip";
 import {rovingKeyDown} from "@/components/roving";
 import {captchaImage, normalizeTxtcon, TXTCON_BACKGROUNDS, TXTCON_COLORS} from "@/core/preview/request";
 import {postKey} from "@/core/preview/cache";
-import type {DcinsideDccon} from "@/core/preview/types";
+import type {DcinsideDccon, GalleryPreData} from "@/core/preview/types";
 import {useUiStore} from "@/stores/ui";
 import {isTimeoutError} from "@/utils/error";
 import {loggedInUserId} from "@/utils/user";
@@ -38,6 +38,10 @@ const NO_DCCON: { list: DcinsideDccon[]; big: boolean } = {list: [], big: false}
 const drafts = new QuickLRU<string, string>({maxSize: 10});
 /** 댓글을 보내는 중인 글. 보내는 사이 폼이 다시 마운트돼도(다른 글에 갔다 돌아옴) 같은 댓글을 또 보내지 않게 모듈 전역에 둡니다. */
 const sendingKeys = new Set<string>();
+
+/** 미리보기 창에서는 못 푸는 자동입력 방지 - 원문에서 하라는 안내. */
+const pageCaptchaToast = (preData: GalleryPreData, verb: string): void =>
+    useUiStore.getState().showToast(`자동입력 방지 확인이 필요합니다. 원문에서 ${verb} 주세요.`, "warning", 8000, {label: "원문 열기", run: () => window.open(preData.link, "_blank", "noopener")});
 
 export const WriteComment = () => {
     const reply = usePreviewStore((s) => s.reply);
@@ -177,12 +181,7 @@ export const WriteComment = () => {
                 usePreviewStore.setState((current) => (current.editing === target.no ? {editing: null} : current));
                 refreshCommentsOf(preData);
             } else if (outcome.captcha === "page") {
-                useUiStore.getState().showToast(
-                    "자동입력 방지 확인이 필요합니다. 원문에서 수정해 주세요.",
-                    "warning",
-                    8000,
-                    {label: "원문 열기", run: () => window.open(preData.link, "_blank", "noopener")}
-                );
+                pageCaptchaToast(preData, "수정해");
             } else {
                 useUiStore.getState().showToast(outcome.message, "error");
             }
@@ -264,12 +263,7 @@ export const WriteComment = () => {
                 usePreviewStore.setState((current) => (current.reply === sentReply ? {reply: NO_REPLY} : current));
                 refreshCommentsOf(preData);
             } else if (outcome.captcha === "page") {
-                useUiStore.getState().showToast(
-                    "자동입력 방지 확인이 필요합니다. 원문에서 작성해 주세요.",
-                    "warning",
-                    8000,
-                    {label: "원문 열기", run: () => window.open(preData.link, "_blank", "noopener")}
-                );
+                pageCaptchaToast(preData, "작성해");
             } else {
                 useUiStore.getState().showToast(outcome.message, "error");
             }
@@ -343,23 +337,12 @@ export const WriteComment = () => {
                 </div>
             )}
 
-            {editing === null && reply.replyNo && (
+            {/* 수정 중이면 수정 안내가 답글 안내를 대신합니다. Comment가 한쪽을 켤 때 다른 쪽을 비웁니다. */}
+            {(editing !== null || reply.replyNo) && (
                 <div className="mb-1 flex items-center gap-1 text-xs text-base-content/60">
-                    <span className="truncate">{replyName}에게 답글</span>
-                    <TooltipButton tip="답글 취소" variant="ghost" size="icon-xs" onClick={() => {
-                        usePreviewStore.setState({reply: NO_REPLY});
-                        textarea.current?.focus();
-                    }}>
-                        <X/>
-                    </TooltipButton>
-                </div>
-            )}
-
-            {editing !== null && (
-                <div className="mb-1 flex items-center gap-1 text-xs text-base-content/60">
-                    <span className="truncate">{editName} 댓글 수정</span>
-                    <TooltipButton tip="수정 취소" variant="ghost" size="icon-xs" onClick={() => {
-                        usePreviewStore.setState({editing: null});
+                    <span className="truncate">{editing !== null ? `${editName} 댓글 수정` : `${replyName}에게 답글`}</span>
+                    <TooltipButton tip={editing !== null ? "수정 취소" : "답글 취소"} variant="ghost" size="icon-xs" onClick={() => {
+                        usePreviewStore.setState(editing !== null ? {editing: null} : {reply: NO_REPLY});
                         textarea.current?.focus();
                     }}>
                         <X/>
