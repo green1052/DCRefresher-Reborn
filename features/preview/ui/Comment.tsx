@@ -55,9 +55,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
     const editing = usePreviewStore((s) => s.editing === comment.no);
     const collapsed = usePreviewStore((s) => s.collapsed.has(comment.no));
     const fresh = usePreviewStore((s) => s.freshComments.has(comment.no));
-    const toggleCollapse = usePreviewStore((s) => s.toggleCollapse);
     const selected = usePreviewStore((s) => s.selectedComments.has(comment.no));
-    const toggleSelected = usePreviewStore((s) => s.toggleSelected);
     // 글 작성자 아이디만 구독합니다. 글 객체째 구독하면 추천, 새로고침마다 모든 댓글이 다시 그려집니다.
     const authorId = usePreviewStore((s) => s.post?.user?.id);
     const allowReply = usePreviewStore((s) => s.allowReply);
@@ -97,7 +95,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
             <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1">
                     {/* 디시 댓글 목록처럼 관리자는 댓글을 골라 한 번에 지우거나 차단합니다 (CommentList의 도구 줄). 지운 댓글은 고를 수 없습니다. */}
-                    {isAdmin && !isDeleted && <input type="checkbox" className="checkbox mr-1" checked={selected} onChange={() => toggleSelected(comment.no)}/>}
+                    {isAdmin && !isDeleted && <input type="checkbox" className="checkbox mr-1" checked={selected} onChange={() => usePreviewStore.getState().toggleSelected(comment.no)}/>}
                     <UserCard user={user} op={isOp}/>
                     {comment.duplicates ? <span className="text-xs whitespace-nowrap text-base-content/60">같은 댓글 ×{comment.duplicates}</span> : null}
                     {/* 툴팁은 브라우저 기본(title)을 씁니다. 스레드마다 툴팁 부품을 달면 댓글이 많은 글을 열 때 느려집니다. */}
@@ -105,7 +103,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                     {depth === 0 && replyCount > 1 && (
                         <button type="button" className={cn(ICON_BUTTON, "aria-expanded:not-hover:bg-transparent")}
                                 aria-expanded={!collapsed}
-                                title={collapsed ? "답글 펼치기" : "답글 접기"} onClick={() => toggleCollapse(comment.no)}>
+                                title={collapsed ? "답글 펼치기" : "답글 접기"} onClick={() => usePreviewStore.getState().toggleCollapse(comment.no)}>
                             <ChevronDown className={cn("transition-transform motion-reduce:transition-none", collapsed && "-rotate-90")}/>
                         </button>
                     )}
