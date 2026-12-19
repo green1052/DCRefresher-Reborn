@@ -113,6 +113,8 @@ describe("isBlocked", () => {
             expect(blocks(entries, "zed")).toBe(false);
             expect(blocks(entries, "bozed")).toBe(true);
             expect(blocks(entries, "alice")).toBe(true);
+            expect(blocks([entry("bo", {mode: "SAME"}), entry("b", {mode: "NOT_CONTAIN"})], "bo")).toBe(true);
+            expect(blocks([entry("bo", {mode: "CONTAIN"}), entry("o", {mode: "NOT_CONTAIN"})], "bo")).toBe(true);
         });
 
         test("an invalid regex never matches: it blocks nothing as a normal entry and, as NOT_*, joins no allow list", () => {

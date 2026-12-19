@@ -146,9 +146,9 @@ const setupFilters = (ctx: Ctx, gallery: string | undefined): (() => void) => {
             const box = repeats === 0 ? replyBoxOf(item) : null;
             if (box) foldedBoxes.add(box);
         }
-        // 댓글마다 Set을 다시 펼치지 않습니다.
-        const boxes = [...foldedBoxes];
-        const groups = groupDuplicates(shown.filter((item) => !boxes.some((box) => box.contains(item))), textOf, duplicate);
+        // 접힌 칸 안의 댓글을 먼저 모아 댓글마다 칸을 훑지 않습니다.
+        const inFolded = new Set([...foldedBoxes].flatMap((box) => [...box.querySelectorAll<HTMLElement>("li.ub-content")]));
+        const groups = groupDuplicates(shown.filter((item) => !inFolded.has(item)), textOf, duplicate);
         for (const item of all) {
             const repeats = groups.get(item);
             item.classList.toggle("refresherDuplicate", repeats === 0);

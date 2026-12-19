@@ -94,6 +94,8 @@ const scan = (lists: BlockLists, type: BlockType, content: string, gallery: stri
         blocked = true;
         onEntry?.(entry, "hit");
     }
+    // 이미 막혔고 항목을 묻지 않으면 더 볼 것이 없습니다 - NOT_*는 막음을 덜지 않습니다.
+    if (blocked && !onEntry) return true;
 
     for (const entry of rest) {
         if (entry.gallery && entry.gallery !== gallery) continue;
@@ -103,6 +105,7 @@ const scan = (lists: BlockLists, type: BlockType, content: string, gallery: stri
             if (!matches(entry, mode, content, type)) continue;
             blocked = true;
             onEntry?.(entry, "hit");
+            if (!onEntry) return true;
         } else if (!entry.isRegex || compile(entry)) {
             hasAllowList = true;
             const hit = matches(entry, mode, content, type);
