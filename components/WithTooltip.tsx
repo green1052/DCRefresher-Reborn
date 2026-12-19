@@ -2,7 +2,7 @@ import { cloneElement, type ComponentProps, type VNode as ReactElement, type Com
 
 import {cn} from "cn";
 
-const SIDE = {top: "", bottom: "tooltip-bottom", left: "tooltip-left", right: "tooltip-right"} as const;
+const SIDE = {top: "", left: "tooltip-left"} as const;
 
 // 수천 개를 그리는 목록 줄, 댓글에는 느려지므로 브라우저 기본(title)을 씁니다.
 export const WithTooltip = ({tip, side = "top", trigger, children}: {
@@ -20,21 +20,14 @@ export const WithTooltip = ({tip, side = "top", trigger, children}: {
 const VARIANT = {
     default: "btn-primary",
     destructive: "btn-error btn-soft",
-    outline: "btn-outline",
     secondary: "",
     ghost: "btn-ghost",
-    link: "btn-link",
 } as const;
 
 const SIZE = {
     default: "",
-    xs: "btn-xs",
-    sm: "btn-sm",
-    lg: "btn-lg",
     icon: "btn-square",
     "icon-xs": "btn-square btn-xs",
-    "icon-sm": "btn-square btn-sm",
-    "icon-lg": "btn-square btn-lg",
 } as const;
 
 export const TooltipButton = ({tip, side, variant = "default", size = "default", className, children, ...props}: Omit<ComponentProps<"button">, "children"> & {

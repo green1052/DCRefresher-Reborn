@@ -1,6 +1,5 @@
-import { createPortal } from "preact";
-import { useEffect, useRef } from "preact/hooks";
-import { type ComponentChild as ReactNode, type RefObject, type WheelEventHandler } from "preact";
+import {createPortal, type ComponentChild as ReactNode, type RefObject, type WheelEventHandler} from "preact";
+import {useEffect, useRef} from "preact/hooks";
 
 import {overlay} from "@/components/overlay/shadow";
 import {useUiStore} from "@/stores/ui";

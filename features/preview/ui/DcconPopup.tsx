@@ -15,8 +15,7 @@ interface DcconPopupProps {
 }
 
 export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
-    const cached = cachedDcconList();
-    const [packages, setPackages] = useState(() => cached ?? []);
+    const [packages, setPackages] = useState(() => cachedDcconList() ?? []);
     // 고른 패키지. 고르기 전에는 첫 패키지입니다.
     const [activeIdx, setActiveIdx] = useState<string>();
     const [doubleDccon, setDoubleDccon] = useState(false);

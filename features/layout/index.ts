@@ -94,7 +94,7 @@ export default defineModule(meta, {
         ctx.onSettingsChanged((keys) => {
             if (keys.has("activePixel")) watchWidth();
             if (!keys.isDisjointFrom(COMPACT_KEYS)) compact();
-            if ([...keys].some((key) => HIDE_SET.has(key))) removeHideStyle = applyHide(ctx);
+            if (!keys.isDisjointFrom(HIDE_SET)) removeHideStyle = applyHide(ctx);
             if (!keys.isDisjointFrom(FONT_KEYS)) {
                 removeFontStyle?.();
                 removeFontStyle = applyFont(ctx);

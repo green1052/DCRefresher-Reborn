@@ -10,19 +10,17 @@ type AutoFocus = "first" | "keyboard" | RefObject<HTMLElement | null>;
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]";
 
-const firstFocusable = (root: ParentNode): HTMLElement | null => {
-    const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
-        .filter((element) => element.tabIndex >= 0 && element.checkVisibility());
-    return items[0] ?? null;
-};
+const focusables = (root: ParentNode): HTMLElement[] =>
+    [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0 && element.checkVisibility());
+
+const firstFocusable = (root: ParentNode): HTMLElement | null => focusables(root)[0] ?? null;
 
 export {firstFocusable};
 
 // native <dialog>의 Tab 가두기는 Chromium에서 창 요소를 거치는 빈 돌점에 포커스가 shadow 밖(body)으로 샙니다 - 가장자리에서 직접 돕니다.
 export const keepTabInside = (ev: KeyboardEvent<HTMLElement>): void => {
     if (ev.key !== "Tab" || ev.defaultPrevented) return;
-    const items = [...ev.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]
-        .filter((element) => element.tabIndex >= 0 && element.checkVisibility());
+    const items = focusables(ev.currentTarget);
     const first = items[0];
     const last = items.at(-1);
     if (!first || !last) return;
