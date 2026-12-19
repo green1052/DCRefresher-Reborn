@@ -137,14 +137,10 @@ const searchWriter = async (filter: WriterFilter): Promise<void> => {
     }
 };
 
-/** by가 "nick"이면 닉네임으로만 찾고, "identity"면 아이디나 IP로 거릅니다. */
-const searchUserPosts = (user: SelectedUser, by: "nick" | "identity"): void => {
-    if (by === "nick") {
-        if (user.nick) location.href = writerSearchUrl(null, user.nick);
-        return;
-    }
+/** 예전처럼 반고닉은 아이디로, 유동은 IP로 거릅니다. 식별값이 없을 때만 닉네임으로만 찾습니다. */
+const searchUserPosts = (user: SelectedUser): void => {
     const filter: WriterFilter | null = user.uid ? {kind: "uid", value: user.uid} : user.ip ? {kind: "ip", value: user.ip} : null;
-    if (filter) location.href = writerSearchUrl(filter, user.nick);
+    if (filter || user.nick) location.href = writerSearchUrl(filter, user.nick);
 };
 
 /** 작성자 거르기 목록에서 이어 붙인 행을 다시 받지 않고 다시 쓰는 시간 (ms). 그사이 다음 쪽에서 지워지거나 고쳐진 글은 이만큼 늦게 반영됩니다. */

@@ -70,27 +70,17 @@ const DcconSummary = ({code, onOpen}: { code: string; onOpen: () => void }) => {
     );
 };
 
-const CopyRow = ({label, value, onCopy, onSearch, color, valueClassName}: {
+const CopyRow = ({label, value, onCopy, color, valueClassName}: {
     label: string;
     value: string;
     onCopy: (value: string) => void;
-    onSearch?: () => void;
     color?: string;
     valueClassName?: string;
 }) => (
-    <div className="flex items-center">
-        <MenuItem className="h-auto min-h-8 min-w-0 flex-1 py-1.5 whitespace-normal" title="클릭하면 복사됩니다." onClick={() => onCopy(value)}>
-            <span className="w-18 shrink-0 text-left text-base-content/60">{label}</span>{" "}
-            <strong className={cn("min-w-0 text-left break-keep wrap-anywhere", valueClassName)} style={{color}}>{value}</strong>
-        </MenuItem>
-        {onSearch && (
-            <button type="button" className="btn btn-ghost btn-square btn-sm shrink-0 cursor-pointer text-base-content/60"
-                    title={`${label}(으)로 글 검색`}
-                    onClick={onSearch}>
-                <Search className="size-4"/>
-            </button>
-        )}
-    </div>
+    <MenuItem className="h-auto min-h-8 min-w-0 flex-1 py-1.5 whitespace-normal" title="클릭하면 복사됩니다." onClick={() => onCopy(value)}>
+        <span className="w-18 shrink-0 text-left text-base-content/60">{label}</span>{" "}
+        <strong className={cn("min-w-0 text-left break-keep wrap-anywhere", valueClassName)} style={{color}}>{value}</strong>
+    </MenuItem>
 );
 
 const identityValue = ({uid, ip}: { uid?: string; ip?: string }): string | undefined => (uid && ip ? `${uid} (${ip})` : uid || ip);
@@ -272,14 +262,12 @@ const Bubble = ({bubble, selected, onBlockPackage, onDcconInfo}: BubbleProps) =>
     const identity = identityValue(selected);
     // 머리 표시에는 식별 하나만 괄호에 넣습니다 - 아이디와 IP가 다 있으면 괄호가 겹칩니다.
     const idOrIp = selected.uid || selected.ip;
-    // 검색 모듈이 이 페이지에서 돌 때만 (아이디, IP 거르기를 그 모듈이 합니다).
+    // 검색 모듈이 이 페이지에서 돌 때만 (아이디, IP 거르기와 닉네임 검색은 그 모듈이 합니다).
     const searchApi = getModuleApi("search");
-    const searchBy = (by: "nick" | "identity"): (() => void) | undefined => searchApi && (() => {
+    const searchPosts = searchApi && (() => {
         close();
-        searchApi.searchUserPosts(selected, by);
+        searchApi.searchUserPosts(selected);
     });
-    // 예전처럼 반고닉은 아이디로, 유동은 IP로 찾습니다. 식별값이 없을 때만 닉네임으로 찾습니다.
-    const searchPosts = searchBy(selected.uid || selected.ip ? "identity" : "nick");
 
     const content = (
         // fixed 창을 섀도 루트에 그립니다(열린 모달 창이 있으면 그 안) - transform이나 clip을 쓰는 문서 흐름과 상관없이 화면에 붙습니다.
