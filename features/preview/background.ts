@@ -43,10 +43,12 @@ const executeGrecaptcha = async (siteKey: string, action: string): Promise<strin
         // api.js가 이미 다른 키로 떠 있으면(디시 comment.js나 앞선 디시콘 재전송) 그 키만 실행할 수 있어 던집니다.
         // 이 키로 보이지 않는 위젯을 키마다 한 번만 그려 다시 씁니다. 매번 그리면 위젯과 배지가 쌓입니다.
         const widgets = (scope.refresherRecaptchaWidgets ??= {});
-        const widget = document.body.appendChild(document.createElement("div"));
-        // 미리보기 창이 열려 있어도 inert가 붙지 않게 확장 UI 표시를 둡니다 (Turnstile 상자와 같습니다).
-        widget.dataset.refresherUi = "";
-        widgets[siteKey] ??= grecaptcha.render(widget, {sitekey: siteKey, size: "invisible"});
+        if (widgets[siteKey] === undefined) {
+            const widget = document.body.appendChild(document.createElement("div"));
+            // 미리보기 창이 열려 있어도 inert가 붙지 않게 확장 UI 표시를 둡니다 (Turnstile 상자와 같습니다).
+            widget.dataset.refresherUi = "";
+            widgets[siteKey] = grecaptcha.render(widget, {sitekey: siteKey, size: "invisible"});
+        }
         return grecaptcha.execute(widgets[siteKey], {action});
     }
 };
