@@ -32,15 +32,7 @@ const sanitizeMemo = (memo: string): string => sanitizeHtml(splitDccons(memo).re
 // 평문도 입력의 순수 함수라 함께 기억합니다.
 const plainTexts = new QuickLRU<string, string>({maxSize: 2000});
 
-const remember = (cache: QuickLRU<string, string>, key: string, compute: (key: string) => string): string => {
-    const cached = cache.get(key);
-    if (cached !== undefined) return cached;
-    const value = compute(key);
-    cache.set(key, value);
-    return value;
-};
-
-const plainTextOf = (html: string): string => remember(plainTexts, html, (text) => htmlToText(text).trim());
+const plainTextOf = (html: string): string => plainTexts.getOrInsertComputed(html, (text) => htmlToText(text).trim());
 
 const extractVoice = (memo: string): { memo: string; voice?: ProcessedComment["voice"] } | undefined => {
     if (!memo.includes("@^dc^@")) return;
@@ -106,7 +98,7 @@ export const processComments = async (
         const voice = extractVoice(comment.memo);
         // 늘 덮어씁니다. 디시 응답의 voice 필드를 덮어야 합니다.
         comment.voice = voice?.voice;
-        comment.memo = remember(cleaned, voice?.memo ?? comment.memo, sanitizeMemo);
+        comment.memo = cleaned.getOrInsertComputed(voice?.memo ?? comment.memo, sanitizeMemo);
         if (chunked && i % 50 === 49) await scheduler.yield();
     }
 
