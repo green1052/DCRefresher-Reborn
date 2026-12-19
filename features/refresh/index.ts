@@ -197,18 +197,6 @@ const createListLoader = (ctx: Ctx, state: RefreshState, unseen: UnseenCounter, 
 const MAXIMUM_QUIET_FACTOR = 4;
 const MAXIMUM_BACKOFF_INTERVAL = 60_000;
 
-interface RefreshApi {
-    refreshLists(): Promise<void>;
-
-    togglePause(): void;
-
-    isPaused(): boolean;
-
-    reload(): Promise<void>;
-
-    catchUp(): void;
-}
-
 const applyDoNotColorVisited = (ctx: Ctx): void => {
     document.documentElement.classList.toggle("refresherDoNotColorVisited", ctx.settings.doNotColorVisited);
 };
@@ -381,7 +369,7 @@ export default defineModule(meta, {
 
         document.addEventListener("click", onPagingClick, {signal});
 
-        const api: RefreshApi = {
+        const api = {
             refreshLists: async () => {
                 if (Date.now() - state.lastRefresh < MINIMUM_REFRESH_INTERVAL) {
                     useUiStore.getState().showToast("잠시 후 다시 새로고침해 주세요.");
