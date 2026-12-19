@@ -400,7 +400,7 @@ export const WriteComment = () => {
                             <Type/>
                         </WithTooltip>
                     </div>
-                    <button type="button" className="btn btn-primary w-full" disabled={sending} onClick={() => void submit()}>
+                    <button type="button" className="btn btn-primary w-full" title="보내기" disabled={sending} onClick={() => void submit()}>
                         {sending ? <span className="loading loading-spinner"/> : <Send/>}
                     </button>
                 </div>

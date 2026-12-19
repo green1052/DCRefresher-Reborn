@@ -114,6 +114,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                         <button
                             type="button"
                             className={cn(ICON_BUTTON, replying && "text-link")}
+                            title={replying ? "답글 취소" : "답글"}
                             aria-pressed={replying}
                             onClick={() =>
                                 // 같은 댓글을 다시 누르면 취소합니다. 답글의 부모는 스레드 첫 댓글(c_no)이고, 첫 댓글이면 자기 자신입니다. 입력칸은 한 번에 하나만 받으므로 수정 중이면 풉니다.
@@ -134,7 +135,7 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
                         </button>
                     )}
                     {canDelete && (
-                        <button type="button" className={ICON_BUTTON} disabled={deleting}
+                        <button type="button" className={ICON_BUTTON} disabled={deleting} title="댓글 삭제"
                                 onClick={() => usePreviewStore.setState({deletePrompt: {no: comment.no, kind: isAdmin || comment.user_id ? "confirm" : "password"}})}>
                             <X/>
                         </button>

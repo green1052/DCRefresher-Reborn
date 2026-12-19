@@ -67,11 +67,11 @@ export const Votes = ({post}: { post: PostInfo }) => {
                     {downvotes}
                 </button>
             )}
-            <button type="button" className="btn btn-ghost btn-square btn-lg" onClick={onShare}>
+            <button type="button" className="btn btn-ghost btn-square btn-lg" title="링크 복사" onClick={onShare}>
                 <Link/>
             </button>
             {/* 링크 버튼은 <a>여야 새 탭/링크 동작이 보존됩니다. */}
-            <a className="btn btn-square btn-ghost" href={preData?.link ?? location.href} target="_blank" rel="noreferrer">
+            <a className="btn btn-square btn-ghost" title="원문 보기" href={preData?.link ?? location.href} target="_blank" rel="noreferrer">
                 <ExternalLink/>
             </a>
         </div>
