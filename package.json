@@ -18,7 +18,7 @@
     "dependencies": {
         "@webext-core/messaging": "^4.0.2",
         "cn": "^0.5.2",
-        "dompurify": "^3.5.1",
+        "dompurify": "^3.5.2",
         "ky": "^2.3.0",
         "lucide-preact": "^1.94.0",
         "p-limit": "^7.3.3",
