@@ -24,7 +24,7 @@
         "p-limit": "^7.3.3",
         "preact": "^11.3.0",
         "quick-lru": "^8.0.0",
-        "zustand": "^5.1.0"
+        "zustand": "^5.1.1"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
