@@ -91,14 +91,16 @@ const Thread = memo(({parent, replies, isAdmin}: { parent: ProcessedComment; rep
     ));
 
     return (
-        <>
+        // 화면 밖 스레드는 레이아웃 계산을 건너뜁니다 - 그리지 않은 스레드는 한 줄 댓글 높이(48px)로 어림합니다.
+        // 댓글 칸마다 걸지 않습니다 - 접힌 채 처음 그려진 답글 칸은 펼친 뒤에도 어림 높이에서 풀리지 않아 128px에 잘립니다.
+        <div className="[contain-intrinsic-size:auto_48px] [content-visibility:auto]">
             <Comment comment={parent} depth={0} replyCount={replies.length} threadOpen={!isCollapsed && replies.length > 0} isAdmin={isAdmin}/>
             {replies.length > 1 ? (
                 <div className={cn("collapse", !isCollapsed && "collapse-open")}>
                     <div className="collapse-content p-0">{children}</div>
                 </div>
             ) : children}
-        </>
+        </div>
     );
 });
 

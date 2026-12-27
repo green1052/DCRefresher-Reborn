@@ -84,8 +84,8 @@ export const Comment = memo(({comment, depth, replyCount, threadOpen, lastReply,
     const html = comment.memo;
 
     return (
-        // 화면 밖 댓글은 레이아웃 계산을 건너뜁니다 - 그리지 않은 댓글은 한 줄 댓글 높이(48px)로 어림합니다.
-        <div className={cn("relative px-8 py-2 [contain-intrinsic-size:auto_48px] [content-visibility:auto] hover:bg-base-200/50",
+        // 화면 밖 레이아웃 건너뛰기(content-visibility)는 댓글 칸이 아닌 스레드 묶음에 걸립니다(CommentList의 Thread).
+        <div className={cn("relative px-8 py-2 hover:bg-base-200/50",
                            fresh && "animate-fresh-comment",
                            // 흐리게 - 배경 색은 마우스를 올렸을 때와 겹쳐 헷갈립니다.
                            isDeleted && "opacity-60",
