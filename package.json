@@ -32,7 +32,7 @@
         "@wxt-dev/auto-icons": "^2.0.0",
         "daisyui": "^5.8.3",
         "happy-dom": "^21.0.4",
-        "mmdb-lib": "^3.0.5",
+        "mmdb-lib": "^3.0.6",
         "netmask": "^2.1.3",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.5.0",
