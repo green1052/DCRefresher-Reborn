@@ -1,5 +1,5 @@
 name: 버그 제보
-description: 리프레셔 버그를 제보하세요
+description: 버그를 제보하세요
 title: "[BUG] "
 labels: bug
 assignees: green1052
@@ -7,8 +7,7 @@ body:
     -   type: markdown
         attributes:
             value: |
-                제보 전에 [기존 이슈](https://github.com/green1052/DCRefresher-Reborn/issues?q=is%3Aissue)에서
-                동일한 문제가 이미 보고되었는지 확인해 주세요.
+                제보 전 동일한 문제가 보고되었는지 확인해 주세요.
 
     -   type: textarea
         id: description
@@ -59,7 +58,6 @@ body:
                 - 글 목록 새로고침
                 - 유저 정보
                 - 레이아웃 수정
-                - 폰트 교체
                 - 스텔스 모드
                 - 이미지 검색
                 - 요청 제한
@@ -91,9 +89,9 @@ body:
         id: diagnostics
         attributes:
             label: 진단 정보
-            description: 리프레셔 옵션 > 정보 탭의 **진단 정보 복사** 버튼을 누른 뒤 여기에 붙여 넣어 주세요. (버전, 브라우저, 켜진 모듈이 들어 있습니다)
+            description: 리프레셔 옵션 > 정보 탭의 **진단 정보 복사** 버튼을 누른 뒤 여기에 붙여 넣어 주세요.
             placeholder: |
-                DCRefresher Reborn v6.0.0 (chrome)
+                DCRefresher Reborn v6.0.0
                 브라우저: ...
             render: text
         validations:

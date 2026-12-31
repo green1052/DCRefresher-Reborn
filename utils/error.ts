@@ -1,22 +1,21 @@
 import {isHTTPError, isNetworkError} from "ky";
 
-/** 오류 이름으로 본다 - 파이어폭스 content.fetch의 오류는 다른 영역 객체라 instanceof가 틀릴 수 있다. */
+/** 오류 이름으로 봅니다 - 파이어폭스 content.fetch의 오류는 다른 영역 객체라 instanceof가 틀릴 수 있습니다. */
 const isNamed = (e: unknown, name: string): boolean => typeof e === "object" && e !== null && "name" in e && e.name === name;
 
-/** ky의 TimeoutError와 fetch가 끊은 DOMException 둘 다 잡는다 (ky의 isTimeoutError는 DOMException을 놓친다). */
+/** ky의 TimeoutError와 fetch가 끊은 DOMException 둘 다 잡습니다 (ky의 isTimeoutError는 DOMException을 놓칩니다). */
 export const isTimeoutError = (e: unknown): boolean => isNamed(e, "TimeoutError");
 
-/** 끊은 요청(AbortController)의 오류인지. */
 export const isAbortError = (e: unknown): boolean => isNamed(e, "AbortError");
 
-/** 오류의 메시지. 파이어폭스 content.fetch 오류는 instanceof Error가 거짓이라 모양으로 꺼낸다. */
+/** 파이어폭스 content.fetch 오류는 instanceof Error가 거짓이라 모양으로 꺼냅니다. */
 export const messageOf = (error: unknown): string =>
     typeof error === "object" && error !== null && "message" in error && typeof error.message === "string" ? error.message : String(error);
 
-/** 스토어가 저장소 쓰기에 실패해 되돌렸을 때의 안내. 확장을 업데이트한 뒤 남은 옛 탭에서 주로 난다. */
+/** 스토어가 저장소 쓰기에 실패해 되돌렸을 때의 안내. 확장을 업데이트한 뒤 남은 옛 탭에서 주로 납니다. */
 export const SAVE_FAILED = "저장하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.";
 
-/** 스토어가 화면에 먼저 반영한 값을 저장한다. 저장이 실패하면 reload로 저장소 값으로 되돌려 저장된 것처럼 보이지 않게 하고, 알림은 부른 쪽에 맡긴다. */
+/** 스토어가 화면에 먼저 반영한 값을 저장합니다. 저장이 실패하면 reload로 저장소 값으로 되돌려 저장된 것처럼 보이지 않게 하고, 알림은 부른 쪽에 맡깁니다. */
 export const saveOrReload = async (write: Promise<void>, reload: () => Promise<void>, label: string): Promise<void> => {
     try {
         await write;
@@ -27,7 +26,7 @@ export const saveOrReload = async (write: Promise<void>, reload: () => Promise<v
     }
 };
 
-/** 화면에 보일 오류 문구 - 원문 영어는 콘솔에 남기고, 한국어 안내는 그대로 쓴다. */
+/** 화면에 보일 오류 문구 - 원문 영어는 콘솔에 남기고, 한국어 안내는 그대로 씁니다. */
 export const friendlyMessage = (error: unknown): string => {
     const message = messageOf(error);
     if (isHTTPError(error)) {

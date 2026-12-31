@@ -1,56 +1,73 @@
-/** 단위 테스트 공용 도우미. 영역에만 필요한 도우미는 그 테스트 파일에 둔다. */
-import { render as preactRender } from "preact";
-import {act} from "preact/test-utils";
-import type { ComponentChild } from "preact";
+import {vi, type Mock} from "vitest";
 import {fakeBrowser} from "wxt/testing/fake-browser";
 
-import type {AnyModule, ModuleDefinition, SettingSchema} from "@/core/module/types";
-import type {ProcessedComment} from "@/core/preview/comments";
-import type {GalleryPreData} from "@/core/preview/types";
-import {DEFAULT_DETECT_MODE} from "@/core/storage/items";
-import type {BlockEntry, BlockType, DetectMode} from "@/core/storage/types";
-import {emptyEntries, useBlocksStore} from "@/stores/blocks";
+import {rawKey} from "@/core/storage/items";
+import {LOCK_PORT} from "@/core/storage/sync";
 
-/** 걸린 타이머 0과 저장소 변경 알림이 한 차례 돌 때까지 기다린다. */
-export const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+type Request = Mock<(name: string, callback: () => Promise<unknown>) => Promise<unknown>>;
 
-/** (엘리먼트, 컨테이너) 모양으로 그린 직후 DOM을 읽을 수 있게 동기에 그린다. null이면 뗀다. preact의 render는 동기다. */
-export const render = (element: ComponentChild | null | undefined, container: HTMLElement): void => {
-    preactRender(element ?? null, container);
+/** The browser's navigator.locks: a request with the same name runs its callback only once the previous one has settled. */
+const stubRequest = (): Request => {
+    const tails = new Map<string, Promise<unknown>>();
+    const request = vi.fn((name: string, callback: () => Promise<unknown>): Promise<unknown> => {
+        const run = (tails.get(name) ?? Promise.resolve()).then(callback, callback);
+        tails.set(name, run.catch(() => undefined));
+        return run;
+    });
+    Object.defineProperty(navigator, "locks", {value: {request}, configurable: true});
+    return request;
 };
 
-/** act. 짝수는 await하고 쓴다. */
-export {act};
+/** navigator.locks plus the port a DC tab opens to have the background hold a lock on its behalf. */
+export const stubLocks = () => {
+    const request = stubRequest();
+    // Like the background: when the name's turn comes it says "held" and holds the lock until the port closes.
+    const connect = vi.spyOn(fakeBrowser.runtime, "connect").mockImplementation(((info: {name?: string}) => {
+        const name = (info.name ?? "").slice(LOCK_PORT.length);
+        const listeners = new Set<(message: unknown) => void>();
+        const disconnects = new Set<() => void>();
+        let open = true;
+        const port = {
+            onMessage: {
+                addListener: (listener: (message: unknown) => void): void => {
+                    listeners.add(listener);
+                },
+                removeListener: (listener: (message: unknown) => void): void => {
+                    listeners.delete(listener);
+                }
+            },
+            onDisconnect: {
+                addListener: (listener: () => void): void => {
+                    disconnects.add(listener);
+                },
+                removeListener: (listener: () => void): void => {
+                    disconnects.delete(listener);
+                }
+            },
+            postMessage: (message: unknown): void => {
+                if (open) queueMicrotask(() => {
+                    if (open) for (const listener of listeners) listener(message);
+                });
+            },
+            disconnect: (): void => {
+                if (!open) return;
+                open = false;
+                for (const listener of disconnects) listener();
+            }
+        };
+        void request(name, async () => {
+            port.postMessage("held");
+            await new Promise<void>((resolve) => disconnects.add(resolve));
+        });
+        return port;
+    }) as never) as Mock<(info: {name?: string}) => unknown>;
+    return {request, connect};
+};
 
-/** storage.local의 값 하나 (키는 local: 없이). */
-export const stored = async (key: string): Promise<unknown> => (await fakeBrowser.storage.local.get(key))[key];
+/** Smallest Web Locks for tests that only need writes to line up. The test runtime has no navigator.locks. */
+export const installLocks = (): void => {
+    stubLocks();
+};
 
-/** 설정 스키마 (리터럴을 SettingSchema로 넓힌다). */
-export const setting = (schema: SettingSchema): SettingSchema => schema;
-
-/** 레지스트리가 받는 모듈. */
-export const testModule = <Api>({revoke, setup, ...definition}: ModuleDefinition<Record<string, SettingSchema>, Api> & { revoke?: () => void }): AnyModule =>
-    ({
-        ...definition,
-        // revoke는 setup을 시작할 때 ctx.onRevoke로 등록한다 (모듈이 setup 맨 앞에서 등록하는 것과 같다).
-        setup: (ctx) => {
-            if (revoke) ctx.onRevoke(revoke);
-            return setup(ctx);
-        }
-    }) as AnyModule;
-
-/** 목록 행에서 읽은 글 정보. 주지 않은 필드는 test 갤러리 1번 글이다. */
-export const preData = (fields: Partial<GalleryPreData> = {}): GalleryPreData =>
-    ({gallery: "test", id: "1", link: "", notice: false, recommend: false, type: "icon_txt", commentCount: 0, ...fields});
-
-/** 댓글 목록 API의 댓글. 주지 않은 필드는 유동 ㅇㅇ의 "댓글 {no}"다. 가공 필드(blocked 등)도 받는다. */
-export const dcComment = (no: number, fields: Partial<ProcessedComment> = {}): ProcessedComment => ({
-    no: String(no), c_no: "0", depth: 0, user_id: "", name: "ㅇㅇ", ip: "", memo: `댓글 ${no}`, is_delete: "0", date_time: "", ...fields
-});
-
-/** 차단 목록 항목. 주지 않으면 id는 내용이고 정규식이 아니다. */
-export const blockEntry = (content: string, fields: Partial<BlockEntry> = {}): BlockEntry => ({id: content, content, isRegex: false, ...fields});
-
-/** 차단 스토어에 목록, 기본 모드를 저장소를 거치지 않고 넣는다. 주지 않은 유형은 비고, 기본 모드는 기본값이다. */
-export const setBlockLists = (lists: Partial<Record<BlockType, BlockEntry[]>> = {}, defaults: Partial<Record<BlockType, DetectMode>> = {}): void =>
-    useBlocksStore.setState({entries: {...emptyEntries(), ...lists}, defaults: {...DEFAULT_DETECT_MODE, ...defaults}});
+/** The value a `local:` key holds in the fake browser's storage, read without wxt/storage. */
+export const storedValue = async (key: `local:${string}`): Promise<unknown> => (await fakeBrowser.storage.local.get(rawKey(key)))[rawKey(key)];

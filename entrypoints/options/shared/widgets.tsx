@@ -9,8 +9,7 @@ export const Section = ({title, desc, actions, children}: {
     actions?: ReactNode;
     children?: ReactNode
 }) => (
-    // data-slot=card는 e2e 계약(설정 카드 수/찾기)이다.
-    <div data-slot="card" className="card card-border mb-4">
+    <div className="card card-border mb-4">
         <div className="card-body gap-6 p-6">
             {(title || desc || actions) && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -26,7 +25,7 @@ export const Section = ({title, desc, actions, children}: {
     </div>
 );
 
-/** 돋보기가 붙은 검색 입력. className은 감싸는 label에 붙는다. 칠 때마다 움직이게 onChange를 onInput으로 바꿔 건다. */
+/** 돋보기가 붙은 검색 입력. className은 감싸는 label에 붙습니다. 칠 때마다 움직이게 onChange를 onInput으로 바꿔 겁니다. */
 export const SearchInput = ({className, onChange, ...props}: ComponentProps<"input">) => (
     <label className={cn("input", className)}>
         <Search className="size-4 shrink-0 opacity-50"/>

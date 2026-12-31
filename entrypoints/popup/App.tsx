@@ -1,4 +1,4 @@
-import {Ban, type LucideIcon, NotebookPen, Puzzle, Settings} from "lucide-preact";
+import {Ban, NotebookPen, Settings} from "lucide-preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type ComponentChild as ReactNode } from "preact";
 
@@ -19,7 +19,7 @@ interface Page {
     state: PageState | null;
 }
 
-/** 활성 탭이 디시 갤러리면 탭과 갤러리 id - tabs 권한이 없어 url은 디시 탭에서만 보인다. */
+/** 활성 탭이 디시 갤러리면 탭과 갤러리 id - tabs 권한이 없어 url은 디시 탭에서만 보입니다. */
 const findPage = async (): Promise<Page | null> => {
     const [tab] = await browser.tabs.query({active: true, currentWindow: true});
     const url = tab?.url ? URL.parse(tab.url) : null;
@@ -30,17 +30,14 @@ const findPage = async (): Promise<Page | null> => {
     return {tabId: tab.id, gallery, state};
 };
 
-// openOptionsPage는 이미 열린 옵션 탭이 있으면 그 탭으로 간다.
+// openOptionsPage는 이미 열린 옵션 탭이 있으면 그 탭으로 갑니다.
 const openOptions = async (): Promise<void> => {
     await browser.runtime.openOptionsPage();
     window.close();
 };
 
-/** 토글 아이콘(컴포넌트)은 메시지로 보낼 수 없어 팝업이 모듈 아이콘(features/<id>/icons.ts의 toggles)에서 찾는다. */
-const toggleIcon = ({module, id}: PageAction): LucideIcon =>
-    features.find((feature) => feature.id === module)?.icons.toggles?.[id] ?? Puzzle;
 
-/** 토글 이름. 콘텐츠 번들에 두지 않으려고 팝업이 모듈 표시 문구(features/<id>/labels.ts의 toggles)에서 찾는다. */
+/** 토글 이름. 콘텐츠 번들에 두지 않으려고 팝업이 모듈 표시 문구(features/<id>/labels.ts의 toggles)에서 찾습니다. */
 const toggleLabel = ({module, id}: PageAction): string =>
     features.find((feature) => feature.id === module)?.labels.toggles?.[id] ?? id;
 
@@ -51,32 +48,28 @@ const SectionTitle = ({children, aside}: { children: ReactNode; aside?: ReactNod
     </div>
 );
 
-const ToggleRow = ({icon: Icon, label, desc, checked, onChange}: {
-    icon: LucideIcon;
+const ToggleRow = ({label, desc, checked, onChange}: {
     label: string;
     desc: string;
     checked: boolean;
     onChange: () => void;
 }) => (
     <label className="flex cursor-pointer items-center gap-2.5">
-        <span className={`flex size-8 shrink-0 items-center justify-center rounded-selector transition-colors ${checked ? "bg-primary/15 text-primary" : "bg-base-200 text-base-content/70"}`}>
-            <Icon size={15}/>
-        </span>
         <span className="min-w-0 grow">
             <span className="block text-sm leading-tight font-medium">{label}</span>
             <span className="block text-xs leading-tight text-base-content/60">{desc}</span>
         </span>
-        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={checked} onChange={() => onChange()}/>
+        <input type="checkbox" className="toggle toggle-sm" checked={checked} onChange={() => onChange()}/>
     </label>
 );
 
-/** toggled: 팝업에서 모듈 on/off를 저장한 횟수. 0이면 처음 물은 상태(initial) 그대로다. */
+/** toggled: 팝업에서 모듈 on/off를 저장한 횟수. 0이면 처음 물은 상태(initial) 그대로입니다. */
 function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled: number }) {
     const blocks = useBlocksStore((state) => state.entries);
     const memos = useMemosStore((state) => state.memos);
     const [state, setState] = useState(initial);
 
-    // 모듈을 끄면 탭의 모듈도 멈추므로 저장 뒤에 다시 묻는다 - 늦게 온 이전 응답은 버린다.
+    // 모듈을 끄면 탭의 모듈도 멈추므로 저장 뒤에 다시 묻습니다 - 늦게 온 이전 응답은 버립니다.
     useEffect(() => {
         if (toggled === 0) return;
         let current = true;
@@ -93,7 +86,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
         };
     }, [tabId, toggled]);
 
-    // 위 효과와 같이 늦게 온 이전 응답은 버린다. 빠르게 두 번 누르면 먼저 보낸 응답이 나중에 올 수 있다.
+    // 위 효과와 같이 늦게 온 이전 응답은 버립니다. 빠르게 두 번 누르면 먼저 보낸 응답이 나중에 올 수 있습니다.
     const latest = useRef(0);
     const act = (action: PageAction): void => {
         const id = ++latest.current;
@@ -118,9 +111,9 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
             </SectionTitle>
 
             {state === null && <p className="text-center text-xs text-base-content/60">페이지를 새로고침하면 이 페이지 설정이 나옵니다.</p>}
-            {/* 켜져 있는데 setup이 던진 모듈. 모듈 타일은 켜짐으로만 보여 왜 안 되는지 알 수 없다. */}
+            {/* 켜져 있는데 setup이 던진 모듈. 모듈 타일은 켜짐으로만 보여 왜 안 되는지 알 수 없습니다. */}
             {failed.length > 0 && (
-                <p className="mb-2 text-center text-xs text-error" role="alert">
+                <p className="mb-2 text-center text-xs text-error">
                     이 페이지에서 시작하지 못한 모듈: {failed.join(", ")}. 페이지를 새로고침해 보세요.
                 </p>
             )}
@@ -129,7 +122,7 @@ function PageSection({tabId, gallery, state: initial, toggled}: Page & { toggled
                 <div className="card card-border">
                     <div className="card-body gap-3 p-3">
                         {state.toggles.map((toggle) => (
-                            <ToggleRow key={`${toggle.module}:${toggle.id}`} icon={toggleIcon(toggle)} label={toggleLabel(toggle)} desc={toggle.desc}
+                            <ToggleRow key={`${toggle.module}:${toggle.id}`} label={toggleLabel(toggle)} desc={toggle.desc}
                                        checked={toggle.on} onChange={() => act({module: toggle.module, id: toggle.id})}/>
                         ))}
                     </div>
@@ -151,7 +144,6 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
             <div className="grid grid-cols-2 gap-2">
                 {features.map((feature) => {
                     const enabled = enables[feature.id] === true;
-                    const Icon = feature.icons.module;
 
                     return (
                         <button key={feature.id} type="button"
@@ -161,32 +153,32 @@ function ModulesSection({onToggled}: { onToggled: () => void }) {
                                     setFailed(false);
                                     onToggled();
                                 }, () => setFailed(true))}>
-                            <Icon size={16}/>
                             <span className="grow truncate text-left">{feature.name}</span>
                             <span className={`size-1.5 shrink-0 rounded-full ${enabled ? "bg-primary" : "bg-base-content/30"}`}/>
                         </button>
                     );
                 })}
             </div>
-            {failed && <p className="mt-2 text-center text-xs text-error" role="alert">저장하지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>}
+            {failed && <p className="mt-2 text-center text-xs text-error">저장하지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>}
         </div>
     );
 }
 
 export function App() {
-    const [loaded, setLoaded] = useState<{ page: Page | null; backupError: string } | null>(null);
+    const [loaded, setLoaded] = useState<{ page: Page | null; backupError: string; storeFailed: boolean } | null>(null);
     const [toggled, setToggled] = useState(0);
 
-    // 한 번에 그리기 전 읽기를 시작한다(useEffect는 한 프레임 늦다) - 하나가 실패해도 기본값으로 그린다.
+    // 한 번에 그리기 전 읽기를 시작합니다(useEffect는 한 프레임 늦습니다). 저장소 읽기가 실패하면 빈 목록이 저장된 목록처럼 보이므로 아예 그리지 않습니다.
     useLayoutEffect(() => {
         void Promise.all([
             findPage().catch(() => null),
-            // 자동 백업 실패는 백업이 성공해야 지워지므로 켜져 있을 때만 한 줄로 알린다.
+            // 자동 백업 실패는 백업이 성공해야 지워지므로 켜져 있을 때만 한 줄로 알립니다.
             Promise.all([backupStorage.auto().getValue(), backupStorage.error().getValue()]).then(([auto, error]) => (auto ? error : "")).catch(() => ""),
-            initBlocksStore().catch(console.error),
-            initMemosStore().catch(console.error),
-            initModulesStore().catch(console.error)
-        ]).then(([page, backupError]) => setLoaded({page, backupError}));
+            Promise.all([initBlocksStore(), initMemosStore(), initModulesStore()]).then(() => false, (e) => {
+                console.error(e);
+                return true;
+            })
+        ]).then(([page, backupError, storeFailed]) => setLoaded({page, backupError, storeFailed}));
     }, []);
 
     if (!loaded) return null;
@@ -200,21 +192,27 @@ export function App() {
                     <div className="font-bold">DCRefresher Reborn</div>
                     <div className="text-xs text-base-content/60">v{VERSION}</div>
                 </div>
-                <button type="button" className="btn btn-ghost btn-sm btn-square text-base-content/60" aria-label="설정" title="설정" onClick={() => void openOptions()}>
+                <button type="button" className="btn btn-ghost btn-sm btn-square text-base-content/60" title="설정" onClick={() => void openOptions()}>
                     <Settings size={18}/>
                 </button>
             </div>
 
             <div className="flex flex-col gap-4 p-3">
-                {loaded.backupError && (
-                    <p className="text-center text-xs text-error">클라우드에 백업하지 못했습니다. 설정의 데이터 탭에서 확인해 주세요.</p>
-                )}
-                {loaded.page ? (
-                    <PageSection {...loaded.page} toggled={toggled}/>
+                {loaded.storeFailed ? (
+                    <p className="text-center text-xs text-error">저장된 데이터를 읽지 못했습니다. 팝업을 닫았다가 다시 열어 주세요.</p>
                 ) : (
-                    <p className="text-center text-xs text-base-content/60">디시인사이드 갤러리에서 열면 이 페이지 설정이 나옵니다.</p>
+                    <>
+                        {loaded.backupError && (
+                            <p className="text-center text-xs text-error">클라우드에 백업하지 못했습니다. 설정의 데이터 탭에서 확인해 주세요.</p>
+                        )}
+                        {loaded.page ? (
+                            <PageSection {...loaded.page} toggled={toggled}/>
+                        ) : (
+                            <p className="text-center text-xs text-base-content/60">디시인사이드 갤러리에서 열면 이 페이지 설정이 나옵니다.</p>
+                        )}
+                        <ModulesSection onToggled={() => setToggled((count) => count + 1)}/>
+                    </>
                 )}
-                <ModulesSection onToggled={() => setToggled((count) => count + 1)}/>
             </div>
         </div>
     );

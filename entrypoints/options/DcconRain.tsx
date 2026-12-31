@@ -3,7 +3,7 @@ import { type CSSProperties } from "preact";
 
 import {useOptionsStore} from "./optionsStore";
 
-// 디시콘 패키지 번호(16진수). 앞자리가 같은 것끼리 공통 접두사를 묶어 적는다.
+// 디시콘 패키지 번호(16진수). 앞자리가 같은 것끼리 공통 접두사를 묶어 적습니다.
 const PACKS: [prefix: string, suffixes: string[]][] = [
     ["62b5df2be09d3ca567b1c5bc12d46b394aa3b1058c6e4d0ca41648b658e82d75149b1fff213d9f5e9269dc69450e4fdf304f7766443dee800244029618a166bde80cfee0804e5dad9b407b71a884471", [
         "bbaff5e01",
@@ -50,12 +50,12 @@ const MAX_DELAY = 1.5;
 const DURATION = 2.4;
 
 export const DcconRain = () => {
-    // 종료는 타이머로 한다. 마지막 이미지의 animationend에 걸면 그 이미지가 로드 실패로 지워졌을 때 끝나지 않는다.
+    // 종료는 타이머로 합니다. 마지막 이미지의 animationend에 걸면 그 이미지가 로드 실패로 지워졌을 때 끝나지 않습니다.
     useEffect(() => {
         const timer = setTimeout(() => useOptionsStore.getState().endRain(), (MAX_DELAY + DURATION) * 1000);
         return () => clearTimeout(timer);
     }, []);
-    // 위치, 크기, 지연, 회전은 처음 한 번만 정한다. 렌더마다 정하면 부모(App)가 다시 그릴 때 떨어지던 이미지가 튄다.
+    // 위치, 크기, 지연, 회전은 처음 한 번만 정합니다. 렌더마다 정하면 부모(App)가 다시 그릴 때 떨어지던 이미지가 튑니다.
     const [drops] = useState(() =>
         Array.from({length: COUNT}, (): { style: CSSProperties; spin: string } => ({
             style: {
@@ -78,7 +78,7 @@ export const DcconRain = () => {
                     className="absolute top-0 animate-dccon-fall rounded-lg"
                     onError={(ev) => ev.currentTarget.remove()}
                     style={style}
-                    // 회전각은 keyframes(tailwind.css의 dccon-fall)가 읽는 CSS 변수라 style 객체가 아니라 setProperty로 넣는다.
+                    // 회전각은 keyframes(tailwind.css의 dccon-fall)가 읽는 CSS 변수라 style 객체가 아니라 setProperty로 넣습니다.
                     ref={(element) => element?.style.setProperty("--spin", spin)}
                 />
             ))}

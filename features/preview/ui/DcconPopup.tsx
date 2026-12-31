@@ -1,8 +1,7 @@
-import {cn} from "cn";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import {DialogCloseButton, DialogTitle, ModalDialog} from "@/components/dialogs";
-import {FOCUS_RING} from "@/components/focusRing";
+import {PlainButton} from "@/components/PlainButton";
 import {rovingKeyDown} from "@/components/roving";
 import {fetchDcconList} from "@/core/preview/request";
 import {cachedDcconList, setCachedDcconList} from "@/core/preview/dccon";
@@ -16,26 +15,25 @@ interface DcconPopupProps {
 }
 
 export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
-    const cached = cachedDcconList();
-    const [packages, setPackages] = useState(() => cached ?? []);
-    // 고른 패키지. 고르기 전에는 첫 패키지다.
+    const [packages, setPackages] = useState(() => cachedDcconList() ?? []);
+    // 고른 패키지. 고르기 전에는 첫 패키지입니다.
     const [activeIdx, setActiveIdx] = useState<string>();
     const [doubleDccon, setDoubleDccon] = useState(false);
     const [bigDccon, setBigDccon] = useState(false);
     const [selected, setSelected] = useState<DcinsideDccon[]>([]);
-    // 목록은 비어 있지 않을 때만 채운다. 비었거나 받지 못하면 창을 닫는다.
+    // 목록은 비어 있지 않을 때만 채웁니다. 비었거나 받지 못하면 창을 닫습니다.
     const loading = packages.length === 0;
     const active = packages.find((pack) => pack.package_idx === activeIdx) ?? packages[0];
 
     useEffect(() => {
         if (!loading) return;
-        // 닫으면 남은 쪽 요청을 끊고 늦게 온 결과는 버린다. onClose는 새로 연 창도 닫으므로 늦게 온 실패가 다시 연 창을 닫으면 안 된다.
+        // 닫으면 남은 쪽 요청을 끊고 늦게 온 결과는 버립니다. onClose는 새로 연 창도 닫으므로 늦게 온 실패가 다시 연 창을 닫으면 안 됩니다.
         const controller = new AbortController();
         const {signal} = controller;
 
         void fetchDcconList(signal).then((result) => {
             if (signal.aborted) return;
-            // 가진 디시콘이 없으면 빈 목록이 온다. 빈 창을 띄우지 않고 알린다.
+            // 가진 디시콘이 없으면 빈 목록이 옵니다. 빈 창을 띄우지 않고 알립니다.
             if (typeof result === "string" || result.length === 0) {
                 const notLogin = result === "not_login";
                 useUiStore.getState().showToast(notLogin ? "디시콘은 로그인한 뒤에 쓸 수 있습니다." : "사용 가능한 디시콘이 없습니다.", notLogin ? "warning" : "error");
@@ -54,14 +52,14 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
         return () => controller.abort();
     }, []);
 
-    // 휠로 굴러갈 곳. 굴리는 동안 휠이 이어지면 지금 위치가 아니라 여기에 더해야 빠르게 굴려도 덜 가지 않는다. 다 굴러가면 비운다.
+    // 휠로 굴러갈 곳. 굴리는 동안 휠이 이어지면 지금 위치가 아니라 여기에 더해야 빠르게 굴려도 덜 가지 않습니다. 다 굴러가면 비웁니다.
     const wheelTarget = useRef<number | null>(null);
     const strip = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const el = strip.current;
         if (!el) return;
-        // JSX 이벤트 위임과 무관하게 페이지 굴림을 확실히 막으려고 네이티브로 단다.
+        // JSX 이벤트 위임과 무관하게 페이지 굴림을 확실히 막으려고 네이티브로 답니다.
         const onWheel = (ev: WheelEvent): void => {
             if (ev.shiftKey || ev.ctrlKey || Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) || el.scrollWidth <= el.clientWidth) return;
             ev.preventDefault();
@@ -83,18 +81,18 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
         <ModalDialog onClose={onClose} className="sm:max-w-140" focusOnOpen="keyboard">
             <div className="flex items-center justify-between">
                 <DialogTitle>디시콘</DialogTitle>
-                {/* 오른쪽 위 닫기 단추(절대 위치) 자리를 비워 둔다. */}
+                {/* 오른쪽 위 닫기 단추(절대 위치) 자리를 비워 둡니다. */}
                 <div className="flex items-center gap-4 pr-9">
                     <label className="flex items-center gap-3">
                         <span className="text-sm leading-snug font-normal">더블콘</span>
-                        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={doubleDccon} onChange={(ev) => {
+                        <input type="checkbox" className="toggle toggle-sm" checked={doubleDccon} onChange={(ev) => {
                             setDoubleDccon(ev.currentTarget.checked);
                             setSelected([]);
                         }}/>
                     </label>
                     <label className="flex items-center gap-3">
                         <span className="text-sm leading-snug font-normal">대왕콘</span>
-                        <input type="checkbox" role="switch" className="toggle toggle-sm" checked={bigDccon} onChange={(ev) => setBigDccon(ev.currentTarget.checked)}/>
+                        <input type="checkbox" className="toggle toggle-sm" checked={bigDccon} onChange={(ev) => setBigDccon(ev.currentTarget.checked)}/>
                     </label>
                     <DialogCloseButton/>
                 </div>
@@ -108,13 +106,13 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
                 </div>
             )}
 
-            {/* 스켈레톤은 넘치게 깔고 잘라 꽉 찬 목록처럼 보인다. 세로 휠도 옆으로 넘기므로 스크롤바는 숨긴다. */}
-            <div ref={strip} role="group" aria-label="디시콘 패키지" className="flex gap-1 overflow-x-auto scrollbar-none aria-busy:overflow-hidden" aria-busy={loading}
+            {/* 스켈레톤은 넘치게 깔고 잘라 꽉 찬 목록처럼 보입니다. 세로 휠도 옆으로 넘기므로 스크롤바는 숨깁니다. */}
+            <div ref={strip} className="flex gap-1 overflow-x-auto scrollbar-none aria-busy:overflow-hidden" aria-busy={loading}
                  onScrollEnd={() => (wheelTarget.current = null)} onKeyDown={rovingKeyDown}>
                 {loading
                     ? Array.from({length: 12}, (_, index) => <span key={index} className="size-12 flex-none skeleton"/>)
                     : packages.map((pack) => (
-                        // 하나만 고르는 묶음(라디오처럼)이라 Tab 정지점은 하나이고 패키지 사이는 화살표로 옮긴다.
+                        // 하나만 고르는 묶음(라디오처럼)이라 Tab 정지점은 하나이고 패키지 사이는 화살표로 옮깁니다.
                         <button
                             type="button"
                             key={pack.package_idx}
@@ -136,9 +134,9 @@ export const DcconPopup = ({onSelect, onClose}: DcconPopupProps) => {
                 {loading
                     ? Array.from({length: 36}, (_, index) => <span key={index} className="aspect-square w-full skeleton"/>)
                     : (active?.detail ?? []).map((dccon) => (
-                        <button type="button" key={dccon.detail_idx} title={dccon.title} className={cn(FOCUS_RING, "aspect-square rounded-lg p-0.5 hover:bg-base-200 [&>img]:size-full [&>img]:rounded-md [&>img]:object-contain")} onClick={() => clickDccon(dccon)}>
+                        <PlainButton key={dccon.detail_idx} title={dccon.title} className="aspect-square rounded-lg p-0.5 hover:bg-base-200 [&>img]:size-full [&>img]:rounded-md [&>img]:object-contain" onClick={() => clickDccon(dccon)}>
                             <img src={dccon.list_img} alt={dccon.title} loading="lazy" decoding="async"/>
-                        </button>
+                        </PlainButton>
                     ))}
             </div>
         </ModalDialog>

@@ -9,13 +9,47 @@ import type {MemoEntry, MemoType} from "@/core/storage/types";
 import {normalizeMemoMap, ownMemo, randomColor, useMemosStore} from "@/stores/memos";
 import {SAVE_FAILED} from "@/utils/error";
 
-import {formatAppMemos, parseAppMemos} from "./appMemo";
-
 import {ImportDialog} from "../shared/ImportDialog";
 import {ListRow, ListTabs} from "../lists/ListTabs";
 import {notify} from "../optionsStore";
 import {copyText} from "@/stores/ui";
 import {RefresherSelect} from "../shared/RefresherSelect";
+import {TextField} from "../shared/TextField";
+
+/** 공앱(디시인사이드 모바일 앱) 메모 한 줄: "아이디-메모". 아이디 자리가 앞 두 자리 IP(123.45)면 IP 메모입니다. */
+const APP_IP = /^\d{1,3}\.\d{1,3}$/;
+
+type AppMemos = Record<"UID" | "IP", Record<string, string>>;
+
+/** 공앱 메모 글 → 대상별 메모 글. 형식이 아닌 줄(빈 줄, "-"가 없거나 대상, 메모가 빈 줄)은 세어 돌려줍니다. */
+const parseAppMemos = (text: string): {memos: AppMemos; skipped: number} => {
+    // 아이디가 __proto__면 보통 객체에는 넣어도 조용히 사라집니다 (stores/memos.ts의 ownMemo와 같은 이유).
+    const memos: AppMemos = {UID: Object.create(null) as Record<string, string>, IP: Object.create(null) as Record<string, string>};
+    let skipped = 0;
+
+    for (const line of text.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        // 메모에 "-"가 들어 있을 수 있어 첫 "-"에서만 나눕니다 (디시 아이디에는 "-"가 없습니다).
+        const at = line.indexOf("-");
+        const target = at < 0 ? "" : line.slice(0, at).trim();
+        const memo = at < 0 ? "" : line.slice(at + 1).trim();
+        if (!target || !memo) {
+            skipped++;
+            continue;
+        }
+        memos[APP_IP.test(target) ? "IP" : "UID"][target] = memo;
+    }
+
+    return {memos, skipped};
+};
+
+/** 리프레셔 메모 → 공앱 메모 글. 공앱은 아이디, IP 메모만 있어 닉네임 메모는 빼고 그 개수를 돌려줍니다. */
+const formatAppMemos = (memos: Record<MemoType, Record<string, MemoEntry>>): {text: string; count: number; skipped: number} => {
+    const lines = (["UID", "IP"] as const).flatMap((type) =>
+        // 공앱은 한 줄에 메모 하나라 줄바꿈은 공백으로 바꿉니다.
+        Object.entries(memos[type]).map(([target, entry]) => `${target}-${entry.text.replace(/\s*\n\s*/g, " ")}`));
+    return {text: lines.join("\n"), count: lines.length, skipped: Object.keys(memos.NICK).length};
+};
 
 interface MemoFormState {
     type: MemoType;
@@ -49,18 +83,18 @@ const MemoFormDialog = ({
             setError("메모 대상을 입력해 주세요.");
             return;
         }
-        // 빈 메모를 저장하면 빈 "[]" 배지만 붙는다.
+        // 빈 메모를 저장하면 빈 "[]" 배지만 붙습니다.
         if (!state.text.trim()) {
             setError("메모를 입력해 주세요.");
             return;
         }
-        // 추가로 기존 메모를 덮어쓰지 않게 한다. 고치려면 목록에서 수정한다.
+        // 추가로 기존 메모를 덮어쓰지 않게 합니다. 고치려면 목록에서 수정합니다.
         if (!editing && Object.hasOwn(useMemosStore.getState().memos[state.type], state.user.trim())) {
             setError("이미 메모가 있습니다.");
             return;
         }
 
-        // 수정할 때는 기존 키를 그대로 쓴다. 앞뒤 공백이 있는 기존 키를 trim하면 새 항목으로 갈라진다.
+        // 수정할 때는 기존 키를 그대로 씁니다. 앞뒤 공백이 있는 기존 키를 trim하면 새 항목으로 갈라집니다.
         try {
             await onSubmit(editing ? state : {...state, user: state.user.trim()});
         } catch {
@@ -71,7 +105,7 @@ const MemoFormDialog = ({
     };
 
     return (
-        // 추가할 때는 비어 있는 대상부터, 고칠 때는(대상이 막혀 있다) 메모부터 입력한다.
+        // 추가할 때는 비어 있는 대상부터, 고칠 때는(대상이 막혀 있습니다) 메모부터 입력합니다.
         <ModalDialog onClose={onClose} focusOnOpen={editing ? textInput : userInput} className="sm:max-w-120">
             <DialogHeader>
                 <DialogTitle>메모 {editing ? "수정" : "추가"}</DialogTitle>
@@ -84,55 +118,25 @@ const MemoFormDialog = ({
                         <RefresherSelect
                             value={state.type}
                             disabled={editing}
-                            aria-label="종류"
                             onChange={(type) => set({type})}
                             options={MEMO_TYPE_NAMES}
                         />
                     </div>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-user`} className="text-sm font-medium leading-snug">대상</label>
-                        <input
-                            id={`${id}-user`}
-                            className="input w-full"
-                            placeholder="아이디, 닉네임 또는 IP"
-                            value={state.user}
-                            ref={userInput}
-                            disabled={editing}
-                            // 입력 중에 trim하면 닉네임 가운데 공백을 칠 수 없으므로 저장할 때 trim한다.
-                            onInput={(ev) => set({user: ev.currentTarget.value})}
-                        />
-                    </div>
+                    {/* 입력 중에 trim하면 닉네임 가운데 공백을 칠 수 없으므로 저장할 때 trim합니다. */}
+                    <TextField id={`${id}-user`} label="대상" placeholder="아이디, 닉네임 또는 IP" value={state.user}
+                               inputRef={userInput} disabled={editing} onInput={(user) => set({user})}/>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-text`} className="text-sm font-medium leading-snug">메모</label>
-                        <input
-                            id={`${id}-text`}
-                            className="input w-full"
-                            maxLength={160}
-                            placeholder="메모를 입력해 주세요 (160자 제한)"
-                            value={state.text}
-                            ref={textInput}
-                            onInput={(ev) => set({text: ev.currentTarget.value})}
-                        />
-                    </div>
+                    <TextField id={`${id}-text`} label="메모" placeholder="메모를 입력해 주세요 (160자 제한)" value={state.text}
+                               maxLength={160} inputRef={textInput} onInput={(text) => set({text})}/>
 
-                    <div className="flex w-full flex-col gap-3">
-                        <label htmlFor={`${id}-gallery`} className="text-sm font-medium leading-snug">갤러리</label>
-                        <input
-                            id={`${id}-gallery`}
-                            className="input w-full"
-                            placeholder="갤러리 ID (비우면 모든 갤러리)"
-                            value={state.gallery}
-                            onInput={(ev) => set({gallery: ev.currentTarget.value.trim()})}
-                        />
-                    </div>
+                    <TextField id={`${id}-gallery`} label="갤러리" placeholder="갤러리 ID (비우면 모든 갤러리)" value={state.gallery}
+                               onInput={(gallery) => set({gallery: gallery.trim()})}/>
 
                     <div className="flex items-center justify-between">
                         <span className="text-sm font-medium leading-snug">색상</span>
                         <div className="flex items-center gap-2">
                             <ColorInput
-                                aria-label="메모 색상"
                                 value={state.color}
                                 onInput={(ev) => set({color: ev.currentTarget.value})}
                             />
@@ -142,7 +146,7 @@ const MemoFormDialog = ({
                         </div>
                     </div>
 
-                    {error && <p role="alert" className="text-sm text-error">{error}</p>}
+                    {error && <p className="text-sm text-error">{error}</p>}
                 </div>
 
                 <DialogActions>
@@ -153,7 +157,7 @@ const MemoFormDialog = ({
     );
 };
 
-// 크롬 저장소는 객체 키를 정렬해 돌려주므로 추가 시각(added)으로 순서를 세운다.
+// 크롬 저장소는 객체 키를 정렬해 돌려주므로 추가 시각(added)으로 순서를 세웁니다.
 const byAdded = (map: Record<string, MemoEntry>): [string, MemoEntry][] => Object.entries(map).sort(([, a], [, b]) => (a.added ?? 0) - (b.added ?? 0));
 
 export function MemoTab() {
@@ -162,7 +166,7 @@ export function MemoTab() {
     const updateMemos = useMemosStore((state) => state.updateMemos);
     const sorted = useMemo(() => ({UID: byAdded(memos.UID), NICK: byAdded(memos.NICK), IP: byAdded(memos.IP)}), [memos]);
 
-    // ListTabs의 걸르기 메모는 이 넷의 참조가 바뀔 때만 다시 한다 (BlockTab의 같은 자리 참고).
+    // ListTabs의 거르기 메모는 이 셋의 참조가 바뀔 때만 다시 합니다 (BlockTab의 같은 자리 참고).
     const items = useCallback((type: MemoType): readonly [string, MemoEntry][] => sorted[type], [sorted]);
     const searchText = useCallback((item: [string, MemoEntry]): (string | undefined)[] => [item[0], item[1].text, item[1].gallery], []);
     const galleryOf = useCallback((item: [string, MemoEntry]): string | undefined => item[1].gallery, []);
@@ -170,7 +174,7 @@ export function MemoTab() {
     const [form, setForm] = useState<MemoFormState | null>(null);
     const [appImport, setAppImport] = useState(false);
 
-    /** 공앱 메모를 합친다. 이미 있는 대상은 글만 바꾸고 색, 갤러리는 그대로 둔다. */
+    /** 공앱 메모를 합칩니다. 이미 있는 대상은 글만 바꾸고 색, 갤러리는 그대로 둡니다. */
     const importAppMemos = async (text: string): Promise<string | undefined> => {
         const {memos: parsed, skipped} = parseAppMemos(text);
         const count = Object.keys(parsed.UID).length + Object.keys(parsed.IP).length;
@@ -180,11 +184,11 @@ export function MemoTab() {
         }
         try {
             for (const type of ["UID", "IP"] as const) {
-                // 새 메모의 색은 밖에서 정한다. updateMemos의 change는 두 번(스토어, 저장소 값) 불려, 안에서 고르면 저장 뒤 색이 한 번 바뀐다.
+                // 새 메모의 색은 밖에서 정합니다. updateMemos의 change는 두 번(스토어, 저장소 값) 불려, 안에서 고르면 저장 뒤 색이 한 번 바뀝니다.
                 const incoming = Object.entries(parsed[type]).map(([target, text]) => [target, text, randomColor()] as const);
                 const added = Date.now();
                 await updateMemos(type, (current) => {
-                    // 보통 객체면 대상이 __proto__인 메모가 대입에서 조용히 사라진다 (parseAppMemos가 살려 온 값).
+                    // 보통 객체면 대상이 __proto__인 메모가 대입에서 조용히 사라집니다 (parseAppMemos가 살려 온 값).
                     const merged = Object.assign(Object.create(null) as typeof current, current);
                     for (const [target, text, color] of incoming) {
                         merged[target] = {...(ownMemo(merged, target) ?? {color, added}), text};
@@ -208,17 +212,20 @@ export function MemoTab() {
         await copyText(text, `공앱 형식으로 메모 ${count}개를 복사했습니다.${skipped ? ` 닉네임 메모 ${skipped}개는 공앱에 없는 종류라 뺐습니다.` : ""}`, "복사하지 못했습니다.");
     };
 
-    const importMemos = async (parsed: Record<string, unknown>): Promise<number> => {
-        // 유효한 메모 수를 센다. 차단 내보내기의 NICK/IP(배열)나 틀린 메모까지 세면 다른 데이터인데도 성공으로 알린다.
-        let count = 0;
+    const importMemos = async (parsed: Record<string, unknown>): Promise<{ valid: number; added: number }> => {
+        // 유효한 메모 수를 셉니다. 차단 내보내기의 NICK/IP(배열)나 틀린 메모까지 세면 다른 데이터인데도 성공으로 알립니다.
+        let valid = 0;
+        let added = 0;
         for (const type of MEMO_TYPES) {
             const imported = normalizeMemoMap(parsed[type]);
             const size = Object.keys(imported).length;
             if (size === 0) continue;
+            // 이미 있는 대상은 값을 덮기만 하므로 새로 들어가는 것만 셉니다.
+            added += Object.keys(imported).filter((user) => ownMemo(useMemosStore.getState().memos[type], user) === undefined).length;
             await updateMemos(type, (current) => ({...current, ...imported}));
-            count += size;
+            valid += size;
         }
-        return count;
+        return {valid, added};
     };
 
     return (
@@ -256,9 +263,9 @@ export function MemoTab() {
                     <ListRow
                         key={user}
                         head={
-                            // 편집 버튼 안에 들어가므로 div 대신 span으로 그린다.
+                            // 편집 버튼 안에 들어가므로 div 대신 span으로 그립니다.
                             <span className="flex items-center gap-2">
-                                {/* background 축약은 가져온 메모의 url(...)을 배경 이미지로 불러온다. 색 속성만 쓴다. */}
+                                {/* background 축약은 가져온 메모의 url(...)을 배경 이미지로 불러옵니다. 색 속성만 씁니다. */}
                                 <span className="size-2.5 shrink-0 rounded-full" style={{backgroundColor: entry.color}}/>
                                 <span className="font-medium">{user}</span>
                                 {entry.gallery && <span className="badge">{entry.gallery}</span>}

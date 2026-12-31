@@ -34,7 +34,7 @@ interface Usage {
     sync: number;
 }
 
-// 브라우저가 한도를 계산하는 값과 맞추려고 getBytesInUse를 쓴다.
+// 브라우저가 한도를 계산하는 값과 맞추려고 getBytesInUse를 씁니다.
 const readUsage = async (): Promise<Usage> => {
     const [local, sync] = await Promise.all([browser.storage.local.getBytesInUse(null), browser.storage.sync.getBytesInUse(null)]);
     return {local, sync};

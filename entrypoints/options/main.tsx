@@ -2,7 +2,7 @@ import { render } from "preact";
 
 import "@/assets/styles/pages.css";
 
-import {followSystemAppearance} from "@/utils/appearance";
+import {followSystemAppearance} from "@/utils/dom";
 
 import {App} from "./App";
 

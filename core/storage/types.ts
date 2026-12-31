@@ -20,11 +20,11 @@ export interface MemoEntry {
     color: string;
     /** 이 갤러리에서만 보이는 메모 (없으면 모든 갤러리). */
     gallery?: string;
-    /** 추가한 시각(ms). 옛 메모에는 없다. */
+    /** 추가한 시각(ms). 옛 메모에는 없습니다. */
     added?: number;
 }
 
-/** IP/밴 DB의 버전과 마지막 확인 시각. 갱신 여부는 큰 ip, ban 대신 이것만 읽는다. */
+/** IP/밴 DB의 버전과 마지막 확인 시각. 갱신 여부는 큰 ip, ban 대신 이것만 읽습니다. */
 export interface DatabaseMeta {
     version: string;
     lastUpdate: number;
@@ -32,7 +32,7 @@ export interface DatabaseMeta {
     format?: number;
 }
 
-/** 밴 목록: 갤러리 이름(갱차 이유로 보인다) → uid[]. */
+/** 밴 목록: 갤러리 이름(갱차 이유로 보입니다) → uid[]. */
 export type BanList = Record<string, string[]>;
 
 export type SettingValue = boolean | number | string | string[];

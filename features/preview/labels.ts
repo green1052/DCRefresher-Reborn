@@ -6,7 +6,6 @@ const SHORTCUT_GROUP: SettingGroup = {name: "관리 단축키", desc: "관리 �
 const PRESET_GROUP: SettingGroup = {name: "차단 프리셋", desc: "차단 키로 차단할 때 쓰는 값입니다."};
 const FRAME_GROUP: SettingGroup = {name: "미리보기 창", desc: "미리보기 창의 너비와 바깥 배경입니다."};
 
-/** 옵션, 팝업이 보이는 글 (features/meta.ts가 모은다). meta.ts와 따로 두어 배경, 콘텐츠 번들에 들어가지 않게 한다. */
 export default {
     name: "미리보기",
     description: "글 목록에서 클릭 또는 우클릭으로 미리보기 창을 띄워 줍니다.",

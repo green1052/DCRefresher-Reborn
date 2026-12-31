@@ -1,20 +1,42 @@
 import {CloudDownload, CloudUpload, Download, RefreshCw, Trash2, Undo2, Upload} from "lucide-preact";
-import { useEffect, useId, useRef, useState } from "preact/hooks";
-
+import {type RefObject} from "preact";
+import {useEffect, useId, useRef, useState} from "preact/hooks";
+import {type WxtStorageItem} from "wxt/utils/storage";
 import {ConfirmDialog, DialogActions, DialogDescription, DialogHeader, DialogTitle, ModalDialog} from "@/components/dialogs";
-import {type CloudBackupStatus, readCloudBackupStatus} from "@/core/backup";
+import {ToggleGroup} from "@/components/ToggleGroup";
+import {focusPanel} from "@/components/useReturnFocus";
+import {type BackupSlot, clearCloudBackups, type CloudBackupStatus, collectLocalData, readBackupTargets, readCloudBackup, readCloudBackupStatus, runBackup} from "@/core/backup";
+import {sendMessage} from "@/core/messaging/protocol";
+import {mergeBackup, parseImport, writeSettings} from "@/core/settings-transfer";
 import {backupStorage, dbMetaStorage} from "@/core/storage/items";
-import {cn} from "cn";
-
+import {friendlyMessage} from "@/utils/error";
+import {type Done, notify, notifyDone} from "../optionsStore";
 import {formatTime} from "../shared/format";
-import {useStorageItem} from "../shared/hooks";
 import {ImportDialog} from "../shared/ImportDialog";
 import {Section} from "../shared/widgets";
-import {type RestoreMode, useDataActions} from "./useDataActions";
 
 const RESTORE_DESCRIPTIONS: Record<RestoreMode, string> = {
     replace: "현재 설정과 차단/메모 목록을 고른 백업으로 통째로 교체합니다. 백업에 없는 항목은 지워집니다.",
     merge: "현재 설정과 목록은 그대로 두고, 백업에만 있는 차단, 메모와 설정을 더합니다. 겹치면 현재 것을 남깁니다."
+};
+
+/** 저장소 항목 하나의 값. 배경, 다른 탭에서 바뀌어도 따라가고, 읽기 전에는 fallback입니다. */
+const useStorageItem = <T,>(item: WxtStorageItem<T, {}>): T => {
+    const [value, setValue] = useState(item.fallback);
+
+    useEffect(() => {
+        // 읽기보다 변경 알림이 먼저 오면 늦게 온 읽기 결과가 새 값을 덮지 않게 합니다.
+        let watched = false;
+        item.getValue().then((next) => {
+            if (!watched) setValue(next);
+        }, console.error);
+        return item.watch((next) => {
+            watched = true;
+            setValue(next);
+        });
+    }, [item]);
+
+    return value;
 };
 
 export function DataTab() {
@@ -22,11 +44,11 @@ export function DataTab() {
     const backupError = useStorageItem(backupStorage.error());
     const autoBackup = useStorageItem(backupStorage.auto());
     const undo = useStorageItem(backupStorage.undo());
-    // 처음 읽기 전(null)에는 덮기 전 확인을 할 수 없으므로 백업 버튼과 자동 백업 스위치를 막는다.
+    // 처음 읽기 전(null)에는 덮기 전 확인을 할 수 없으므로 백업 버튼과 자동 백업 스위치를 막습니다.
     const [cloud, setCloud] = useState<CloudBackupStatus | null>(null);
     const [restoreOpen, setRestoreOpen] = useState(false);
     const [restoreMode, setRestoreMode] = useState<RestoreMode>("replace");
-    // 떠 있는 확인 창. 모달이라 한 번에 하나다.
+    // 떠 있는 확인 창. 모달이라 한 번에 하나입니다.
     const [confirm, setConfirm] = useState<"reset" | "cloudClear" | "manual" | "auto" | null>(null);
     const [importOpen, setImportOpen] = useState(false);
     const restoreRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +68,7 @@ export function DataTab() {
         useDataActions(restoreRef, setRestoreOpen);
 
     useEffect(() => {
-        // 클라우드 메타를 읽고 sync가 바뀌면 다시 읽는다 - 연달아 오는 읽기는 마지막 것만 반영한다.
+        // 클라우드 메타를 읽고 sync가 바뀌면 다시 읽습니다 - 연달아 오는 읽기는 마지막 것만 반영합니다.
         let latest = 0;
         let alive = true;
         const loadStatus = (): void => {
@@ -56,7 +78,7 @@ export function DataTab() {
                 if (alive && request === latest) setCloud(status);
             }, (e: unknown) => {
                 console.error(e);
-                // 읽지 못해도 버튼을 계속 막아 두지는 않는다. 이미 읽은 상태는 남긴다.
+                // 읽지 못해도 버튼을 계속 막아 두지는 않습니다. 이미 읽은 상태는 남깁니다.
                 if (alive) setCloud((prev) => prev ?? {});
             });
         };
@@ -101,8 +123,8 @@ export function DataTab() {
                 desc="브라우저 동기화 저장소에 설정을 백업합니다."
                 actions={
                     <div className="flex items-center gap-3">
-                        {/* 자동 칸은 기기끼리 같이 쓰고 켜는 즉시 이 기기 설정으로 덮인다. 새 기기에서 켰다가 복원할 백업을 잃지 않게 먼저 묻는다. */}
-                        <input id={`${id}-auto`} type="checkbox" role="switch" className="toggle"
+                        {/* 자동 칸은 기기끼리 같이 쓰고 켜는 즉시 이 기기 설정으로 덮입니다. 새 기기에서 켰다가 복원할 백업을 잃지 않게 먼저 묻습니다. */}
+                        <input id={`${id}-auto`} type="checkbox" className="toggle"
                                checked={autoBackup} disabled={loading || !cloud}
                                onChange={(ev) => (ev.currentTarget.checked && cloud?.auto ? setConfirm("auto") : void toggleAutoBackup(ev.currentTarget.checked))}/>
                         <label htmlFor={`${id}-auto`} className="text-sm font-medium leading-snug">자동 백업</label>
@@ -115,12 +137,12 @@ export function DataTab() {
                     자동 백업: {formatTime(cloud?.auto?.createdAt ?? 0)}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                    {/* 백업 버튼은 원래 수동 칸을 덮는다. 다른 기기가 올린 백업일 때만 묻는다(새 기기에서 복원과 헷갈려 누르는 경우). */}
+                    {/* 백업 버튼은 원래 수동 칸을 덮습니다. 다른 기기가 올린 백업일 때만 묻습니다(새 기기에서 복원과 헷갈려 누르는 경우). */}
                     <button type="button" className="btn" disabled={loading || !cloud}
                             onClick={() => (cloud?.manual?.other ? setConfirm("manual") : void backupCloud())}>
                         <CloudUpload className="size-4"/> 백업
                     </button>
-                    {/* 복원 중에는 복원 버튼이 막혀 포커스를 돌려줄 수 없으므로 가까운 조상(탭 패널)으로 돌린다. */}
+                    {/* 복원 중에는 복원 버튼이 막혀 포커스를 돌려줄 수 없으므로 가까운 조상(탭 패널)으로 돌립니다. */}
                     <button ref={restoreRef} type="button" className="btn" disabled={loading}
                             onClick={() => setRestoreOpen(true)}>
                         <CloudDownload className="size-4"/> 복원
@@ -136,14 +158,8 @@ export function DataTab() {
                         <DialogHeader>
                             <DialogTitle>어느 백업으로 복원할까요?</DialogTitle>
                         </DialogHeader>
-                        <div role="group" aria-label="복원 방식" className="join">
-                            <button type="button" aria-pressed={restoreMode === "replace"}
-                                    className={cn("btn btn-outline join-item", restoreMode === "replace" && "btn-active")}
-                                    onClick={() => setRestoreMode("replace")}>덮어쓰기</button>
-                            <button type="button" aria-pressed={restoreMode === "merge"}
-                                    className={cn("btn btn-outline join-item", restoreMode === "merge" && "btn-active")}
-                                    onClick={() => setRestoreMode("merge")}>합치기</button>
-                        </div>
+                        <ToggleGroup values={["replace", "merge"] as const} names={{replace: "덮어쓰기", merge: "합치기"}}
+                                     value={restoreMode} onSelect={setRestoreMode}/>
                         <DialogDescription>{RESTORE_DESCRIPTIONS[restoreMode]}</DialogDescription>
                         <div className="flex flex-col gap-2">
                             {([
@@ -193,7 +209,7 @@ export function DataTab() {
 
             <Section title="초기화" desc="모든 설정을 삭제합니다."
                      actions={
-                         <button type="button" className="btn btn-error" disabled={loading} onClick={() => setConfirm("reset")}>
+                         <button type="button" className="btn btn-error btn-soft" disabled={loading} onClick={() => setConfirm("reset")}>
                              <Trash2 className="size-4"/> 데이터 초기화
                          </button>
                      }/>
@@ -214,3 +230,117 @@ export function DataTab() {
         </div>
     );
 }
+
+
+type RestoreMode = "replace" | "merge";
+
+function useDataActions(restoreRef: RefObject<HTMLButtonElement | null>, setRestoreOpen: (open: boolean) => void) {
+    const [loading, setLoading] = useState(false);
+
+    const run = async (action: () => Promise<Done>, failure: string): Promise<void> => {
+        // 누른 버튼이 막히면 포커스가 body로 떨어져 알림을 닫은 뒤 돌아갈 곳이 없으므로 가까운 조상(탭 패널)로 옮겨 둡니다.
+        if (document.activeElement !== document.body) focusPanel(document.activeElement);
+        setLoading(true);
+        let done: Done | undefined;
+        let failed = "";
+        try {
+            done = await action();
+        } catch (e) {
+            console.error(e);
+            failed = `${failure} ${friendlyMessage(e)}`;
+        }
+        // 확인 창 안에서 부르면(초기화) 창이 닫히며 포커스가 body로 떨어지고, 실패 알림이 그 body를 돌아갈 곳으로 기억합니다.
+        if (document.activeElement === document.body) focusPanel(restoreRef.current);
+        if (done) notifyDone(done);
+        else notify(failed);
+        setLoading(false);
+    };
+
+    const forceUpdate = () => run(() => sendMessage("refresher:updateDatabase").then(() => "데이터베이스를 갱신했습니다."), "데이터베이스를 갱신하지 못했습니다.");
+
+    const backupCloud = () => run(() => runBackup("manual").then(() => "데이터를 클라우드에 백업했습니다."), "클라우드에 백업하지 못했습니다.");
+
+    // 빈 설정을 쓰기 전에 자동 백업을 끕니다. 켜 두면 1분 뒤 빈 설정이 클라우드 자동 백업을 덮습니다.
+    const pauseAutoForEmpty = async (data: Record<string, unknown>): Promise<boolean> => {
+        if (Object.keys(data).length > 0 || !(await backupStorage.auto().getValue())) return false;
+        await backupStorage.auto().setValue(false);
+        return true;
+    };
+
+    // writeSettings가 남긴 직전 상태로 되돌립니다 - 그 뒤 다른 작업이 칸을 덮었으면(at 불일치) 되돌리지 않습니다.
+    const revert = (at?: number, auto = false) =>
+        run(async () => {
+            const before = await backupStorage.undo().getValue();
+            if (!before) return "되돌릴 데이터가 없습니다.";
+            if (at !== undefined && before.createdAt !== at) return "그 뒤에 다른 작업이 있어 이 알림으로는 되돌릴 수 없습니다.";
+            const off = await pauseAutoForEmpty(before.data);
+            await writeSettings(before.data, "replace");
+            if (auto) await backupStorage.auto().setValue(true);
+            return `${formatTime(before.createdAt)} 직전 상태로 되돌렸습니다.${auto ? " 자동 백업도 다시 켰습니다." : off ? " 클라우드 백업을 지키려고 자동 백업을 껐습니다." : ""}`;
+        }, "되돌리지 못했습니다.");
+
+    // 직전 상태를 남기지 못했으면(at 없음) 되돌리기 버튼을 달지 않습니다.
+    const undoable = (message: string, at: number | undefined, auto = false): Done => (at === undefined ? message : {message, undo: () => void revert(at, auto)});
+
+    const recoverCloud = (slot: BackupSlot, mode: RestoreMode) =>
+        run(async () => {
+            setRestoreOpen(false);
+            const backup = await readCloudBackup(slot);
+            if (!backup) return "클라우드에 백업이 없습니다.";
+
+            const data = mode === "merge" ? mergeBackup(await readBackupTargets(), backup.data) : backup.data;
+            const at = await writeSettings(data, mode);
+            const what = `${formatTime(backup.createdAt)} 백업을`;
+            return undoable(`${what} ${mode === "merge" ? "합쳤습니다" : "복원했습니다"}.`, at);
+        }, "복원하지 못했습니다.");
+
+    const toggleAutoBackup = async (on: boolean): Promise<void> => {
+        try {
+            await backupStorage.auto().setValue(on);
+        } catch (e) {
+            console.error(e);
+            notify(`자동 백업 설정을 저장하지 못했습니다. ${friendlyMessage(e)}`);
+            return;
+        }
+        // 켜는 순간의 설정을 자동 백업 칸에 바로 올립니다. 이후에는 설정이 바뀔 때마다 백그라운드가 올립니다.
+        if (on) {
+            await run(() => runBackup("auto").then(() => "자동 백업을 켰습니다. 지금 설정을 자동 백업으로 올렸습니다."), "자동 백업을 켰지만 첫 백업을 올리지 못했습니다.");
+        }
+    };
+
+    const exportData = () =>
+        run(
+            () => collectLocalData().then((data) => navigator.clipboard.writeText(JSON.stringify(data))).then(() => "데이터를 클립보드로 내보냈습니다."),
+            "클립보드로 내보내지 못했습니다."
+        );
+
+    // run()을 거치지 않습니다. loading이 가져오기 버튼을 막으면 다이얼로그를 닫을 때 포커스가 그 버튼으로 돌아가지 못합니다.
+    const submitImport = async (text: string): Promise<Done | undefined> => {
+        try {
+            return undoable("데이터를 가져왔습니다.", await writeSettings(parseImport(text), "merge"));
+        } catch (e) {
+            console.error(e);
+            notify(`가져오지 못했습니다. ${friendlyMessage(e)}`);
+        }
+    };
+
+    const clearCloud = () =>
+        run(async () => {
+            // 자동 백업이 켜져 있으면 다음 설정 변경 때 다시 올라가므로 끕니다.
+            const wasAuto = await backupStorage.auto().getValue();
+            if (wasAuto) await backupStorage.auto().setValue(false);
+
+            await clearCloudBackups();
+            return `클라우드 백업을 지웠습니다.${wasAuto ? " 자동 백업도 껐습니다." : ""}`;
+        }, "클라우드 백업을 지우지 못했습니다.");
+
+    const clearData = () =>
+        run(async () => {
+            const wasAuto = await pauseAutoForEmpty({});
+            const at = await writeSettings({}, "replace");
+            return undoable(`데이터를 초기화했습니다.${wasAuto ? " 클라우드 백업을 지키려고 자동 백업을 껐습니다." : ""}`, at, wasAuto);
+        }, "초기화하지 못했습니다.");
+
+    return {loading, forceUpdate, backupCloud, recoverCloud, toggleAutoBackup, exportData, submitImport, clearCloud, clearData, revert};
+}
+

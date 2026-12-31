@@ -1,4 +1,4 @@
-/* 배지 자리를 내려고 디시 작성자 칸을 바꾼다. 모듈이 켜져 있을 때만 (<html>의 refresherUserInfo, index.ts). */
+/* 배지 자리를 내려고 디시 작성자 칸을 바꿉니다. 모듈이 켜져 있을 때만 (<html>의 refresherUserInfo, index.ts). */
 .refresherUserInfo {
     /* 유저 정보 배지:닉네임이 잘리지 않게, 배지 사이 간격. */
     :is(.fl, .cmt_info, .addbox, .reply_info) {
@@ -27,17 +27,17 @@
     }
 
     /*
-     * 목록의 작성자 칸: 칸을 넘친 닉네임, 배지는 addbox가 가리고, 디시 메뉴는 칸(td)을 기준으로 띄운다.
-     * 칸을 visible로 풀면 메뉴를 여는 동안 가려 둔 글자가 옆 칸으로 튀어나오고, 메뉴가 글자 끝(칸 밖)에 붙어 밀려 뜬다.
+     * 목록의 작성자 칸: 칸을 넘친 닉네임, 배지는 addbox가 가리고, 디시 메뉴는 칸(td)을 기준으로 띄웁니다.
+     * 칸을 visible로 풀면 메뉴를 여는 동안 가려 둔 글자가 옆 칸으로 튀어나오고, 메뉴가 글자 끝(칸 밖)에 붙어 밀려 뜹니다.
      */
     .gall_list td.gall_writer {
         overflow: visible;
 
         .addbox {
             display: flex !important;
-            /* 넘치면 왼쪽부터 채운다. 그냥 center면 양쪽이 잘려 닉네임 앞 글자가 가려진다. */
+            /* 넘치면 왼쪽부터 채웁니다. 그냥 center면 양쪽이 잘려 닉네임 앞 글자가 가려집니다. */
             justify-content: safe center;
-            /* 디시의 center는 글꼴 크기가 다른 닉네임, 식별 코드(11px), 배지를 가운데로 맞춰 글자 밑선이 어긋난다. */
+            /* 디시의 center는 글꼴 크기가 다른 닉네임, 식별 코드(11px), 배지를 가운데로 맞춰 글자 밑선이 어긋납니다. */
             align-items: baseline;
             position: static;
             overflow: hidden;
@@ -46,7 +46,7 @@
                 flex-shrink: 0;
             }
 
-            /* 닉네임은 줄지 않고(조금만 줄어도 ...가 붙는다), 칸보다 길 때만 칸 폭에서 자른다. */
+            /* 닉네임은 줄지 않고(조금만 줄어도 ...가 붙음), 칸보다 길 때만 칸 폭에서 자릅니다. */
             > .nickname {
                 max-width: 100% !important;
                 overflow: hidden;
@@ -62,7 +62,7 @@
         }
     }
 
-    /* 글 머리: 칸은 넓지만 IP 후보가 많으면 날짜를 밀어내므로 IP 정보만 줄인다 (뒤의 메모 등은 그대로). 전체는 툴팁에 있다. */
+    /* 글 머리: 칸은 넓지만 IP 후보가 많으면 날짜를 밀어내므로 IP 정보만 줄입니다 (뒤의 메모 등은 그대로). 전체는 툴팁에 있습니다. */
     .gallview_head .refresherIpInfo {
         display: inline-block;
         max-width: 300px;
@@ -71,7 +71,7 @@
         vertical-align: bottom;
     }
 
-    /* 댓글 작성자 칸은 폭이 고정이다. 디시가 닉네임 묶음을 줄지 않게 둬서 넘친 배지가 그냥 잘리므로 줄게 한다. */
+    /* 댓글 작성자 칸은 폭이 고정입니다. 디시가 닉네임 묶음을 줄지 않게 둬서 넘친 배지가 그냥 잘리므로 줄게 합니다. */
     .cmt_nickbox {
         display: flex;
 
@@ -86,12 +86,12 @@
     }
 
     /*
-     * 좁은 목록, 댓글 작성자 칸: 배지 묶음만 줄고, 그 안에선 IP 정보만 줄어 뒤의 메모 등이 남는다. 전체는 툴팁에 있다.
-     * 다른 배지는 조금만 줄어도 ...가 붙으므로 줄지 않게 두고, 묶음보다 길 때만 묶음 폭에서 자른다.
+     * 좁은 목록, 댓글 작성자 칸: 배지 묶음만 줄고, 그 안에선 IP 정보만 줄어 뒤의 메모 등이 남습니다. 전체는 툴팁에 있습니다.
+     * 다른 배지는 조금만 줄어도 ...가 붙으므로 줄지 않게 두고, 묶음보다 길 때만 묶음 폭에서 자릅니다.
      */
     :is(.gall_list td.gall_writer, .cmt_nickbox) .refresher-user-badges {
         display: flex;
-        /* 식별 코드 배지(.ip, 11px)와 메모 등의 글자 밑선을 맞춘다. */
+        /* 식별 코드 배지(.ip, 11px)와 메모 등의 글자 밑선을 맞춥니다. */
         align-items: baseline;
         flex-shrink: 1;
         min-width: 0;

@@ -7,10 +7,10 @@ export function ShortcutTab() {
     const [shortcuts, setShortcuts] = useState<Browser.commands.Command[]>([]);
 
     useEffect(() => {
-        // 단축키를 못 읽으면(등록 전 창 등) 빈 목록 그대로 둔다.
+        // 단축키를 못 읽으면(등록 전 창 등) 빈 목록 그대로 둡니다.
         const load = (): void => void browser.commands.getAll().then(setShortcuts, console.error);
         load();
-        // 단축키 변경 이벤트가 없으므로 브라우저 설정에서 바꾸고 돌아올 때(focus) 다시 읽는다.
+        // 단축키 변경 이벤트가 없으므로 브라우저 설정에서 바꾸고 돌아올 때(focus) 다시 읽습니다.
         window.addEventListener("focus", load);
         return () => window.removeEventListener("focus", load);
     }, []);
@@ -23,9 +23,9 @@ export function ShortcutTab() {
                     type="button"
                     className="btn"
                     onClick={() =>
-                        // Firefox는 tabs.create로 about:addons를 열 수 없어 전용 API(137+)를 쓴다.
+                        // Firefox는 tabs.create로 about:addons를 열 수 없어 전용 API(137+)를 씁니다.
                         void (import.meta.env.BROWSER === "firefox"
-                            // @ts-expect-error 파이어폭스 전용 API라 크롬 기준 타입(wxt/browser)에 없다.
+                            // @ts-expect-error 파이어폭스 전용 API라 크롬 기준 타입(wxt/browser)에 없습니다.
                             ? browser.commands.openShortcutSettings()
                             : browser.tabs.create({url: "chrome://extensions/shortcuts"}))
                     }
