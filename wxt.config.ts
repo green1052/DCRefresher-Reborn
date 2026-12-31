@@ -1,6 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
 import {defineConfig} from "wxt";
-import {ViteMinifyPlugin} from "vite-plugin-minify";
 
 import {CONTENT_EXCLUDE_MATCHES, CONTENT_MATCHES} from "./core/pages";
 
