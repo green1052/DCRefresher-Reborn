@@ -22,7 +22,7 @@
         "daisyui": "^5.8.3",
         "happy-dom": "^21.0.4",
         "mmdb-lib": "^3.0.7",
-        "netmask": "^2.1.3",
+        "netmask": "^2.1.4",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.5.0",
         "typescript": "^7.1.2",
@@ -744,7 +744,7 @@
 
     "natural-compare": ["natural-compare@1.4.0", "", {}, "sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw=="],
 
-    "netmask": ["netmask@2.1.3", "", {}, "sha512-kyhQjDqtI6i5blau5urEL5I3q0uJlowDrLiRwxv4o2gJ/6lnjsZFBLp+HLf8tWva6vyjEvaaUtcu1Tn3p8Y5fQ=="],
+    "netmask": ["netmask@2.1.4", "", {}, "sha512-pqeTuAqovSCluehV9nhv2ZERHe81fE/FRhPwY5Q4ont3SkeUWcg3FvUzMJqk9bO4ryFGvCAr+bnsTPGEWxJUAg=="],
 
     "node-forge": ["node-forge@1.4.4", "", {}, "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg=="],
 
